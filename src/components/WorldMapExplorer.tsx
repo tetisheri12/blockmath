@@ -346,25 +346,6 @@ export const WorldMapExplorer: React.FC<Props> = ({
           <p className="text-sm text-slate-200 leading-relaxed">
             {activeLore.loreStory[lang]}
           </p>
-
-          <div className="flex flex-wrap gap-2 pt-2 border-t border-slate-800">
-            <button
-              type="button"
-              onClick={() => onSelectRealm(activeLore.id)}
-              className="px-3.5 py-1.5 rounded-full bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-200 text-xs font-bold"
-            >
-              {lang === 'sv' ? 'Visa bara detta rike' : 'Focus This Realm'}
-            </button>
-            {selectedRealm !== 'all' && (
-              <button
-                type="button"
-                onClick={() => onSelectRealm('all')}
-                className="px-3.5 py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs font-bold"
-              >
-                {lang === 'sv' ? 'Visa alla riken' : 'Show All Realms'}
-              </button>
-            )}
-          </div>
         </div>
       </div>
     </div>

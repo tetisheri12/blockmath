@@ -1,12 +1,15 @@
 import React, { useState } from 'react';
 import {
+  ArrowRight,
   Bot,
   Box,
   CheckCircle2,
+  ChevronRight,
   Code2,
   Compass,
   Cpu,
   Dices,
+  Film,
   FlipHorizontal2,
   Gauge,
   Gem,
@@ -28,11 +31,12 @@ import { BlockTheme, Lang, Quest } from '../types';
 import { QUESTS, UI_TEXT } from '../data/quests';
 import { MentorLoadout } from '../data/store';
 import { PlacementResult } from '../data/levelTest';
-import { ProfessorVoxelAvatar, WorldHeroIllustration } from './MentorArt';
+import { ProfessorVoxelAvatar } from './MentorArt';
 import { WorldMapExplorer } from './WorldMapExplorer';
 
 interface Props {
   lang: Lang;
+  mode: 'play' | 'map';
   playerName: string;
   completedIds: string[];
   loadout: MentorLoadout;
@@ -42,108 +46,83 @@ interface Props {
   onOpenStore: () => void;
   onOpenCinema: () => void;
   onOpenLevelTest: () => void;
+  onSwitchToMap: () => void;
 }
 
-const THEME_STYLES: Record<
+const THEME_ACCENTS: Record<
   BlockTheme,
-  {
-    headerGrad: string;
-    border: string;
-    iconBg: string;
-    btn: string;
-    badge: string;
-  }
+  { iconBg: string; btn: string; badge: string }
 > = {
   emerald: {
-    headerGrad: 'from-emerald-500/30 via-teal-500/10 to-transparent',
-    border: 'hover:border-emerald-400/60',
-    iconBg: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40',
-    btn: 'bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 shadow-[0_4px_16px_rgba(16,185,129,0.3)]',
-    badge: 'bg-emerald-500/15 text-emerald-300 border-emerald-400/30',
+    iconBg: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/35',
+    btn: 'bg-gradient-to-r from-emerald-400 to-teal-400 text-slate-950',
+    badge: 'text-emerald-300',
   },
   amber: {
-    headerGrad: 'from-amber-500/30 via-orange-500/10 to-transparent',
-    border: 'hover:border-amber-400/60',
-    iconBg: 'bg-amber-500/20 text-amber-300 border-amber-400/40',
-    btn: 'bg-gradient-to-r from-amber-400 to-orange-400 text-slate-950 shadow-[0_4px_16px_rgba(245,158,11,0.3)]',
-    badge: 'bg-amber-500/15 text-amber-300 border-amber-400/30',
+    iconBg: 'bg-amber-500/20 text-amber-300 border-amber-400/35',
+    btn: 'bg-gradient-to-r from-amber-400 to-orange-400 text-slate-950',
+    badge: 'text-amber-300',
   },
   sky: {
-    headerGrad: 'from-sky-500/30 via-cyan-500/10 to-transparent',
-    border: 'hover:border-sky-400/60',
-    iconBg: 'bg-sky-500/20 text-sky-300 border-sky-400/40',
-    btn: 'bg-gradient-to-r from-sky-400 to-cyan-400 text-slate-950 shadow-[0_4px_16px_rgba(56,189,248,0.3)]',
-    badge: 'bg-sky-500/15 text-sky-300 border-sky-400/30',
+    iconBg: 'bg-sky-500/20 text-sky-300 border-sky-400/35',
+    btn: 'bg-gradient-to-r from-sky-400 to-cyan-400 text-slate-950',
+    badge: 'text-sky-300',
   },
   violet: {
-    headerGrad: 'from-violet-500/30 via-purple-500/10 to-transparent',
-    border: 'hover:border-violet-400/60',
-    iconBg: 'bg-violet-500/20 text-violet-300 border-violet-400/40',
-    btn: 'bg-gradient-to-r from-violet-400 to-purple-400 text-slate-950 shadow-[0_4px_16px_rgba(167,139,250,0.3)]',
-    badge: 'bg-violet-500/15 text-violet-300 border-violet-400/30',
+    iconBg: 'bg-violet-500/20 text-violet-300 border-violet-400/35',
+    btn: 'bg-gradient-to-r from-violet-400 to-purple-400 text-slate-950',
+    badge: 'text-violet-300',
   },
   rose: {
-    headerGrad: 'from-rose-500/30 via-pink-500/10 to-transparent',
-    border: 'hover:border-rose-400/60',
-    iconBg: 'bg-rose-500/20 text-rose-300 border-rose-400/40',
-    btn: 'bg-gradient-to-r from-rose-400 to-pink-400 text-slate-950 shadow-[0_4px_16px_rgba(244,63,94,0.3)]',
-    badge: 'bg-rose-500/15 text-rose-300 border-rose-400/30',
+    iconBg: 'bg-rose-500/20 text-rose-300 border-rose-400/35',
+    btn: 'bg-gradient-to-r from-rose-400 to-pink-400 text-slate-950',
+    badge: 'text-rose-300',
   },
   orange: {
-    headerGrad: 'from-orange-500/30 via-amber-500/10 to-transparent',
-    border: 'hover:border-orange-400/60',
-    iconBg: 'bg-orange-500/20 text-orange-300 border-orange-400/40',
-    btn: 'bg-gradient-to-r from-orange-400 to-amber-400 text-slate-950 shadow-[0_4px_16px_rgba(249,115,22,0.3)]',
-    badge: 'bg-orange-500/15 text-orange-300 border-orange-400/30',
+    iconBg: 'bg-orange-500/20 text-orange-300 border-orange-400/35',
+    btn: 'bg-gradient-to-r from-orange-400 to-amber-400 text-slate-950',
+    badge: 'text-orange-300',
   },
   teal: {
-    headerGrad: 'from-teal-500/30 via-emerald-500/10 to-transparent',
-    border: 'hover:border-teal-400/60',
-    iconBg: 'bg-teal-500/20 text-teal-300 border-teal-400/40',
-    btn: 'bg-gradient-to-r from-teal-400 to-emerald-400 text-slate-950 shadow-[0_4px_16px_rgba(20,184,166,0.3)]',
-    badge: 'bg-teal-500/15 text-teal-300 border-teal-400/30',
+    iconBg: 'bg-teal-500/20 text-teal-300 border-teal-400/35',
+    btn: 'bg-gradient-to-r from-teal-400 to-emerald-400 text-slate-950',
+    badge: 'text-teal-300',
   },
   indigo: {
-    headerGrad: 'from-indigo-500/30 via-blue-500/10 to-transparent',
-    border: 'hover:border-indigo-400/60',
-    iconBg: 'bg-indigo-500/20 text-indigo-300 border-indigo-400/40',
-    btn: 'bg-gradient-to-r from-indigo-400 to-sky-400 text-slate-950 shadow-[0_4px_16px_rgba(129,140,248,0.3)]',
-    badge: 'bg-indigo-500/15 text-indigo-300 border-indigo-400/30',
+    iconBg: 'bg-indigo-500/20 text-indigo-300 border-indigo-400/35',
+    btn: 'bg-gradient-to-r from-indigo-400 to-sky-400 text-slate-950',
+    badge: 'text-indigo-300',
   },
   lime: {
-    headerGrad: 'from-lime-500/30 via-emerald-500/10 to-transparent',
-    border: 'hover:border-lime-400/60',
-    iconBg: 'bg-lime-500/20 text-lime-300 border-lime-400/40',
-    btn: 'bg-gradient-to-r from-lime-400 to-emerald-400 text-slate-950 shadow-[0_4px_16px_rgba(132,204,22,0.3)]',
-    badge: 'bg-lime-500/15 text-lime-300 border-lime-400/30',
+    iconBg: 'bg-lime-500/20 text-lime-300 border-lime-400/35',
+    btn: 'bg-gradient-to-r from-lime-400 to-emerald-400 text-slate-950',
+    badge: 'text-lime-300',
   },
   fuchsia: {
-    headerGrad: 'from-fuchsia-500/30 via-violet-500/10 to-transparent',
-    border: 'hover:border-fuchsia-400/60',
-    iconBg: 'bg-fuchsia-500/20 text-fuchsia-300 border-fuchsia-400/40',
-    btn: 'bg-gradient-to-r from-fuchsia-400 to-purple-400 text-slate-950 shadow-[0_4px_16px_rgba(217,70,239,0.3)]',
-    badge: 'bg-fuchsia-500/15 text-fuchsia-300 border-fuchsia-400/30',
+    iconBg: 'bg-fuchsia-500/20 text-fuchsia-300 border-fuchsia-400/35',
+    btn: 'bg-gradient-to-r from-fuchsia-400 to-purple-400 text-slate-950',
+    badge: 'text-fuchsia-300',
   },
 };
 
 const REALMS = [
   {
     id: 'overworld',
-    badgeColor: 'text-emerald-300 bg-emerald-500/15 border-emerald-400/30',
+    short: { sv: '1. Övervärlden', en: '1. Overworld' },
     title: { sv: 'Rike 1: Övervärlden', en: 'Realm 1: Overworld Builders' },
     desc: {
-      sv: 'Utforska kartor, bygg säkra baser och bemästra geometri & koordinater.',
-      en: 'Explore maps, build secure bases, and master geometry & coordinates.',
+      sv: 'Geometri, basbyggen, koordinater och symmetri.',
+      en: 'Geometry, base building, coordinates, and symmetry.',
     },
     questIds: ['base-builder', 'world-coords', 'mirror-angles'],
   },
   {
     id: 'market',
-    badgeColor: 'text-amber-300 bg-amber-500/15 border-amber-400/30',
+    short: { sv: '2. Marknadsdalen', en: '2. Market' },
     title: { sv: 'Rike 2: Marknadsdalen', en: 'Realm 2: Market Marshes' },
     desc: {
-      sv: 'Packa kistor, väg mystiska lådor och räkna ut drop-chanser & stackar.',
-      en: 'Pack loot chests, weigh mystery boxes, and calculate drop odds & stacks.',
+      sv: 'Bråk, stackar av 64, balansvågen och sannolikhet.',
+      en: 'Fractions, stacks of 64, equations, and probability.',
     },
     questIds: [
       'chest-fractions',
@@ -154,31 +133,31 @@ const REALMS = [
   },
   {
     id: 'citadel',
-    badgeColor: 'text-sky-300 bg-sky-500/15 border-sky-400/30',
+    short: { sv: '3. Citadellet', en: '3. Citadel' },
     title: { sv: 'Rike 3: Redstone-citadellet', en: 'Realm 3: Redstone Citadel' },
     desc: {
-      sv: 'Tänd binära kretsar, speedrunna med decimaltal och programmera mönsterloopar.',
-      en: 'Power binary circuits, speedrun with decimals, and program pattern loops.',
+      sv: 'Binära lampor, decimaltal, hastighet och mönster.',
+      en: 'Binary lamps, decimals, speed, and sequences.',
     },
     questIds: ['redstone-logic', 'speedrun-decimals', 'pattern-crafter'],
   },
   {
     id: 'codelab',
-    badgeColor: 'text-violet-300 bg-violet-500/15 border-violet-400/30',
-    title: { sv: 'Rike 4: Kodlabbet (Programmering)', en: 'Realm 4: Code Lab (Programming)' },
+    short: { sv: '4. Kodlabbet', en: '4. Code Lab' },
+    title: { sv: 'Rike 4: Kodlabbet', en: 'Realm 4: Code Lab' },
     desc: {
-      sv: 'Styr en Minecraft-robot med kodblock, bygg if/else-regler och spåra riktig spelkod!',
-      en: 'Program a Minecraft Agent with code blocks, build if/else rules, and trace real game code!',
+      sv: 'Programmera Minecraft-roboten, if/else och variabler.',
+      en: 'Program the Minecraft Agent, if/else, and variables.',
     },
     questIds: ['agent-coder', 'if-else-crafter', 'variable-lab'],
   },
   {
     id: 'grade6',
-    badgeColor: 'text-amber-300 bg-amber-500/20 border-amber-400/50',
-    title: { sv: 'Rike 5: Mästartoppen (Årskurs 6)', en: 'Realm 5: Summit Peaks (Grade 6)' },
+    short: { sv: '5. Årskurs 6', en: '5. Grade 6' },
+    title: { sv: 'Rike 5: Mästartoppen (Åk 6)', en: 'Realm 5: Summit Peaks (Grade 6)' },
     desc: {
-      sv: 'För dig som klarade nivåtestet! Tuffare ekvationer, procentrabatter, skala 1:50, triangelns vinkelsumma och funktioner.',
-      en: 'For explorers ready for Grade 6! Tougher equations, % discounts, 1:50 map scale, triangle angle sum, and functions.',
+      sv: 'Tuffare ekvationer, procentrabatter, skala 1:50 & funktioner.',
+      en: 'Tougher equations, % discounts, 1:50 map scale & functions.',
     },
     questIds: ['grade6-algebra', 'grade6-percent-scale', 'grade6-angles-procode'],
   },
@@ -202,6 +181,7 @@ const QuestIcon: React.FC<{ icon: Quest['icon'] }> = ({ icon }) => {
 
 export const QuestHub: React.FC<Props> = ({
   lang,
+  mode,
   playerName,
   completedIds,
   loadout,
@@ -211,380 +191,413 @@ export const QuestHub: React.FC<Props> = ({
   onOpenStore,
   onOpenCinema,
   onOpenLevelTest,
+  onSwitchToMap,
 }) => {
-  const [selectedRealm, setSelectedRealm] = useState<string>('all');
+  // Default to Realm 1 (or Grade 6 if Level 3!) on the Map tab — NEVER dump 16 boxes at once!
+  const [selectedRealm, setSelectedRealm] = useState<string>(
+    placement?.level === 3 ? 'grade6' : 'overworld'
+  );
 
-  const visibleRealms =
-    selectedRealm === 'all'
-      ? REALMS
-      : REALMS.filter((r) => r.id === selectedRealm);
+  // Build active path quests (from Level Test or default starter path)
+  const pathIds = placement?.pathQuestIds ?? [
+    'base-builder',
+    'chest-fractions',
+    'world-coords',
+    'trading-scale',
+    'redstone-logic',
+    'agent-coder',
+  ];
 
-  return (
-    <div className="max-w-6xl mx-auto flex flex-col gap-8 animate-slide-up">
-      {/* AI Quests-Inspired Illustrated Adventure Hero */}
-      <div className="relative overflow-hidden p-6 sm:p-9 rounded-[28px] workbench-surface border border-sky-400/20">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-          {/* Left: Mentor Dialogue + Title + Progress */}
-          <div className="lg:col-span-7 flex flex-col gap-5">
-            {/* Professor Voxel Greeting Pill + Quick Store Link */}
-            <div className="flex flex-wrap items-center gap-3 p-3 pr-4 rounded-2xl bg-slate-900/80 border border-sky-400/25 w-fit max-w-full">
-              <ProfessorVoxelAvatar mood="happy" size="sm" loadout={loadout} />
-              <div className="text-xs sm:text-sm text-slate-200 leading-snug max-w-md">
-                <span className="font-bold text-sky-300">Professor Voxel: </span>
-                {playerName
-                  ? lang === 'sv'
-                    ? `Hej ${playerName}! Välj ett rike nedan och lös riktiga mattepussel.`
-                    : `Hey ${playerName}! Pick a realm below and solve hands-on math quests.`
-                  : lang === 'sv'
-                  ? 'Välkommen utforskare! Välj ett rike nedan och lös riktiga mattepussel.'
-                  : 'Welcome, Explorer! Pick a realm below and solve hands-on math quests.'}
-              </div>
-              <button
-                type="button"
-                onClick={onOpenStore}
-                className="voxel-btn px-3 py-1.5 rounded-full bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-cyan-200 text-[11px] font-bold inline-flex items-center gap-1"
-              >
+  const pathQuests = pathIds
+    .map((id) => QUESTS.find((q) => q.id === id))
+    .filter((q): q is Quest => Boolean(q));
+
+  const nextQuest =
+    pathQuests.find((q) => !completedIds.includes(q.id)) ??
+    pathQuests[0] ??
+    QUESTS[0];
+
+  const nextAccent = THEME_ACCENTS[nextQuest.theme];
+
+  // =========================================================
+  // TAB 1: FOCUSED "PLAY" JOURNEY (Clean, airy, zero box-overload)
+  // =========================================================
+  if (mode === 'play') {
+    return (
+      <div className="max-w-3xl mx-auto flex flex-col gap-7 animate-slide-up">
+        {/* Open Borderless Mentor Header */}
+        <div className="flex items-center justify-between gap-4">
+          <div className="flex items-center gap-4">
+            <button
+              type="button"
+              onClick={onOpenStore}
+              className="group relative"
+              title={lang === 'sv' ? 'Uppgradera Professor Voxel' : 'Upgrade Professor Voxel'}
+            >
+              <ProfessorVoxelAvatar mood="happy" size="md" loadout={loadout} />
+              <span className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-cyan-400 text-slate-950 flex items-center justify-center shadow-md group-hover:scale-110 transition-transform">
                 <Store className="w-3.5 h-3.5" />
-                {lang === 'sv' ? 'Byt dräkt' : 'Upgrade'}
-              </button>
-            </div>
+              </span>
+            </button>
 
             <div>
-              <h1 className="font-pixel text-3xl sm:text-5xl font-extrabold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-white via-sky-100 to-emerald-300 leading-tight">
-                {UI_TEXT.heroTitle[lang]}
+              <h1 className="font-pixel text-2xl sm:text-3xl font-extrabold text-white leading-tight">
+                {playerName
+                  ? lang === 'sv'
+                    ? `Hej ${playerName}!`
+                    : `Hey ${playerName}!`
+                  : lang === 'sv'
+                  ? 'Redo för uppdrag?'
+                  : 'Ready for a quest?'}
               </h1>
-              <p className="mt-3 text-slate-300/90 max-w-xl text-base leading-relaxed">
-                {UI_TEXT.heroDesc[lang]}
-              </p>
-            </div>
-
-            {/* Adventure Progress Bar */}
-            <div className="max-w-md flex flex-col gap-2 pt-1">
-              <div className="flex items-center justify-between text-xs font-bold">
-                <span className="inline-flex items-center gap-1.5 text-emerald-300">
-                  <Sparkles className="w-3.5 h-3.5" />
-                  {completedIds.length} / {QUESTS.length}{' '}
+              <div className="flex flex-wrap items-center gap-2 mt-1 text-xs font-semibold text-slate-400">
+                <span className="text-emerald-300 font-bold">
+                  {completedIds.length}/{QUESTS.length}{' '}
                   {UI_TEXT.questsDone[lang]}
                 </span>
-                <span className="text-sky-300 font-mono">
-                  {Math.round((completedIds.length / QUESTS.length) * 100)}%
-                </span>
-              </div>
-              <div className="h-3 w-full rounded-full bg-slate-900 border border-slate-700/80 p-0.5 overflow-hidden">
-                <div
-                  className="h-full rounded-full bg-gradient-to-r from-emerald-400 via-sky-400 to-indigo-400 transition-all duration-500"
-                  style={{
-                    width: `${Math.max(
-                      4,
-                      (completedIds.length / QUESTS.length) * 100
-                    )}%`,
-                  }}
-                />
+                {placement && (
+                  <>
+                    <span>•</span>
+                    <span className="text-amber-300 font-bold inline-flex items-center gap-1">
+                      <Trophy className="w-3.5 h-3.5" />
+                      {placement.levelTitle[lang]}
+                    </span>
+                  </>
+                )}
               </div>
             </div>
           </div>
 
-          {/* Right: Illustrated Floating Islands World Map */}
-          <div className="lg:col-span-5 flex items-center justify-center">
-            <WorldHeroIllustration />
+          {/* Subtle Utility Pills */}
+          <div className="hidden sm:flex items-center gap-2">
+            <button
+              type="button"
+              onClick={onOpenCinema}
+              className="px-3.5 py-2 rounded-full bg-slate-900/80 hover:bg-slate-800 border border-slate-700/80 text-violet-300 text-xs font-bold inline-flex items-center gap-1.5"
+            >
+              <Film className="w-3.5 h-3.5" />
+              {lang === 'sv' ? 'Story' : 'Story'}
+            </button>
+            <button
+              type="button"
+              onClick={onOpenLevelTest}
+              className="px-3.5 py-2 rounded-full bg-slate-900/80 hover:bg-slate-800 border border-slate-700/80 text-sky-300 text-xs font-bold inline-flex items-center gap-1.5"
+            >
+              <Target className="w-3.5 h-3.5" />
+              {placement
+                ? lang === 'sv'
+                  ? 'Nytt test'
+                  : 'Retake Test'
+                : lang === 'sv'
+                ? 'Nivåtest'
+                : 'Level Test'}
+            </button>
           </div>
         </div>
-      </div>
 
-      {/* Personalized Learning Path (from Level Test) OR Level Test CTA */}
-      {placement ? (
-        <div className="p-5 sm:p-6 rounded-[26px] workbench-surface border border-emerald-400/35 flex flex-col gap-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-300">
-                <Trophy className="w-5 h-5" />
-              </div>
-              <div>
-                <div className="text-[11px] font-bold uppercase tracking-widest text-emerald-300">
-                  {placement.levelTitle[lang]} •{' '}
-                  {lang === 'sv' ? 'Din personliga stig' : 'Your Custom Path'}
-                </div>
-                <p className="text-xs sm:text-sm text-slate-300 mt-0.5">
-                  {placement.summary[lang]}
-                </p>
-              </div>
+        {/* ONE HERO CARD: "UP NEXT" MISSION */}
+        <div className="p-6 sm:p-8 rounded-[28px] workbench-surface border border-sky-400/30 flex flex-col gap-5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-widest text-sky-300">
+              <Sparkles className="w-4 h-4" />
+              {lang === 'sv' ? 'Nästa på din stig' : 'Up Next On Your Path'}
+            </span>
+            <span className="text-xs font-bold text-slate-400">
+              {nextQuest.lgrTag[lang]}
+            </span>
+          </div>
+
+          <div className="flex items-start gap-4">
+            <div
+              className={`w-14 h-14 rounded-2xl border flex items-center justify-center shrink-0 ${nextAccent.iconBg}`}
+            >
+              <QuestIcon icon={nextQuest.icon} />
+            </div>
+            <div>
+              <h2 className="font-pixel text-2xl sm:text-3xl font-extrabold text-white leading-tight">
+                {nextQuest.title[lang]}
+              </h2>
+              <p className="mt-1.5 text-sm sm:text-base text-slate-300 leading-relaxed">
+                {nextQuest.subtitle[lang]}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
+            <div className="flex items-center gap-3 text-xs font-bold text-emerald-300">
+              <span className="inline-flex items-center gap-1">
+                <Gem className="w-4 h-4" /> +{nextQuest.emeraldReward}
+              </span>
+              <span className="text-slate-500">•</span>
+              <span className="text-sky-300 inline-flex items-center gap-1">
+                <Code2 className="w-4 h-4" /> {nextQuest.codingBridge[lang]}
+              </span>
             </div>
 
             <button
               type="button"
-              onClick={onOpenLevelTest}
-              className="px-3.5 py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs font-bold inline-flex items-center gap-1.5"
+              onClick={() => onSelectQuest(nextQuest)}
+              className={`voxel-btn w-full sm:w-auto px-7 py-3.5 rounded-full font-pixel font-extrabold text-base inline-flex items-center justify-center gap-2 shadow-lg ${nextAccent.btn}`}
             >
-              <Target className="w-3.5 h-3.5 text-amber-300" />
-              {lang === 'sv' ? 'Gör om nivåtestet' : 'Retake Level Test'}
+              <Play className="w-4 h-4 fill-current" />
+              {completedIds.includes(nextQuest.id)
+                ? UI_TEXT.replayQuest[lang]
+                : UI_TEXT.startQuest[lang]}
+            </button>
+          </div>
+        </div>
+
+        {/* Clean Level Test Prompt (only if not taken yet) */}
+        {!placement && (
+          <button
+            type="button"
+            onClick={onOpenLevelTest}
+            className="w-full text-left px-5 py-4 rounded-2xl bg-sky-500/10 hover:bg-sky-500/15 border border-sky-400/30 flex items-center justify-between gap-3 transition-colors"
+          >
+            <div className="flex items-center gap-3">
+              <Target className="w-5 h-5 text-sky-300 shrink-0" />
+              <div>
+                <div className="text-sm font-bold text-white">
+                  {lang === 'sv'
+                    ? 'Gör 2-min nivåtestet (+25 💎)'
+                    : 'Take the 2-min Level Test (+25 💎)'}
+                </div>
+                <div className="text-xs text-slate-400">
+                  {lang === 'sv'
+                    ? 'Lås upp Årskurs 6 och få en personlig stig'
+                    : 'Unlock Grade 6 & get your personalized path'}
+                </div>
+              </div>
+            </div>
+            <ChevronRight className="w-5 h-5 text-sky-300 shrink-0" />
+          </button>
+        )}
+
+        {/* Clean List: Your Journey Steps (no nested box walls!) */}
+        <div className="flex flex-col gap-3">
+          <div className="flex items-center justify-between px-1">
+            <h3 className="text-xs font-bold uppercase tracking-widest text-slate-400">
+              {placement
+                ? lang === 'sv'
+                  ? 'Din personliga stig'
+                  : 'Your Learning Path'
+                : lang === 'sv'
+                ? 'Rekommenderad stig'
+                : 'Recommended Path'}
+            </h3>
+            <button
+              type="button"
+              onClick={onSwitchToMap}
+              className="text-xs font-bold text-sky-300 hover:text-sky-200 inline-flex items-center gap-1"
+            >
+              {lang === 'sv' ? 'Alla 5 riken' : 'All 5 Realms'}
+              <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            {placement.pathQuestIds
-              .map((id) => QUESTS.find((q) => q.id === id))
-              .filter((q): q is Quest => Boolean(q))
-              .map((quest, idx, arr) => {
-                const done = completedIds.includes(quest.id);
-                const firstUnfinishedIdx = arr.findIndex(
-                  (item) => !completedIds.includes(item.id)
-                );
-                const isNextUp = idx === firstUnfinishedIdx;
+          <div className="rounded-3xl quest-card border border-slate-800/90 divide-y divide-slate-800/80 overflow-hidden">
+            {/* Optional Daily Times Table Warmup Row */}
+            <button
+              type="button"
+              onClick={onOpenMultArena}
+              className="w-full px-5 py-4 hover:bg-amber-500/10 flex items-center justify-between gap-3 transition-colors text-left"
+            >
+              <div className="flex items-center gap-3.5 min-w-0">
+                <div className="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-300 flex items-center justify-center shrink-0">
+                  <Swords className="w-5 h-5" />
+                </div>
+                <div className="min-w-0">
+                  <div className="text-sm font-bold text-amber-200 truncate">
+                    {lang === 'sv'
+                      ? 'Daglig uppvärmning: Multiplikationsarenan'
+                      : 'Daily Warmup: Multiplication Arena'}
+                  </div>
+                  <div className="text-xs text-slate-400 truncate">
+                    {lang === 'sv'
+                      ? 'Tabeller 1–12 • 60s Speedrun & blockknep'
+                      : 'Times tables 1–12 • 60s Speedrun & block visuals'}
+                  </div>
+                </div>
+              </div>
+              <ChevronRight className="w-5 h-5 text-amber-300/80 shrink-0" />
+            </button>
 
-                return (
-                  <button
-                    key={quest.id}
-                    type="button"
-                    onClick={() => onSelectQuest(quest)}
-                    className={`voxel-btn text-left p-4 rounded-2xl border transition-all flex items-center gap-3 ${
-                      done
-                        ? 'bg-emerald-500/10 border-emerald-400/40'
-                        : isNextUp
-                        ? 'bg-sky-500/15 border-sky-400 shadow-[0_0_20px_rgba(56,189,248,0.22)]'
-                        : 'bg-slate-900/80 border-slate-700/80 hover:border-slate-500'
-                    }`}
-                  >
+            {pathQuests.map((quest, idx) => {
+              const done = completedIds.includes(quest.id);
+              const isCurrent = quest.id === nextQuest.id;
+              return (
+                <button
+                  key={quest.id}
+                  type="button"
+                  onClick={() => onSelectQuest(quest)}
+                  className="w-full px-5 py-4 hover:bg-slate-800/50 flex items-center justify-between gap-3 transition-colors text-left"
+                >
+                  <div className="flex items-center gap-3.5 min-w-0">
                     <span
-                      className={`w-8 h-8 rounded-xl font-pixel font-extrabold text-sm flex items-center justify-center shrink-0 ${
+                      className={`w-8 h-8 rounded-full font-pixel font-bold text-xs flex items-center justify-center shrink-0 ${
                         done
                           ? 'bg-emerald-500 text-slate-950'
-                          : isNextUp
+                          : isCurrent
                           ? 'bg-sky-400 text-slate-950'
-                          : 'bg-slate-800 text-slate-300'
+                          : 'bg-slate-800 text-slate-400'
                       }`}
                     >
                       {done ? '✓' : idx + 1}
                     </span>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-1.5">
-                        {isNextUp && (
-                          <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-sky-400 text-slate-950">
-                            {lang === 'sv' ? 'Nästa' : 'Next'}
-                          </span>
-                        )}
-                        <span className="text-[11px] text-slate-400 truncate">
-                          {quest.lgrTag[lang]}
-                        </span>
-                      </div>
-                      <div className="font-pixel text-sm font-bold text-white truncate mt-0.5">
+                    <div className="min-w-0">
+                      <div className="text-sm font-bold text-white truncate">
                         {quest.title[lang]}
                       </div>
+                      <div className="text-xs text-slate-400 truncate">
+                        {quest.lgrTag[lang]} • {quest.steps.length}{' '}
+                        {lang === 'sv' ? 'steg' : 'steps'}
+                      </div>
                     </div>
-                  </button>
-                );
-              })}
-          </div>
-        </div>
-      ) : (
-        <div className="p-5 rounded-[24px] bg-gradient-to-r from-sky-500/15 via-slate-900/90 to-emerald-950/60 border border-sky-400/35 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-3.5">
-            <div className="w-12 h-12 rounded-2xl bg-sky-500/20 border border-sky-400/40 flex items-center justify-center text-sky-300 shrink-0">
-              <Target className="w-6 h-6" />
-            </div>
-            <div>
-              <h2 className="font-pixel text-lg font-bold text-white">
-                {lang === 'sv'
-                  ? 'Osäker på var du ska börja? Gör nivåtestet!'
-                  : 'Not sure where to start? Take the 2-min Level Test!'}
-              </h2>
-              <p className="text-xs sm:text-sm text-slate-300">
-                {lang === 'sv'
-                  ? '6 snabba frågor bygger din egen matte- & kodstig + ger dig 25 bonusdiamanter!'
-                  : '6 quick questions build your custom math & coding path + earn 25 bonus diamonds!'}
-              </p>
-            </div>
+                  </div>
+                  <ChevronRight className="w-5 h-5 text-slate-500 shrink-0" />
+                </button>
+              );
+            })}
           </div>
 
-          <button
-            type="button"
-            onClick={onOpenLevelTest}
-            className="voxel-btn px-5 py-2.5 rounded-full bg-gradient-to-r from-sky-400 to-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm inline-flex items-center gap-1.5 shrink-0"
-          >
-            <Target className="w-4 h-4" />
-            {lang === 'sv' ? 'Starta nivåtest' : 'Start Level Test'}
-          </button>
-        </div>
-      )}
-
-      {/* Featured Daily Colosseum: Multiplication Arena */}
-      <div className="relative overflow-hidden p-5 sm:p-6 rounded-[24px] bg-gradient-to-r from-amber-500/15 via-slate-900/90 to-indigo-950/80 border border-amber-400/40 shadow-[0_12px_40px_-15px_rgba(245,158,11,0.25)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-4">
-          <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-400/25 to-orange-500/20 border border-amber-300/50 flex items-center justify-center text-amber-300 shrink-0 shadow-[0_0_20px_rgba(251,191,36,0.2)]">
-            <Swords className="w-7 h-7" />
-          </div>
-          <div>
-            <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-amber-300">
-              🔥 {lang === 'sv' ? 'Daglig träning • 1–12' : 'Daily Trainer • 1–12'}
-            </div>
-            <h2 className="font-pixel text-xl sm:text-2xl font-bold text-white">
-              {lang === 'sv'
-                ? 'Multiplikationsarenan (Tabellträning)'
-                : 'Multiplication Arena (Times Tables)'}
-            </h2>
-            <p className="text-sm text-slate-300 mt-0.5">
-              {lang === 'sv'
-                ? 'Träna enskilda tabeller, svåra tal (6–9), 60s Speedrun & se din tabellkarta med visuella blockknep!'
-                : 'Train specific tables, tricky facts (6–9), 60s Speedrun & track your mastery map with block visuals!'}
-            </p>
+          {/* Mobile Story & Level Test quick links */}
+          <div className="flex sm:hidden items-center justify-center gap-3 pt-2">
+            <button
+              type="button"
+              onClick={onOpenCinema}
+              className="px-4 py-2 rounded-full bg-slate-900 border border-slate-800 text-violet-300 text-xs font-bold inline-flex items-center gap-1.5"
+            >
+              <Film className="w-3.5 h-3.5" />
+              {lang === 'sv' ? 'Se Story' : 'Watch Story'}
+            </button>
+            <button
+              type="button"
+              onClick={onOpenLevelTest}
+              className="px-4 py-2 rounded-full bg-slate-900 border border-slate-800 text-sky-300 text-xs font-bold inline-flex items-center gap-1.5"
+            >
+              <Target className="w-3.5 h-3.5" />
+              {lang === 'sv' ? 'Nivåtest' : 'Level Test'}
+            </button>
           </div>
         </div>
-
-        <button
-          type="button"
-          onClick={onOpenMultArena}
-          className="voxel-btn px-6 py-3 rounded-full bg-gradient-to-r from-amber-400 to-orange-400 text-slate-950 font-extrabold text-sm shadow-[0_6px_20px_rgba(245,158,11,0.35)] inline-flex items-center gap-2 shrink-0"
-        >
-          <Play className="w-4 h-4 fill-current" />
-          {lang === 'sv' ? 'Öppna arenan' : 'Enter Arena'}
-        </button>
       </div>
+    );
+  }
 
-      {/* Interactive World Map Explorer & Lore Codex */}
+  // =========================================================
+  // TAB 2: "WORLDS / KARTA" (Interactive Map + 1 Selected Realm at a Time!)
+  // =========================================================
+  const activeRealmObj =
+    REALMS.find((r) => r.id === selectedRealm) ?? REALMS[0];
+  const activeRealmQuests = activeRealmObj.questIds
+    .map((id) => QUESTS.find((q) => q.id === id))
+    .filter((q): q is Quest => Boolean(q));
+
+  return (
+    <div className="max-w-5xl mx-auto flex flex-col gap-6 animate-slide-up">
+      {/* Interactive World Map & Lore Explorer */}
       <WorldMapExplorer
         lang={lang}
         selectedRealm={selectedRealm}
-        onSelectRealm={setSelectedRealm}
+        onSelectRealm={(id) =>
+          setSelectedRealm(id === 'all' ? 'overworld' : id)
+        }
         completedIds={completedIds}
         onOpenCinema={onOpenCinema}
       />
 
-      {/* Realm Filter Pills */}
-      <div className="flex flex-wrap items-center gap-2">
-        <button
-          type="button"
-          onClick={() => setSelectedRealm('all')}
-          className={`px-4 py-2 rounded-full text-xs font-bold border transition-all ${
-            selectedRealm === 'all'
-              ? 'bg-white text-slate-950 border-white shadow-sm'
-              : 'bg-slate-900/70 text-slate-300 border-slate-700/80 hover:border-slate-500'
-          }`}
-        >
-          {lang === 'sv' ? `Alla riken (${QUESTS.length})` : `All Realms (${QUESTS.length})`}
-        </button>
-        {REALMS.map((realm) => (
-          <button
-            key={realm.id}
-            type="button"
-            onClick={() => setSelectedRealm(realm.id)}
-            className={`px-4 py-2 rounded-full text-xs font-bold border transition-all inline-flex items-center gap-1.5 ${
-              selectedRealm === realm.id
-                ? 'bg-sky-400 text-slate-950 border-sky-300 shadow-sm'
-                : 'bg-slate-900/70 text-slate-300 border-slate-700/80 hover:border-slate-500'
-            }`}
-          >
-            <MapPin className="w-3.5 h-3.5" />
-            {realm.title[lang]}
-          </button>
-        ))}
-      </div>
-
-      {/* Realm Sections */}
-      <div className="flex flex-col gap-10">
-        {visibleRealms.map((realm) => {
-          const realmQuests = realm.questIds
-            .map((id) => QUESTS.find((q) => q.id === id))
-            .filter((q): q is Quest => Boolean(q));
-
+      {/* Horizontal Scrollable Realm Switcher (1 Realm Shown at a Time = Zero Box Overload!) */}
+      <div className="flex items-center gap-2 overflow-x-auto pb-1 -mx-1 px-1">
+        {REALMS.map((realm) => {
+          const active = activeRealmObj.id === realm.id;
           return (
-            <section key={realm.id} className="flex flex-col gap-4">
-              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
-                <div>
-                  <span
-                    className={`inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest px-3 py-1 rounded-full border ${realm.badgeColor}`}
-                  >
-                    <MapPin className="w-3 h-3" />
-                    {realm.title[lang]}
-                  </span>
-                  <p className="text-sm text-slate-400 mt-1.5">
-                    {realm.desc[lang]}
-                  </p>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                {realmQuests.map((quest) => {
-                  const t = THEME_STYLES[quest.theme];
-                  const isDone = completedIds.includes(quest.id);
-
-                  return (
-                    <div
-                      key={quest.id}
-                      className={`group relative overflow-hidden rounded-[24px] quest-card border border-slate-700/70 ${t.border} transition-all duration-200 hover:-translate-y-1 flex flex-col justify-between`}
-                    >
-                      {/* Luminous Top Realm Band */}
-                      <div
-                        className={`h-2 w-full bg-gradient-to-r ${t.headerGrad}`}
-                      />
-
-                      <div className="p-6 flex flex-col justify-between flex-1 gap-5">
-                        <div className="flex flex-col gap-3.5">
-                          <div className="flex items-start justify-between gap-2">
-                            <div
-                              className={`w-11 h-11 rounded-2xl border flex items-center justify-center transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-6 ${t.iconBg}`}
-                            >
-                              <QuestIcon icon={quest.icon} />
-                            </div>
-
-                            <div className="flex flex-wrap items-center justify-end gap-1.5">
-                              <span
-                                className={`text-[11px] font-bold px-2.5 py-1 rounded-full border ${t.badge}`}
-                              >
-                                {quest.lgrTag[lang]}
-                              </span>
-                              {isDone && (
-                                <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">
-                                  <CheckCircle2 className="w-3.5 h-3.5" />
-                                  {UI_TEXT.completed[lang]}
-                                </span>
-                              )}
-                            </div>
-                          </div>
-
-                          <div>
-                            <h3 className="font-pixel text-lg font-bold text-white leading-snug">
-                              {quest.title[lang]}
-                            </h3>
-                            <p className="mt-1.5 text-sm text-slate-300/90 leading-relaxed">
-                              {quest.subtitle[lang]}
-                            </p>
-                          </div>
-
-                          {/* Coding bridge pill */}
-                          <div className="inline-flex items-center gap-1.5 text-xs text-sky-300/90 font-semibold">
-                            <Code2 className="w-4 h-4 text-sky-400 shrink-0" />
-                            <span>{quest.codingBridge[lang]}</span>
-                          </div>
-                        </div>
-
-                        <div className="flex items-center justify-between pt-3.5 border-t border-slate-800/90">
-                          <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-300">
-                            <Gem className="w-4 h-4" /> +{quest.emeraldReward}
-                            <span className="text-slate-500 font-normal">
-                              • {quest.steps.length}{' '}
-                              {lang === 'sv' ? 'steg' : 'steps'}
-                            </span>
-                          </div>
-
-                          <button
-                            type="button"
-                            onClick={() => onSelectQuest(quest)}
-                            className={`voxel-btn px-4 py-2 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5 ${t.btn}`}
-                          >
-                            <Play className="w-3.5 h-3.5 fill-current" />
-                            {isDone
-                              ? UI_TEXT.replayQuest[lang]
-                              : UI_TEXT.startQuest[lang]}
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </section>
+            <button
+              key={realm.id}
+              type="button"
+              onClick={() => setSelectedRealm(realm.id)}
+              className={`px-4 py-2 rounded-full text-xs font-bold border whitespace-nowrap inline-flex items-center gap-1.5 transition-all ${
+                active
+                  ? 'bg-white text-slate-950 border-white shadow-sm'
+                  : 'bg-slate-900/80 text-slate-300 border-slate-700/80 hover:border-slate-500'
+              }`}
+            >
+              <MapPin className="w-3.5 h-3.5" />
+              {realm.short[lang]}
+            </button>
           );
         })}
       </div>
+
+      {/* Selected Realm Quests (Only 3–4 clean cards at a time!) */}
+      <section className="flex flex-col gap-4">
+        <div>
+          <h2 className="font-pixel text-xl sm:text-2xl font-bold text-white">
+            {activeRealmObj.title[lang]}
+          </h2>
+          <p className="text-sm text-slate-400 mt-0.5">
+            {activeRealmObj.desc[lang]}
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {activeRealmQuests.map((quest) => {
+            const acc = THEME_ACCENTS[quest.theme];
+            const isDone = completedIds.includes(quest.id);
+
+            return (
+              <div
+                key={quest.id}
+                className="p-5 rounded-3xl quest-card border border-slate-800 hover:border-sky-400/50 transition-all flex flex-col justify-between gap-4"
+              >
+                <div className="flex flex-col gap-3">
+                  <div className="flex items-center justify-between">
+                    <div
+                      className={`w-10 h-10 rounded-xl border flex items-center justify-center ${acc.iconBg}`}
+                    >
+                      <QuestIcon icon={quest.icon} />
+                    </div>
+                    {isDone ? (
+                      <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-300">
+                        <CheckCircle2 className="w-4 h-4" />
+                        {UI_TEXT.completed[lang]}
+                      </span>
+                    ) : (
+                      <span className="text-xs font-bold text-slate-400">
+                        {quest.lgrTag[lang]}
+                      </span>
+                    )}
+                  </div>
+
+                  <div>
+                    <h3 className="font-pixel text-base font-bold text-white leading-snug">
+                      {quest.title[lang]}
+                    </h3>
+                    <p className="mt-1 text-xs sm:text-sm text-slate-400 leading-relaxed">
+                      {quest.subtitle[lang]}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between pt-3 border-t border-slate-800/80">
+                  <span className="text-xs font-bold text-emerald-300 inline-flex items-center gap-1">
+                    <Gem className="w-3.5 h-3.5" /> +{quest.emeraldReward}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => onSelectQuest(quest)}
+                    className={`voxel-btn px-4 py-2 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5 ${acc.btn}`}
+                  >
+                    <Play className="w-3.5 h-3.5 fill-current" />
+                    {isDone
+                      ? UI_TEXT.replayQuest[lang]
+                      : UI_TEXT.startQuest[lang]}
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
     </div>
   );
 };

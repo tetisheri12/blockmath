@@ -1,5 +1,14 @@
 import React, { useEffect, useState } from 'react';
-import { Diamond, Flame, Gem, Globe, Store } from 'lucide-react';
+import {
+  Compass,
+  Diamond,
+  Flame,
+  Gem,
+  Globe,
+  Map,
+  Store,
+  Swords,
+} from 'lucide-react';
 import { Lang, Quest } from './types';
 import { UI_TEXT } from './data/quests';
 import {
@@ -53,7 +62,7 @@ function loadProgress(): ProgressState {
   return {
     playerName: '',
     emeralds: 0,
-    diamonds: 40, // Starter gift so learner can test the Diamond Store right away!
+    diamonds: 40,
     streak: 1,
     completedIds: [],
     ownedItems: DEFAULT_OWNED,
@@ -62,13 +71,15 @@ function loadProgress(): ProgressState {
   };
 }
 
+type MainTab = 'play' | 'map' | 'mult' | 'store';
+type OverlayScreen = 'none' | 'cinema' | 'leveltest';
+
 export function App() {
   const [lang, setLang] = useState<Lang>('sv');
   const [showWelcome, setShowWelcome] = useState(true);
   const [activeQuest, setActiveQuest] = useState<Quest | null>(null);
-  const [activeScreen, setActiveScreen] = useState<
-    'hub' | 'mult' | 'store' | 'cinema' | 'leveltest'
-  >('hub');
+  const [activeTab, setActiveTab] = useState<MainTab>('play');
+  const [overlay, setOverlay] = useState<OverlayScreen>('none');
   const [progress, setProgress] = useState<ProgressState>(loadProgress);
 
   useEffect(() => {
@@ -126,110 +137,133 @@ export function App() {
     });
   };
 
-  const goHome = () => {
+  const goHome = (tab: MainTab = 'play') => {
     setShowWelcome(false);
     setActiveQuest(null);
-    setActiveScreen('hub');
+    setOverlay('none');
+    setActiveTab(tab);
   };
+
+  const showTabBar = !showWelcome && !activeQuest && overlay === 'none';
+
+  const navItems: { id: MainTab; icon: React.ReactNode; label: string }[] = [
+    {
+      id: 'play',
+      icon: <Compass className="w-5 h-5" />,
+      label: lang === 'sv' ? 'Spela' : 'Play',
+    },
+    {
+      id: 'map',
+      icon: <Map className="w-5 h-5" />,
+      label: lang === 'sv' ? 'Karta' : 'Worlds',
+    },
+    {
+      id: 'mult',
+      icon: <Swords className="w-5 h-5" />,
+      label: lang === 'sv' ? 'Tabeller' : 'Tables',
+    },
+    {
+      id: 'store',
+      icon: <Store className="w-5 h-5" />,
+      label: lang === 'sv' ? 'Butik' : 'Store',
+    },
+  ];
 
   return (
     <div className="relative min-h-screen flex flex-col">
       <AmbientSkyMotes />
 
-      {/* Top Navbar — AI Quests floating luminous glass bar */}
-      <header className="sticky top-0 z-30 backdrop-blur-xl bg-[#070d1d]/75 border-b border-sky-400/15">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      {/* Minimal, uncluttered Top Navbar */}
+      <header className="sticky top-0 z-30 backdrop-blur-xl bg-[#070d1d]/80 border-b border-slate-800/70">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-3">
           {/* Brand */}
           <button
             type="button"
-            onClick={goHome}
-            className="flex items-center gap-3 text-left group"
+            onClick={() => goHome('play')}
+            className="flex items-center gap-2.5 text-left group"
           >
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-400 via-teal-500 to-sky-500 p-[2px] shadow-[0_0_20px_rgba(52,211,153,0.35)]">
-              <div className="w-full h-full rounded-[14px] bg-[#0b1328] flex items-center justify-center font-pixel font-extrabold text-emerald-300 text-lg group-hover:scale-105 transition-transform">
-                B
-              </div>
-            </div>
-            <div className="flex flex-col">
-              <span className="font-pixel font-bold text-lg sm:text-xl text-white tracking-tight leading-none">
-                {UI_TEXT.appName[lang]}
-              </span>
-              <span className="text-[10px] font-bold uppercase tracking-widest text-sky-300/80 hidden sm:block mt-0.5">
-                {lang === 'sv' ? 'Äventyrsmatte • Åk 5' : 'Math Quests • Grade 5'}
-              </span>
-            </div>
+            <img
+              src="./icon.svg"
+              alt="Professor Voxel"
+              className="w-9 h-9 rounded-xl shadow-[0_0_16px_rgba(56,189,248,0.3)] group-hover:scale-105 transition-transform"
+            />
+            <span className="font-pixel font-bold text-lg text-white tracking-tight">
+              {UI_TEXT.appName[lang]}
+            </span>
           </button>
 
-          {/* Right HUD: Diamond Store Button, Emeralds, Streak, Language Toggle */}
-          <div className="flex items-center gap-2 sm:gap-2.5">
+          {/* Desktop/iPad Landscape Segmented Tabs (centered) */}
+          {showTabBar && (
+            <nav className="hidden md:flex items-center gap-1 p-1 rounded-full bg-slate-900/90 border border-slate-800">
+              {navItems.map((item) => {
+                const active = activeTab === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setActiveTab(item.id)}
+                    className={`px-4 py-1.5 rounded-full text-xs font-bold inline-flex items-center gap-1.5 transition-all ${
+                      active
+                        ? 'bg-white text-slate-950 shadow-sm'
+                        : 'text-slate-400 hover:text-white'
+                    }`}
+                  >
+                    {item.icon}
+                    {item.label}
+                  </button>
+                );
+              })}
+            </nav>
+          )}
+
+          {/* Right HUD: Compact Diamonds + Streak + Lang */}
+          <div className="flex items-center gap-2">
             <button
               type="button"
               key={`dia-${progress.diamonds}`}
-              onClick={() => {
-                setShowWelcome(false);
-                setActiveQuest(null);
-                setActiveScreen('store');
-              }}
-              className="voxel-btn animate-pop flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/50 text-cyan-200 font-bold text-sm shadow-[0_0_18px_rgba(34,211,238,0.22)]"
-              title={lang === 'sv' ? 'Öppna Diamantbutiken' : 'Open Diamond Store'}
+              onClick={() => goHome('store')}
+              className="voxel-btn animate-pop flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-cyan-200 font-bold text-xs sm:text-sm"
+              title={lang === 'sv' ? 'Diamantbutiken' : 'Diamond Store'}
             >
-              <Diamond className="w-4 h-4 fill-cyan-300 text-cyan-200" />
+              <Diamond className="w-3.5 h-3.5 fill-cyan-300 text-cyan-200" />
               <span className="font-pixel">{progress.diamonds}</span>
-              <span className="hidden md:inline-flex items-center gap-1 text-xs text-cyan-100 border-l border-cyan-400/35 pl-2 ml-0.5">
-                <Store className="w-3.5 h-3.5" />
-                {lang === 'sv' ? 'Butik' : 'Store'}
-              </span>
             </button>
 
             <div
-              key={`em-${progress.emeralds}`}
-              className="animate-pop hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 font-bold text-sm"
+              className="hidden sm:flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-400/25 text-emerald-300 font-bold text-xs"
               title={UI_TEXT.emeralds[lang]}
             >
-              <Gem className="w-4 h-4" />
+              <Gem className="w-3.5 h-3.5" />
               <span className="font-pixel">{progress.emeralds}</span>
             </div>
 
             <div
-              className="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-300 font-bold text-sm"
+              className="hidden lg:flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-amber-500/10 border border-amber-400/25 text-amber-300 font-bold text-xs"
               title={UI_TEXT.streak[lang]}
             >
-              <Flame className="w-4 h-4" />
+              <Flame className="w-3.5 h-3.5" />
               <span className="font-pixel">{progress.streak}</span>
             </div>
 
-            {/* Instant Bilingual SV / EN Pill Toggle */}
-            <div className="flex items-center p-1 rounded-full bg-slate-900/90 border border-slate-700/80">
-              <Globe className="w-3.5 h-3.5 text-sky-400 ml-2 mr-1 hidden sm:block" />
-              <button
-                type="button"
-                onClick={() => setLang('sv')}
-                className={`px-2.5 sm:px-3 py-1 rounded-full text-xs font-bold transition-all ${
-                  lang === 'sv'
-                    ? 'bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 shadow-sm'
-                    : 'text-slate-400 hover:text-white'
-                }`}
-              >
-                SV
-              </button>
-              <button
-                type="button"
-                onClick={() => setLang('en')}
-                className={`px-2.5 sm:px-3 py-1 rounded-full text-xs font-bold transition-all ${
-                  lang === 'en'
-                    ? 'bg-gradient-to-r from-sky-400 to-indigo-400 text-slate-950 shadow-sm'
-                    : 'text-slate-400 hover:text-white'
-                }`}
-              >
-                EN
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => setLang((l) => (l === 'sv' ? 'en' : 'sv'))}
+              className="px-2.5 py-1.5 rounded-full bg-slate-900 border border-slate-700 text-xs font-bold text-slate-200 hover:text-white inline-flex items-center gap-1"
+              title="Switch language"
+            >
+              <Globe className="w-3.5 h-3.5 text-sky-400" />
+              {lang.toUpperCase()}
+            </button>
           </div>
         </div>
       </header>
 
       {/* Main Content */}
-      <main className="relative z-10 flex-1 px-4 sm:px-6 py-8">
+      <main
+        className={`relative z-10 flex-1 px-4 sm:px-6 pt-6 ${
+          showTabBar ? 'pb-24 md:pb-10' : 'pb-10'
+        }`}
+      >
         {showWelcome ? (
           <WelcomeScreen
             lang={lang}
@@ -243,15 +277,15 @@ export function App() {
             onWatchStory={(name) => {
               setProgress((prev) => ({ ...prev, playerName: name }));
               setShowWelcome(false);
-              setActiveScreen('cinema');
+              setOverlay('cinema');
             }}
             onTakeLevelTest={(name) => {
               setProgress((prev) => ({ ...prev, playerName: name }));
               setShowWelcome(false);
-              setActiveScreen('leveltest');
+              setOverlay('leveltest');
             }}
           />
-        ) : activeScreen === 'leveltest' ? (
+        ) : overlay === 'leveltest' ? (
           <LevelTest
             lang={lang}
             loadout={progress.loadout}
@@ -262,16 +296,24 @@ export function App() {
                 diamonds: prev.diamonds + (prev.placement ? 5 : 25),
               }));
             }}
-            onExit={goHome}
+            onExit={() => goHome('play')}
           />
-        ) : activeScreen === 'cinema' ? (
+        ) : overlay === 'cinema' ? (
           <StoryCinema
             lang={lang}
             playerName={progress.playerName}
             loadout={progress.loadout}
-            onClose={goHome}
+            onClose={() => goHome('play')}
           />
-        ) : activeScreen === 'store' ? (
+        ) : activeQuest ? (
+          <QuestPlayer
+            quest={activeQuest}
+            lang={lang}
+            loadout={progress.loadout}
+            onExit={() => setActiveQuest(null)}
+            onComplete={handleQuestComplete}
+          />
+        ) : activeTab === 'store' ? (
           <DiamondStore
             lang={lang}
             diamonds={progress.diamonds}
@@ -279,12 +321,12 @@ export function App() {
             loadout={progress.loadout}
             onBuy={handleBuyItem}
             onEquip={handleEquipItem}
-            onExit={goHome}
+            onExit={() => goHome('play')}
           />
-        ) : activeScreen === 'mult' ? (
+        ) : activeTab === 'mult' ? (
           <MultiplicationArena
             lang={lang}
-            onExit={goHome}
+            onExit={() => goHome('play')}
             onEarnEmeralds={(amount) =>
               setProgress((prev) => ({
                 ...prev,
@@ -293,29 +335,49 @@ export function App() {
               }))
             }
           />
-        ) : activeQuest ? (
-          <QuestPlayer
-            quest={activeQuest}
-            lang={lang}
-            loadout={progress.loadout}
-            onExit={goHome}
-            onComplete={handleQuestComplete}
-          />
         ) : (
           <QuestHub
             lang={lang}
+            mode={activeTab}
             playerName={progress.playerName}
             completedIds={progress.completedIds}
             loadout={progress.loadout}
             placement={progress.placement}
             onSelectQuest={setActiveQuest}
-            onOpenMultArena={() => setActiveScreen('mult')}
-            onOpenStore={() => setActiveScreen('store')}
-            onOpenCinema={() => setActiveScreen('cinema')}
-            onOpenLevelTest={() => setActiveScreen('leveltest')}
+            onOpenMultArena={() => setActiveTab('mult')}
+            onOpenStore={() => setActiveTab('store')}
+            onOpenCinema={() => setOverlay('cinema')}
+            onOpenLevelTest={() => setOverlay('leveltest')}
+            onSwitchToMap={() => setActiveTab('map')}
           />
         )}
       </main>
+
+      {/* Mobile & iPad Portrait Native Bottom Tab Bar */}
+      {showTabBar && (
+        <nav className="md:hidden fixed bottom-0 left-0 right-0 z-30 backdrop-blur-xl bg-[#070d1d]/92 border-t border-slate-800/90 px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+          <div className="max-w-md mx-auto grid grid-cols-4 gap-1">
+            {navItems.map((item) => {
+              const active = activeTab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setActiveTab(item.id)}
+                  className={`flex flex-col items-center justify-center gap-1 py-1.5 rounded-2xl transition-all ${
+                    active
+                      ? 'text-emerald-300 bg-emerald-500/15'
+                      : 'text-slate-400 hover:text-slate-200'
+                  }`}
+                >
+                  {item.icon}
+                  <span className="text-[11px] font-bold">{item.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </nav>
+      )}
     </div>
   );
 }

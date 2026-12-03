@@ -1,19 +1,49 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="0%" stop-color="#172554"/>
+      <stop offset="55%" stop-color="#0f172a"/>
       <stop offset="100%" stop-color="#070d1d"/>
     </linearGradient>
-    <linearGradient id="gem" x1="0" y1="0" x2="1" y2="1">
+    <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0%" stop-color="#34d399"/>
-      <stop offset="100%" stop-color="#38bdf8"/>
+      <stop offset="50%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#818cf8"/>
     </linearGradient>
+    <radialGradient id="halo" cx="50%" cy="54%" r="44%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#070d1d" stop-opacity="0"/>
+    </radialGradient>
   </defs>
+
+  <!-- App Icon Rounded Background -->
   <rect width="512" height="512" rx="112" fill="url(#bg)"/>
-  <rect x="24" y="24" width="464" height="464" rx="92" fill="none" stroke="url(#gem)" stroke-width="14" stroke-opacity="0.65"/>
-  <!-- Glowing Emerald Voxel Crystal -->
-  <polygon points="256,74 378,200 256,438 134,200" fill="url(#gem)"/>
-  <polygon points="256,74 378,200 256,438" fill="#6ee7b7" fill-opacity="0.45"/>
-  <polygon points="256,142 324,210 256,356 188,210" fill="#070d1d" fill-opacity="0.22"/>
-  <text x="256" y="276" text-anchor="middle" fill="#070d1d" font-family="system-ui, sans-serif" font-weight="900" font-size="132">B</text>
+  <circle cx="256" cy="274" r="210" fill="url(#halo)"/>
+  <rect x="20" y="20" width="472" height="472" rx="96" fill="none" stroke="url(#ring)" stroke-width="14" stroke-opacity="0.75"/>
+
+  <!-- Glowing Emerald Crown Crystal -->
+  <polygon points="256,42 308,124 256,164 204,124" fill="#34d399"/>
+  <polygon points="256,42 308,124 256,164" fill="#a7f3d0" fill-opacity="0.65"/>
+
+  <!-- Professor Voxel Head -->
+  <rect x="118" y="148" width="276" height="252" rx="56" fill="#e2e8f0" stroke="#94a3b8" stroke-width="10"/>
+
+  <!-- Goggles Strap -->
+  <rect x="102" y="216" width="308" height="48" rx="16" fill="#334155"/>
+
+  <!-- Left & Right Explorer Goggles -->
+  <rect x="142" y="192" width="96" height="96" rx="28" fill="#0284c7" stroke="#38bdf8" stroke-width="14"/>
+  <rect x="274" y="192" width="96" height="96" rx="28" fill="#0284c7" stroke="#38bdf8" stroke-width="14"/>
+
+  <!-- Goggle Shine Highlights -->
+  <circle cx="172" cy="222" r="16" fill="#e0f2fe"/>
+  <circle cx="304" cy="222" r="16" fill="#e0f2fe"/>
+  <circle cx="204" cy="256" r="7" fill="#bae6fd" fill-opacity="0.7"/>
+  <circle cx="336" cy="256" r="7" fill="#bae6fd" fill-opacity="0.7"/>
+
+  <!-- Friendly Big Smile -->
+  <path d="M196 326 Q256 376 316 326" fill="none" stroke="#0f172a" stroke-width="20" stroke-linecap="round"/>
+
+  <!-- Explorer Scarf Accent at Bottom -->
+  <rect x="156" y="396" width="200" height="58" rx="28" fill="#6366f1" stroke="#818cf8" stroke-width="8"/>
 </svg>
