@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   Box,
   CheckCircle2,
@@ -9,15 +9,18 @@ import {
   Gauge,
   Gem,
   Layers,
+  MapPin,
   Pickaxe,
   Play,
   Repeat,
   Scale,
+  Sparkles,
   Swords,
   Zap,
 } from 'lucide-react';
 import { BlockTheme, Lang, Quest } from '../types';
 import { QUESTS, UI_TEXT } from '../data/quests';
+import { ProfessorVoxelAvatar, WorldHeroIllustration } from './MentorArt';
 
 interface Props {
   lang: Lang;
@@ -28,81 +31,135 @@ interface Props {
 
 const THEME_STYLES: Record<
   BlockTheme,
-  { border: string; iconBg: string; btn: string; badge: string }
+  {
+    headerGrad: string;
+    border: string;
+    iconBg: string;
+    btn: string;
+    badge: string;
+  }
 > = {
   emerald: {
+    headerGrad: 'from-emerald-500/30 via-teal-500/10 to-transparent',
     border: 'hover:border-emerald-400/60',
     iconBg: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40',
-    btn: 'bg-emerald-600 hover:bg-emerald-500 shadow-block-emerald',
+    btn: 'bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 shadow-[0_4px_16px_rgba(16,185,129,0.3)]',
     badge: 'bg-emerald-500/15 text-emerald-300 border-emerald-400/30',
   },
   amber: {
+    headerGrad: 'from-amber-500/30 via-orange-500/10 to-transparent',
     border: 'hover:border-amber-400/60',
     iconBg: 'bg-amber-500/20 text-amber-300 border-amber-400/40',
-    btn: 'bg-amber-600 hover:bg-amber-500 shadow-block-amber',
+    btn: 'bg-gradient-to-r from-amber-400 to-orange-400 text-slate-950 shadow-[0_4px_16px_rgba(245,158,11,0.3)]',
     badge: 'bg-amber-500/15 text-amber-300 border-amber-400/30',
   },
   sky: {
+    headerGrad: 'from-sky-500/30 via-cyan-500/10 to-transparent',
     border: 'hover:border-sky-400/60',
     iconBg: 'bg-sky-500/20 text-sky-300 border-sky-400/40',
-    btn: 'bg-sky-600 hover:bg-sky-500 shadow-block-sky',
+    btn: 'bg-gradient-to-r from-sky-400 to-cyan-400 text-slate-950 shadow-[0_4px_16px_rgba(56,189,248,0.3)]',
     badge: 'bg-sky-500/15 text-sky-300 border-sky-400/30',
   },
   violet: {
+    headerGrad: 'from-violet-500/30 via-purple-500/10 to-transparent',
     border: 'hover:border-violet-400/60',
     iconBg: 'bg-violet-500/20 text-violet-300 border-violet-400/40',
-    btn: 'bg-violet-600 hover:bg-violet-500 shadow-block-violet',
+    btn: 'bg-gradient-to-r from-violet-400 to-purple-400 text-slate-950 shadow-[0_4px_16px_rgba(167,139,250,0.3)]',
     badge: 'bg-violet-500/15 text-violet-300 border-violet-400/30',
   },
   rose: {
+    headerGrad: 'from-rose-500/30 via-pink-500/10 to-transparent',
     border: 'hover:border-rose-400/60',
     iconBg: 'bg-rose-500/20 text-rose-300 border-rose-400/40',
-    btn: 'bg-rose-600 hover:bg-rose-500 shadow-[0_4px_0_0_#9f1239]',
+    btn: 'bg-gradient-to-r from-rose-400 to-pink-400 text-slate-950 shadow-[0_4px_16px_rgba(244,63,94,0.3)]',
     badge: 'bg-rose-500/15 text-rose-300 border-rose-400/30',
   },
   orange: {
+    headerGrad: 'from-orange-500/30 via-amber-500/10 to-transparent',
     border: 'hover:border-orange-400/60',
     iconBg: 'bg-orange-500/20 text-orange-300 border-orange-400/40',
-    btn: 'bg-orange-600 hover:bg-orange-500 shadow-[0_4px_0_0_#9a3412]',
+    btn: 'bg-gradient-to-r from-orange-400 to-amber-400 text-slate-950 shadow-[0_4px_16px_rgba(249,115,22,0.3)]',
     badge: 'bg-orange-500/15 text-orange-300 border-orange-400/30',
   },
   teal: {
+    headerGrad: 'from-teal-500/30 via-emerald-500/10 to-transparent',
     border: 'hover:border-teal-400/60',
     iconBg: 'bg-teal-500/20 text-teal-300 border-teal-400/40',
-    btn: 'bg-teal-600 hover:bg-teal-500 shadow-[0_4px_0_0_#115e59]',
+    btn: 'bg-gradient-to-r from-teal-400 to-emerald-400 text-slate-950 shadow-[0_4px_16px_rgba(20,184,166,0.3)]',
     badge: 'bg-teal-500/15 text-teal-300 border-teal-400/30',
   },
   indigo: {
+    headerGrad: 'from-indigo-500/30 via-blue-500/10 to-transparent',
     border: 'hover:border-indigo-400/60',
     iconBg: 'bg-indigo-500/20 text-indigo-300 border-indigo-400/40',
-    btn: 'bg-indigo-600 hover:bg-indigo-500 shadow-[0_4px_0_0_#3730a3]',
+    btn: 'bg-gradient-to-r from-indigo-400 to-sky-400 text-slate-950 shadow-[0_4px_16px_rgba(129,140,248,0.3)]',
     badge: 'bg-indigo-500/15 text-indigo-300 border-indigo-400/30',
   },
   lime: {
+    headerGrad: 'from-lime-500/30 via-emerald-500/10 to-transparent',
     border: 'hover:border-lime-400/60',
     iconBg: 'bg-lime-500/20 text-lime-300 border-lime-400/40',
-    btn: 'bg-lime-600 hover:bg-lime-500 shadow-[0_4px_0_0_#3f6212]',
+    btn: 'bg-gradient-to-r from-lime-400 to-emerald-400 text-slate-950 shadow-[0_4px_16px_rgba(132,204,22,0.3)]',
     badge: 'bg-lime-500/15 text-lime-300 border-lime-400/30',
   },
   fuchsia: {
+    headerGrad: 'from-fuchsia-500/30 via-violet-500/10 to-transparent',
     border: 'hover:border-fuchsia-400/60',
     iconBg: 'bg-fuchsia-500/20 text-fuchsia-300 border-fuchsia-400/40',
-    btn: 'bg-fuchsia-600 hover:bg-fuchsia-500 shadow-[0_4px_0_0_#86198f]',
+    btn: 'bg-gradient-to-r from-fuchsia-400 to-purple-400 text-slate-950 shadow-[0_4px_16px_rgba(217,70,239,0.3)]',
     badge: 'bg-fuchsia-500/15 text-fuchsia-300 border-fuchsia-400/30',
   },
 };
 
+const REALMS = [
+  {
+    id: 'overworld',
+    badgeColor: 'text-emerald-300 bg-emerald-500/15 border-emerald-400/30',
+    title: { sv: 'Rike 1: Övervärlden', en: 'Realm 1: Overworld Builders' },
+    desc: {
+      sv: 'Utforska kartor, bygg säkra baser och bemästra geometri & koordinater.',
+      en: 'Explore maps, build secure bases, and master geometry & coordinates.',
+    },
+    questIds: ['base-builder', 'world-coords', 'mirror-angles'],
+  },
+  {
+    id: 'market',
+    badgeColor: 'text-amber-300 bg-amber-500/15 border-amber-400/30',
+    title: { sv: 'Rike 2: Marknadsdalen', en: 'Realm 2: Market Marshes' },
+    desc: {
+      sv: 'Packa kistor, väg mystiska lådor och räkna ut drop-chanser & stackar.',
+      en: 'Pack loot chests, weigh mystery boxes, and calculate drop odds & stacks.',
+    },
+    questIds: [
+      'chest-fractions',
+      'stack-master',
+      'trading-scale',
+      'loot-probability',
+    ],
+  },
+  {
+    id: 'citadel',
+    badgeColor: 'text-sky-300 bg-sky-500/15 border-sky-400/30',
+    title: { sv: 'Rike 3: Redstone-citadellet', en: 'Realm 3: Redstone Citadel' },
+    desc: {
+      sv: 'Tänd binära kretsar, speedrunna med decimaltal och programmera mönsterloopar.',
+      en: 'Power binary circuits, speedrun with decimals, and program pattern loops.',
+    },
+    questIds: ['redstone-logic', 'speedrun-decimals', 'pattern-crafter'],
+  },
+];
+
 const QuestIcon: React.FC<{ icon: Quest['icon'] }> = ({ icon }) => {
-  if (icon === 'pickaxe') return <Pickaxe className="w-6 h-6" />;
-  if (icon === 'chest') return <Box className="w-6 h-6" />;
-  if (icon === 'compass') return <Compass className="w-6 h-6" />;
-  if (icon === 'zap') return <Zap className="w-6 h-6" />;
-  if (icon === 'layers') return <Layers className="w-6 h-6" />;
-  if (icon === 'mirror') return <FlipHorizontal2 className="w-6 h-6" />;
-  if (icon === 'dice') return <Dices className="w-6 h-6" />;
-  if (icon === 'gauge') return <Gauge className="w-6 h-6" />;
-  if (icon === 'repeat') return <Repeat className="w-6 h-6" />;
-  return <Scale className="w-6 h-6" />;
+  if (icon === 'pickaxe') return <Pickaxe className="w-5 h-5" />;
+  if (icon === 'chest') return <Box className="w-5 h-5" />;
+  if (icon === 'compass') return <Compass className="w-5 h-5" />;
+  if (icon === 'zap') return <Zap className="w-5 h-5" />;
+  if (icon === 'layers') return <Layers className="w-5 h-5" />;
+  if (icon === 'mirror') return <FlipHorizontal2 className="w-5 h-5" />;
+  if (icon === 'dice') return <Dices className="w-5 h-5" />;
+  if (icon === 'gauge') return <Gauge className="w-5 h-5" />;
+  if (icon === 'repeat') return <Repeat className="w-5 h-5" />;
+  return <Scale className="w-5 h-5" />;
 };
 
 export const QuestHub: React.FC<Props> = ({
@@ -111,49 +168,81 @@ export const QuestHub: React.FC<Props> = ({
   onSelectQuest,
   onOpenMultArena,
 }) => {
-  return (
-    <div className="max-w-5xl mx-auto flex flex-col gap-8">
-      {/* Hero Banner */}
-      <div className="p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-slate-900 via-slate-900 to-emerald-950/60 border-2 border-slate-800 shadow-block">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs font-bold mb-3">
-          <span>⛏️</span> {UI_TEXT.tagline[lang]}
-        </div>
-        <h1 className="font-pixel text-3xl sm:text-4xl font-bold text-white tracking-tight">
-          {UI_TEXT.heroTitle[lang]}
-        </h1>
-        <p className="mt-2 text-slate-300 max-w-2xl text-base">
-          {UI_TEXT.heroDesc[lang]}
-        </p>
+  const [selectedRealm, setSelectedRealm] = useState<string>('all');
 
-        {/* Overall Quest Progress Bar */}
-        <div className="mt-5 max-w-md flex flex-col gap-1.5">
-          <div className="flex items-center justify-between text-xs font-bold">
-            <span className="text-emerald-300">
-              {completedIds.length} / {QUESTS.length} {UI_TEXT.questsDone[lang]}
-            </span>
-            <span className="text-slate-400 font-mono">
-              {Math.round((completedIds.length / QUESTS.length) * 100)}%
-            </span>
+  const visibleRealms =
+    selectedRealm === 'all'
+      ? REALMS
+      : REALMS.filter((r) => r.id === selectedRealm);
+
+  return (
+    <div className="max-w-6xl mx-auto flex flex-col gap-8">
+      {/* AI Quests-Inspired Illustrated Adventure Hero */}
+      <div className="relative overflow-hidden p-6 sm:p-9 rounded-[28px] workbench-surface border border-sky-400/20">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          {/* Left: Mentor Dialogue + Title + Progress */}
+          <div className="lg:col-span-7 flex flex-col gap-5">
+            {/* Professor Voxel Greeting Pill */}
+            <div className="flex items-center gap-3.5 p-3 pr-5 rounded-2xl bg-slate-900/80 border border-sky-400/25 w-fit max-w-full">
+              <ProfessorVoxelAvatar mood="happy" size="sm" />
+              <div className="text-xs sm:text-sm text-slate-200 leading-snug">
+                <span className="font-bold text-sky-300">Professor Voxel: </span>
+                {lang === 'sv'
+                  ? 'Välkommen utforskare! Välj ett rike nedan och lös riktiga mattepussel.'
+                  : 'Welcome, Explorer! Pick a realm below and solve hands-on math quests.'}
+              </div>
+            </div>
+
+            <div>
+              <h1 className="font-pixel text-3xl sm:text-5xl font-extrabold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-white via-sky-100 to-emerald-300 leading-tight">
+                {UI_TEXT.heroTitle[lang]}
+              </h1>
+              <p className="mt-3 text-slate-300/90 max-w-xl text-base leading-relaxed">
+                {UI_TEXT.heroDesc[lang]}
+              </p>
+            </div>
+
+            {/* Adventure Progress Bar */}
+            <div className="max-w-md flex flex-col gap-2 pt-1">
+              <div className="flex items-center justify-between text-xs font-bold">
+                <span className="inline-flex items-center gap-1.5 text-emerald-300">
+                  <Sparkles className="w-3.5 h-3.5" />
+                  {completedIds.length} / {QUESTS.length}{' '}
+                  {UI_TEXT.questsDone[lang]}
+                </span>
+                <span className="text-sky-300 font-mono">
+                  {Math.round((completedIds.length / QUESTS.length) * 100)}%
+                </span>
+              </div>
+              <div className="h-3 w-full rounded-full bg-slate-900 border border-slate-700/80 p-0.5 overflow-hidden">
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-emerald-400 via-sky-400 to-indigo-400 transition-all duration-500"
+                  style={{
+                    width: `${Math.max(
+                      4,
+                      (completedIds.length / QUESTS.length) * 100
+                    )}%`,
+                  }}
+                />
+              </div>
+            </div>
           </div>
-          <div className="h-2.5 w-full rounded-full bg-slate-800 border border-slate-700 overflow-hidden">
-            <div
-              className="h-full bg-gradient-to-r from-emerald-500 via-cyan-400 to-violet-400 transition-all duration-300"
-              style={{
-                width: `${(completedIds.length / QUESTS.length) * 100}%`,
-              }}
-            />
+
+          {/* Right: Illustrated Floating Islands World Map */}
+          <div className="lg:col-span-5 flex items-center justify-center">
+            <WorldHeroIllustration />
           </div>
         </div>
       </div>
 
-      {/* Featured Daily Trainer: Multiplication Arena */}
-      <div className="p-5 sm:p-6 rounded-3xl bg-gradient-to-r from-amber-950/60 via-slate-900 to-slate-900 border-2 border-amber-500/50 shadow-block flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      {/* Featured Daily Colosseum: Multiplication Arena */}
+      <div className="relative overflow-hidden p-5 sm:p-6 rounded-[24px] bg-gradient-to-r from-amber-500/15 via-slate-900/90 to-indigo-950/80 border border-amber-400/40 shadow-[0_12px_40px_-15px_rgba(245,158,11,0.25)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
-          <div className="w-14 h-14 rounded-2xl bg-amber-500/20 border-2 border-amber-400/60 flex items-center justify-center text-amber-300 shrink-0">
+          <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-400/25 to-orange-500/20 border border-amber-300/50 flex items-center justify-center text-amber-300 shrink-0 shadow-[0_0_20px_rgba(251,191,36,0.2)]">
             <Swords className="w-7 h-7" />
           </div>
           <div>
-            <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-300">
+            <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-amber-300">
               🔥 {lang === 'sv' ? 'Daglig träning • 1–12' : 'Daily Trainer • 1–12'}
             </div>
             <h2 className="font-pixel text-xl sm:text-2xl font-bold text-white">
@@ -172,83 +261,147 @@ export const QuestHub: React.FC<Props> = ({
         <button
           type="button"
           onClick={onOpenMultArena}
-          className="voxel-btn px-5 py-3 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold shadow-block-amber inline-flex items-center gap-2 shrink-0"
+          className="voxel-btn px-6 py-3 rounded-full bg-gradient-to-r from-amber-400 to-orange-400 text-slate-950 font-extrabold text-sm shadow-[0_6px_20px_rgba(245,158,11,0.35)] inline-flex items-center gap-2 shrink-0"
         >
           <Play className="w-4 h-4 fill-current" />
           {lang === 'sv' ? 'Öppna arenan' : 'Enter Arena'}
         </button>
       </div>
 
-      {/* Quest Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-        {QUESTS.map((quest) => {
-          const t = THEME_STYLES[quest.theme];
-          const isDone = completedIds.includes(quest.id);
+      {/* Realm Filter Pills */}
+      <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onClick={() => setSelectedRealm('all')}
+          className={`px-4 py-2 rounded-full text-xs font-bold border transition-all ${
+            selectedRealm === 'all'
+              ? 'bg-white text-slate-950 border-white shadow-sm'
+              : 'bg-slate-900/70 text-slate-300 border-slate-700/80 hover:border-slate-500'
+          }`}
+        >
+          {lang === 'sv' ? 'Alla riken (10)' : 'All Realms (10)'}
+        </button>
+        {REALMS.map((realm) => (
+          <button
+            key={realm.id}
+            type="button"
+            onClick={() => setSelectedRealm(realm.id)}
+            className={`px-4 py-2 rounded-full text-xs font-bold border transition-all inline-flex items-center gap-1.5 ${
+              selectedRealm === realm.id
+                ? 'bg-sky-400 text-slate-950 border-sky-300 shadow-sm'
+                : 'bg-slate-900/70 text-slate-300 border-slate-700/80 hover:border-slate-500'
+            }`}
+          >
+            <MapPin className="w-3.5 h-3.5" />
+            {realm.title[lang]}
+          </button>
+        ))}
+      </div>
+
+      {/* Realm Sections */}
+      <div className="flex flex-col gap-10">
+        {visibleRealms.map((realm) => {
+          const realmQuests = realm.questIds
+            .map((id) => QUESTS.find((q) => q.id === id))
+            .filter((q): q is Quest => Boolean(q));
 
           return (
-            <div
-              key={quest.id}
-              className={`p-6 rounded-3xl bg-slate-900/90 border-2 border-slate-800 ${t.border} transition-all flex flex-col justify-between gap-5 shadow-block`}
-            >
-              <div className="flex flex-col gap-3">
-                <div className="flex items-start justify-between gap-3">
-                  <div
-                    className={`w-12 h-12 rounded-2xl border flex items-center justify-center ${t.iconBg}`}
-                  >
-                    <QuestIcon icon={quest.icon} />
-                  </div>
-
-                  <div className="flex items-center gap-2">
-                    <span
-                      className={`text-xs font-bold px-2.5 py-1 rounded-lg border ${t.badge}`}
-                    >
-                      {quest.lgrTag[lang]}
-                    </span>
-                    {isDone && (
-                      <span className="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">
-                        <CheckCircle2 className="w-3.5 h-3.5" />
-                        {UI_TEXT.completed[lang]}
-                      </span>
-                    )}
-                  </div>
-                </div>
-
+            <section key={realm.id} className="flex flex-col gap-4">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
                 <div>
-                  <h2 className="font-pixel text-xl font-bold text-white">
-                    {quest.title[lang]}
-                  </h2>
-                  <p className="mt-1 text-sm text-slate-300 leading-relaxed">
-                    {quest.subtitle[lang]}
+                  <span
+                    className={`inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest px-3 py-1 rounded-full border ${realm.badgeColor}`}
+                  >
+                    <MapPin className="w-3 h-3" />
+                    {realm.title[lang]}
+                  </span>
+                  <p className="text-sm text-slate-400 mt-1.5">
+                    {realm.desc[lang]}
                   </p>
                 </div>
-
-                {/* Coding bridge pill */}
-                <div className="inline-flex items-center gap-1.5 text-xs text-sky-300/90 font-semibold">
-                  <Code2 className="w-4 h-4 text-sky-400" />
-                  <span>
-                    {UI_TEXT.codingLink[lang]}: {quest.codingBridge[lang]}
-                  </span>
-                </div>
               </div>
 
-              <div className="flex items-center justify-between pt-3 border-t border-slate-800">
-                <div className="flex items-center gap-1.5 text-sm font-bold text-emerald-300">
-                  <Gem className="w-4 h-4" /> +{quest.emeraldReward}
-                  <span className="text-slate-500 font-normal ml-1">
-                    • {quest.steps.length} {lang === 'sv' ? 'steg' : 'steps'}
-                  </span>
-                </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                {realmQuests.map((quest) => {
+                  const t = THEME_STYLES[quest.theme];
+                  const isDone = completedIds.includes(quest.id);
 
-                <button
-                  type="button"
-                  onClick={() => onSelectQuest(quest)}
-                  className={`voxel-btn px-4 py-2.5 rounded-xl text-white text-sm font-bold inline-flex items-center gap-1.5 ${t.btn}`}
-                >
-                  <Play className="w-4 h-4 fill-current" />
-                  {isDone ? UI_TEXT.replayQuest[lang] : UI_TEXT.startQuest[lang]}
-                </button>
+                  return (
+                    <div
+                      key={quest.id}
+                      className={`group relative overflow-hidden rounded-[24px] quest-card border border-slate-700/70 ${t.border} transition-all duration-200 hover:-translate-y-1 flex flex-col justify-between`}
+                    >
+                      {/* Luminous Top Realm Band */}
+                      <div
+                        className={`h-2 w-full bg-gradient-to-r ${t.headerGrad}`}
+                      />
+
+                      <div className="p-6 flex flex-col justify-between flex-1 gap-5">
+                        <div className="flex flex-col gap-3.5">
+                          <div className="flex items-start justify-between gap-2">
+                            <div
+                              className={`w-11 h-11 rounded-2xl border flex items-center justify-center ${t.iconBg}`}
+                            >
+                              <QuestIcon icon={quest.icon} />
+                            </div>
+
+                            <div className="flex flex-wrap items-center justify-end gap-1.5">
+                              <span
+                                className={`text-[11px] font-bold px-2.5 py-1 rounded-full border ${t.badge}`}
+                              >
+                                {quest.lgrTag[lang]}
+                              </span>
+                              {isDone && (
+                                <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">
+                                  <CheckCircle2 className="w-3.5 h-3.5" />
+                                  {UI_TEXT.completed[lang]}
+                                </span>
+                              )}
+                            </div>
+                          </div>
+
+                          <div>
+                            <h3 className="font-pixel text-lg font-bold text-white leading-snug">
+                              {quest.title[lang]}
+                            </h3>
+                            <p className="mt-1.5 text-sm text-slate-300/90 leading-relaxed">
+                              {quest.subtitle[lang]}
+                            </p>
+                          </div>
+
+                          {/* Coding bridge pill */}
+                          <div className="inline-flex items-center gap-1.5 text-xs text-sky-300/90 font-semibold">
+                            <Code2 className="w-4 h-4 text-sky-400 shrink-0" />
+                            <span>{quest.codingBridge[lang]}</span>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center justify-between pt-3.5 border-t border-slate-800/90">
+                          <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-300">
+                            <Gem className="w-4 h-4" /> +{quest.emeraldReward}
+                            <span className="text-slate-500 font-normal">
+                              • {quest.steps.length}{' '}
+                              {lang === 'sv' ? 'steg' : 'steps'}
+                            </span>
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={() => onSelectQuest(quest)}
+                            className={`voxel-btn px-4 py-2 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5 ${t.btn}`}
+                          >
+                            <Play className="w-3.5 h-3.5 fill-current" />
+                            {isDone
+                              ? UI_TEXT.replayQuest[lang]
+                              : UI_TEXT.startQuest[lang]}
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
-            </div>
+            </section>
           );
         })}
       </div>

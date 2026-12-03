@@ -53,9 +53,9 @@ export function App() {
 
   return (
     <div className="min-h-screen flex flex-col">
-      {/* Top Navbar */}
-      <header className="sticky top-0 z-30 backdrop-blur-md bg-slate-950/80 border-b border-slate-800/80">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      {/* Top Navbar — AI Quests floating luminous glass bar */}
+      <header className="sticky top-0 z-30 backdrop-blur-xl bg-[#070d1d]/75 border-b border-sky-400/15">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
           {/* Brand */}
           <button
             type="button"
@@ -63,20 +63,27 @@ export function App() {
               setActiveQuest(null);
               setShowMultArena(false);
             }}
-            className="flex items-center gap-2.5 text-left"
+            className="flex items-center gap-3 text-left group"
           >
-            <div className="w-9 h-9 rounded-xl bg-emerald-600 border-2 border-emerald-300/70 shadow-block-emerald flex items-center justify-center font-pixel font-extrabold text-white text-lg">
-              B
+            <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-400 via-teal-500 to-sky-500 p-[2px] shadow-[0_0_20px_rgba(52,211,153,0.35)]">
+              <div className="w-full h-full rounded-[14px] bg-[#0b1328] flex items-center justify-center font-pixel font-extrabold text-emerald-300 text-lg group-hover:scale-105 transition-transform">
+                B
+              </div>
             </div>
-            <span className="font-pixel font-bold text-xl text-white tracking-tight">
-              {UI_TEXT.appName[lang]}
-            </span>
+            <div className="flex flex-col">
+              <span className="font-pixel font-bold text-lg sm:text-xl text-white tracking-tight leading-none">
+                {UI_TEXT.appName[lang]}
+              </span>
+              <span className="text-[10px] font-bold uppercase tracking-widest text-sky-300/80 hidden sm:block mt-0.5">
+                {lang === 'sv' ? 'Äventyrsmatte • Åk 5' : 'Math Quests • Grade 5'}
+              </span>
+            </div>
           </button>
 
           {/* Right HUD: Emeralds, Streak, Language Toggle */}
           <div className="flex items-center gap-2 sm:gap-3">
             <div
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 font-bold text-sm"
+              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 font-bold text-sm shadow-[0_0_15px_rgba(16,185,129,0.15)]"
               title={UI_TEXT.emeralds[lang]}
             >
               <Gem className="w-4 h-4" />
@@ -84,22 +91,22 @@ export function App() {
             </div>
 
             <div
-              className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-400/30 text-amber-300 font-bold text-sm"
+              className="hidden sm:flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-300 font-bold text-sm"
               title={UI_TEXT.streak[lang]}
             >
               <Flame className="w-4 h-4" />
               <span className="font-pixel">{progress.streak}</span>
             </div>
 
-            {/* Instant Bilingual SV / EN Toggle */}
-            <div className="flex items-center p-1 rounded-xl bg-slate-900 border border-slate-700">
-              <Globe className="w-3.5 h-3.5 text-slate-400 ml-1.5 mr-1 hidden sm:block" />
+            {/* Instant Bilingual SV / EN Pill Toggle */}
+            <div className="flex items-center p-1 rounded-full bg-slate-900/90 border border-slate-700/80">
+              <Globe className="w-3.5 h-3.5 text-sky-400 ml-2 mr-1 hidden sm:block" />
               <button
                 type="button"
                 onClick={() => setLang('sv')}
-                className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-colors ${
+                className={`px-3 py-1 rounded-full text-xs font-bold transition-all ${
                   lang === 'sv'
-                    ? 'bg-emerald-600 text-white'
+                    ? 'bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 shadow-sm'
                     : 'text-slate-400 hover:text-white'
                 }`}
               >
@@ -108,9 +115,9 @@ export function App() {
               <button
                 type="button"
                 onClick={() => setLang('en')}
-                className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-colors ${
+                className={`px-3 py-1 rounded-full text-xs font-bold transition-all ${
                   lang === 'en'
-                    ? 'bg-sky-600 text-white'
+                    ? 'bg-gradient-to-r from-sky-400 to-indigo-400 text-slate-950 shadow-sm'
                     : 'text-slate-400 hover:text-white'
                 }`}
               >

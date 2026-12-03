@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { Lang, Quest } from '../types';
 import { UI_TEXT } from '../data/quests';
+import { ProfessorVoxelAvatar } from './MentorArt';
 import {
   GridBuilderWidget,
   computeGridMetrics,
@@ -56,7 +57,12 @@ export const QuestPlayer: React.FC<Props> = ({
   const [coordPos, setCoordPos] = useState<[number, number]>([0, 0]);
   const [coordTrail, setCoordTrail] = useState<[number, number][]>([]);
   const [scaleGuess, setScaleGuess] = useState<number>(1);
-  const [redstoneBits, setRedstoneBits] = useState<boolean[]>([false, false, false, false]);
+  const [redstoneBits, setRedstoneBits] = useState<boolean[]>([
+    false,
+    false,
+    false,
+    false,
+  ]);
   const [stackCount, setStackCount] = useState<number>(0);
   const [stackRem, setStackRem] = useState<number>(0);
   const [mirrorCells, setMirrorCells] = useState<Set<string>>(new Set());
@@ -192,24 +198,26 @@ export const QuestPlayer: React.FC<Props> = ({
 
   if (finished) {
     return (
-      <div className="max-w-xl mx-auto mt-8 p-8 rounded-3xl bg-slate-900/90 border-2 border-emerald-500/50 shadow-block text-center flex flex-col items-center gap-5">
-        <div className="w-20 h-20 rounded-2xl bg-emerald-500/20 border-2 border-emerald-400/60 flex items-center justify-center">
-          <Trophy className="w-10 h-10 text-emerald-300" />
+      <div className="max-w-xl mx-auto mt-8 p-8 rounded-[28px] workbench-surface border border-emerald-400/40 text-center flex flex-col items-center gap-5">
+        <ProfessorVoxelAvatar mood="celebrate" size="lg" />
+        <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-emerald-300 bg-emerald-500/15 border border-emerald-400/30 px-3 py-1 rounded-full">
+          <Trophy className="w-3.5 h-3.5" />
+          {quest.title[lang]}
         </div>
-        <h2 className="font-pixel text-3xl font-bold text-white">
+        <h2 className="font-pixel text-3xl font-extrabold text-white">
           {UI_TEXT.questCompleteTitle[lang]}
         </h2>
         <p className="text-slate-300 max-w-md">
           {UI_TEXT.questCompleteDesc[lang]}
         </p>
-        <div className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 font-pixel text-xl font-bold">
+        <div className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 font-pixel text-xl font-bold shadow-[0_0_24px_rgba(16,185,129,0.2)]">
           <Gem className="w-5 h-5" /> +{quest.emeraldReward}{' '}
           {UI_TEXT.emeralds[lang]}
         </div>
         <button
           type="button"
           onClick={onExit}
-          className="voxel-btn mt-2 px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold shadow-block-emerald"
+          className="voxel-btn mt-2 px-7 py-3 rounded-full bg-gradient-to-r from-emerald-400 to-teal-400 text-slate-950 font-extrabold shadow-[0_6px_20px_rgba(16,185,129,0.35)]"
         >
           {UI_TEXT.backToHub[lang]}
         </button>
@@ -217,309 +225,333 @@ export const QuestPlayer: React.FC<Props> = ({
     );
   }
 
+  const mentorMood =
+    status === 'correct'
+      ? 'celebrate'
+      : status === 'wrong'
+      ? 'thinking'
+      : 'happy';
+
   return (
-    <div className="max-w-3xl mx-auto flex flex-col gap-5">
-      {/* Top Bar: Back + Step Progress */}
-      <div className="flex items-center justify-between gap-4">
+    <div className="max-w-6xl mx-auto flex flex-col gap-5">
+      {/* Top Quest Navigation & Step Progress */}
+      <div className="flex flex-wrap items-center justify-between gap-4 px-4 py-3 rounded-2xl quest-card border border-slate-700/70">
         <button
           type="button"
           onClick={onExit}
-          className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-300 hover:text-white transition-colors"
+          className="inline-flex items-center gap-1.5 text-sm font-bold text-slate-300 hover:text-white transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
           {UI_TEXT.backToHub[lang]}
         </button>
 
-        <div className="flex items-center gap-2 flex-1 max-w-xs">
+        <div className="flex items-center gap-2 flex-1 max-w-sm">
           {quest.steps.map((s, i) => (
             <div
               key={s.id}
-              className={`h-2.5 flex-1 rounded-full transition-all ${
+              className={`h-2.5 flex-1 rounded-full transition-all duration-300 ${
                 i < stepIdx
-                  ? 'bg-emerald-400'
+                  ? 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.6)]'
                   : i === stepIdx
-                  ? 'bg-sky-400'
+                  ? 'bg-gradient-to-r from-sky-400 to-indigo-400'
                   : 'bg-slate-800'
               }`}
             />
           ))}
         </div>
 
-        <span className="text-xs font-mono font-bold text-slate-400">
+        <span className="text-xs font-mono font-bold px-3 py-1 rounded-full bg-slate-800/90 text-sky-300 border border-slate-700">
           {UI_TEXT.stepOf[lang]} {stepIdx + 1}/{quest.steps.length}
         </span>
       </div>
 
-      {/* Bilingual Math Vocab Bar */}
-      <div className="flex flex-wrap items-center gap-2 px-4 py-2.5 rounded-2xl bg-slate-900/70 border border-slate-800">
-        <span className="text-xs font-bold uppercase tracking-wider text-slate-400 mr-1">
-          {UI_TEXT.vocabTitle[lang]}:
-        </span>
-        {quest.vocab.map((v) => (
-          <span
-            key={v.en}
-            className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-800 text-slate-200 border border-slate-700"
-          >
-            {v.sv} <span className="text-emerald-400">↔</span> {v.en}
-          </span>
-        ))}
-      </div>
-
-      {/* Main Brilliant-style Lesson Card */}
-      <div className="p-6 sm:p-8 rounded-3xl bg-slate-900/90 border-2 border-slate-800 shadow-block flex flex-col gap-6">
-        <div>
-          <h2 className="font-pixel text-2xl font-bold text-white">
-            {step.title[lang]}
-          </h2>
-          <p className="mt-2 text-slate-300 text-base leading-relaxed">
-            {step.prompt[lang]}
-          </p>
-        </div>
-
-        {/* Interactive Widget Area */}
-        <div className="py-4 px-3 rounded-2xl bg-slate-950/60 border border-slate-800/90 flex justify-center">
-          {step.type === 'grid-builder' && (
-            <GridBuilderWidget
-              step={step}
-              lang={lang}
-              cells={gridCells}
-              onChange={(next) => {
-                setGridCells(next);
-                if (status === 'wrong') setStatus('idle');
-              }}
-              disabled={status === 'correct'}
-            />
-          )}
-
-          {step.type === 'chest-fraction' && (
-            <ChestFractionWidget
-              step={step}
-              lang={lang}
-              filledSlots={chestSlots}
-              onChange={(next) => {
-                setChestSlots(next);
-                if (status === 'wrong') setStatus('idle');
-              }}
-              disabled={status === 'correct'}
-            />
-          )}
-
-          {step.type === 'coord-explorer' && (
-            <CoordExplorerWidget
-              step={step}
-              lang={lang}
-              pos={coordPos}
-              trail={coordTrail}
-              onMove={(nextPos) => {
-                setCoordPos(nextPos);
-                setCoordTrail((t) => [...t, nextPos]);
-                if (status === 'wrong') setStatus('idle');
-              }}
-              disabled={status === 'correct'}
-            />
-          )}
-
-          {step.type === 'balance-scale' && (
-            <BalanceScaleWidget
-              step={step}
-              lang={lang}
-              guess={scaleGuess}
-              onChange={(next) => {
-                setScaleGuess(next);
-                if (status === 'wrong') setStatus('idle');
-              }}
-              disabled={status === 'correct'}
-            />
-          )}
-
-          {step.type === 'redstone-binary' && (
-            <RedstoneBinaryWidget
-              step={step}
-              lang={lang}
-              bits={redstoneBits}
-              onChange={(next) => {
-                setRedstoneBits(next);
-                if (status === 'wrong') setStatus('idle');
-              }}
-              disabled={status === 'correct'}
-            />
-          )}
-
-          {step.type === 'stack-math' && (
-            <StackMathWidget
-              step={step}
-              lang={lang}
-              stacks={stackCount}
-              remainder={stackRem}
-              onChange={(s, r) => {
-                setStackCount(s);
-                setStackRem(r);
-                if (status === 'wrong') setStatus('idle');
-              }}
-              disabled={status === 'correct'}
-            />
-          )}
-
-          {step.type === 'symmetry-angle' && (
-            <SymmetryAngleWidget
-              step={step}
-              lang={lang}
-              rightCells={mirrorCells}
-              onRightCellsChange={(next) => {
-                setMirrorCells(next);
-                if (status === 'wrong') setStatus('idle');
-              }}
-              angle={aimAngle}
-              onAngleChange={(next) => {
-                setAimAngle(next);
-                if (status === 'wrong') setStatus('idle');
-              }}
-              disabled={status === 'correct'}
-            />
-          )}
-
-          {step.type === 'loot-probability' && (
-            <LootProbabilityWidget
-              step={step}
-              lang={lang}
-              value={probValue}
-              onChange={(next) => {
-                setProbValue(next);
-                if (status === 'wrong') setStatus('idle');
-              }}
-              disabled={status === 'correct'}
-            />
-          )}
-
-          {step.type === 'speedrun-decimal' && (
-            <SpeedrunDecimalWidget
-              step={step}
-              lang={lang}
-              primary={speedPrimary}
-              secondary={speedSecondary}
-              onChange={(p, s) => {
-                setSpeedPrimary(p);
-                setSpeedSecondary(s);
-                if (status === 'wrong') setStatus('idle');
-              }}
-              disabled={status === 'correct'}
-            />
-          )}
-
-          {step.type === 'pattern-loop' && (
-            <PatternLoopWidget
-              step={step}
-              lang={lang}
-              selectedChoice={patternChoice}
-              onSelectChoice={(val) => {
-                setPatternChoice(val);
-                if (status === 'wrong') setStatus('idle');
-              }}
-              loopStart={loopStart}
-              loopStep={loopStep}
-              onLoopChange={(st, sp) => {
-                setLoopStart(st);
-                setLoopStep(sp);
-                if (status === 'wrong') setStatus('idle');
-              }}
-              disabled={status === 'correct'}
-            />
-          )}
-        </div>
-
-        {/* Hint Box */}
-        {showHint && (
-          <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-400/40 text-amber-200 text-sm flex items-start gap-3">
-            <Lightbulb className="w-5 h-5 text-amber-300 shrink-0 mt-0.5" />
-            <p>{step.hint[lang]}</p>
-          </div>
-        )}
-
-        {/* Wrong Feedback */}
-        {status === 'wrong' && (
-          <div className="p-4 rounded-2xl bg-rose-500/10 border border-rose-400/40 text-rose-200 text-sm flex items-center gap-3">
-            <XCircle className="w-5 h-5 text-rose-400 shrink-0" />
-            <p>{UI_TEXT.tryAgain[lang]}</p>
-          </div>
-        )}
-
-        {/* Correct Feedback + Brilliant-style Insight */}
-        {status === 'correct' && (
-          <div className="flex flex-col gap-3">
-            <div className="p-4 rounded-2xl bg-emerald-500/15 border border-emerald-400/50 text-emerald-200 flex items-start gap-3">
-              <CheckCircle2 className="w-6 h-6 text-emerald-400 shrink-0 mt-0.5" />
+      {/* AI Quests Split-Screen Simulation Layout */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* LEFT COLUMN (5 cols): Professor Voxel Narrative & Briefing Panel */}
+        <aside className="lg:col-span-5 flex flex-col gap-4">
+          <div className="p-6 rounded-[24px] quest-card border border-sky-400/20 flex flex-col gap-5">
+            {/* Mentor Header */}
+            <div className="flex items-center gap-3.5">
+              <ProfessorVoxelAvatar mood={mentorMood} size="md" />
               <div>
-                <div className="font-bold text-emerald-300">
-                  {UI_TEXT.correct[lang]}
+                <div className="text-[11px] font-bold uppercase tracking-widest text-sky-300">
+                  Professor Voxel • {quest.lgrTag[lang]}
                 </div>
-                <div className="mt-1 text-sm text-slate-200">
-                  <span className="font-semibold text-emerald-300">
-                    {UI_TEXT.whyItWorks[lang]}:{' '}
-                  </span>
-                  {step.insight[lang]}
-                </div>
+                <h2 className="font-pixel text-xl sm:text-2xl font-bold text-white leading-tight mt-0.5">
+                  {step.title[lang]}
+                </h2>
               </div>
             </div>
 
-            {step.codingTip && (
-              <div className="p-4 rounded-2xl bg-sky-500/10 border border-sky-400/40 text-sky-200 text-sm flex items-start gap-3">
-                <Code2 className="w-5 h-5 text-sky-400 shrink-0 mt-0.5" />
-                <div>
-                  <span className="font-bold text-sky-300">
-                    {UI_TEXT.codingLink[lang]}:{' '}
-                  </span>
-                  {step.codingTip[lang]}
-                </div>
-              </div>
-            )}
-          </div>
-        )}
+            {/* Mission Prompt Speech Card */}
+            <div className="p-4 rounded-2xl bg-slate-950/60 border border-slate-800 text-slate-200 text-sm sm:text-base leading-relaxed">
+              {step.prompt[lang]}
+            </div>
 
-        {/* Action Row */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-800">
-          <div className="flex items-center gap-2">
+            {/* Bilingual Math Vocab Chips */}
+            <div className="flex flex-wrap items-center gap-1.5">
+              {quest.vocab.map((v) => (
+                <span
+                  key={v.en}
+                  className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-900/90 text-slate-300 border border-slate-700/80"
+                >
+                  {v.sv} <span className="text-emerald-400">↔</span> {v.en}
+                </span>
+              ))}
+            </div>
+
+            {/* Hint Toggle */}
             <button
               type="button"
               onClick={() => setShowHint((h) => !h)}
-              className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 text-sm font-semibold inline-flex items-center gap-1.5"
+              className="self-start px-4 py-2 rounded-full bg-amber-500/10 hover:bg-amber-500/20 border border-amber-400/35 text-amber-300 text-xs font-bold inline-flex items-center gap-1.5 transition-colors"
             >
               <Lightbulb className="w-4 h-4" />
               {showHint ? UI_TEXT.hideHint[lang] : UI_TEXT.showHint[lang]}
             </button>
 
+            {showHint && (
+              <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-400/40 text-amber-200 text-sm flex items-start gap-3">
+                <Lightbulb className="w-5 h-5 text-amber-300 shrink-0 mt-0.5" />
+                <p>{step.hint[lang]}</p>
+              </div>
+            )}
+
+            {/* Wrong Feedback */}
+            {status === 'wrong' && (
+              <div className="p-4 rounded-2xl bg-rose-500/10 border border-rose-400/40 text-rose-200 text-sm flex items-center gap-3">
+                <XCircle className="w-5 h-5 text-rose-400 shrink-0" />
+                <p>{UI_TEXT.tryAgain[lang]}</p>
+              </div>
+            )}
+
+            {/* Correct Feedback + Brilliant/AI-Quests Insight */}
+            {status === 'correct' && (
+              <div className="flex flex-col gap-3">
+                <div className="p-4 rounded-2xl bg-emerald-500/15 border border-emerald-400/50 text-emerald-200 flex items-start gap-3">
+                  <CheckCircle2 className="w-6 h-6 text-emerald-400 shrink-0 mt-0.5" />
+                  <div>
+                    <div className="font-bold text-emerald-300">
+                      {UI_TEXT.correct[lang]}
+                    </div>
+                    <div className="mt-1 text-sm text-slate-200 leading-relaxed">
+                      <span className="font-semibold text-emerald-300">
+                        {UI_TEXT.whyItWorks[lang]}:{' '}
+                      </span>
+                      {step.insight[lang]}
+                    </div>
+                  </div>
+                </div>
+
+                {step.codingTip && (
+                  <div className="p-4 rounded-2xl bg-sky-500/10 border border-sky-400/40 text-sky-200 text-sm flex items-start gap-3">
+                    <Code2 className="w-5 h-5 text-sky-400 shrink-0 mt-0.5" />
+                    <div>
+                      <span className="font-bold text-sky-300">
+                        {UI_TEXT.codingLink[lang]}:{' '}
+                      </span>
+                      {step.codingTip[lang]}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        </aside>
+
+        {/* RIGHT COLUMN (7 cols): Interactive Simulation Workbench */}
+        <section className="lg:col-span-7 p-6 sm:p-8 rounded-[28px] workbench-surface border border-slate-700/70 flex flex-col gap-6">
+          <div className="flex items-center justify-between border-b border-slate-800/80 pb-3">
+            <span className="text-xs font-bold uppercase tracking-widest text-slate-400">
+              {lang === 'sv' ? 'Interaktiv labb-bänk' : 'Interactive Workbench'}
+            </span>
             {status !== 'correct' && (
               <button
                 type="button"
                 onClick={() => resetStepState(stepIdx)}
-                className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-sm font-semibold inline-flex items-center gap-1.5"
+                className="px-3 py-1.5 rounded-full bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs font-bold inline-flex items-center gap-1.5"
               >
-                <RotateCcw className="w-4 h-4" />
+                <RotateCcw className="w-3.5 h-3.5" />
                 {UI_TEXT.reset[lang]}
               </button>
             )}
           </div>
 
-          {status === 'correct' ? (
-            <button
-              type="button"
-              onClick={handleNext}
-              className="voxel-btn px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold shadow-block-emerald inline-flex items-center gap-2"
-            >
-              <Sparkles className="w-4 h-4" />
-              {stepIdx < quest.steps.length - 1
-                ? UI_TEXT.nextStep[lang]
-                : UI_TEXT.finishQuest[lang]}
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={checkAnswer}
-              className="voxel-btn px-6 py-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold shadow-block-sky"
-            >
-              {UI_TEXT.checkAnswer[lang]}
-            </button>
-          )}
-        </div>
+          {/* Active Widget Stage */}
+          <div className="py-4 px-2 sm:px-4 rounded-2xl bg-[#070d1d]/70 border border-slate-800/90 flex justify-center min-h-[290px] items-center">
+            {step.type === 'grid-builder' && (
+              <GridBuilderWidget
+                step={step}
+                lang={lang}
+                cells={gridCells}
+                onChange={(next) => {
+                  setGridCells(next);
+                  if (status === 'wrong') setStatus('idle');
+                }}
+                disabled={status === 'correct'}
+              />
+            )}
+
+            {step.type === 'chest-fraction' && (
+              <ChestFractionWidget
+                step={step}
+                lang={lang}
+                filledSlots={chestSlots}
+                onChange={(next) => {
+                  setChestSlots(next);
+                  if (status === 'wrong') setStatus('idle');
+                }}
+                disabled={status === 'correct'}
+              />
+            )}
+
+            {step.type === 'coord-explorer' && (
+              <CoordExplorerWidget
+                step={step}
+                lang={lang}
+                pos={coordPos}
+                trail={coordTrail}
+                onMove={(nextPos) => {
+                  setCoordPos(nextPos);
+                  setCoordTrail((t) => [...t, nextPos]);
+                  if (status === 'wrong') setStatus('idle');
+                }}
+                disabled={status === 'correct'}
+              />
+            )}
+
+            {step.type === 'balance-scale' && (
+              <BalanceScaleWidget
+                step={step}
+                lang={lang}
+                guess={scaleGuess}
+                onChange={(next) => {
+                  setScaleGuess(next);
+                  if (status === 'wrong') setStatus('idle');
+                }}
+                disabled={status === 'correct'}
+              />
+            )}
+
+            {step.type === 'redstone-binary' && (
+              <RedstoneBinaryWidget
+                step={step}
+                lang={lang}
+                bits={redstoneBits}
+                onChange={(next) => {
+                  setRedstoneBits(next);
+                  if (status === 'wrong') setStatus('idle');
+                }}
+                disabled={status === 'correct'}
+              />
+            )}
+
+            {step.type === 'stack-math' && (
+              <StackMathWidget
+                step={step}
+                lang={lang}
+                stacks={stackCount}
+                remainder={stackRem}
+                onChange={(s, r) => {
+                  setStackCount(s);
+                  setStackRem(r);
+                  if (status === 'wrong') setStatus('idle');
+                }}
+                disabled={status === 'correct'}
+              />
+            )}
+
+            {step.type === 'symmetry-angle' && (
+              <SymmetryAngleWidget
+                step={step}
+                lang={lang}
+                rightCells={mirrorCells}
+                onRightCellsChange={(next) => {
+                  setMirrorCells(next);
+                  if (status === 'wrong') setStatus('idle');
+                }}
+                angle={aimAngle}
+                onAngleChange={(next) => {
+                  setAimAngle(next);
+                  if (status === 'wrong') setStatus('idle');
+                }}
+                disabled={status === 'correct'}
+              />
+            )}
+
+            {step.type === 'loot-probability' && (
+              <LootProbabilityWidget
+                step={step}
+                lang={lang}
+                value={probValue}
+                onChange={(next) => {
+                  setProbValue(next);
+                  if (status === 'wrong') setStatus('idle');
+                }}
+                disabled={status === 'correct'}
+              />
+            )}
+
+            {step.type === 'speedrun-decimal' && (
+              <SpeedrunDecimalWidget
+                step={step}
+                lang={lang}
+                primary={speedPrimary}
+                secondary={speedSecondary}
+                onChange={(p, s) => {
+                  setSpeedPrimary(p);
+                  setSpeedSecondary(s);
+                  if (status === 'wrong') setStatus('idle');
+                }}
+                disabled={status === 'correct'}
+              />
+            )}
+
+            {step.type === 'pattern-loop' && (
+              <PatternLoopWidget
+                step={step}
+                lang={lang}
+                selectedChoice={patternChoice}
+                onSelectChoice={(val) => {
+                  setPatternChoice(val);
+                  if (status === 'wrong') setStatus('idle');
+                }}
+                loopStart={loopStart}
+                loopStep={loopStep}
+                onLoopChange={(st, sp) => {
+                  setLoopStart(st);
+                  setLoopStep(sp);
+                  if (status === 'wrong') setStatus('idle');
+                }}
+                disabled={status === 'correct'}
+              />
+            )}
+          </div>
+
+          {/* Primary Action Footer */}
+          <div className="flex items-center justify-end gap-3 pt-1">
+            {status === 'correct' ? (
+              <button
+                type="button"
+                onClick={handleNext}
+                className="voxel-btn px-7 py-3 rounded-full bg-gradient-to-r from-emerald-400 to-teal-400 text-slate-950 font-extrabold shadow-[0_6px_22px_rgba(16,185,129,0.35)] inline-flex items-center gap-2"
+              >
+                <Sparkles className="w-4 h-4" />
+                {stepIdx < quest.steps.length - 1
+                  ? UI_TEXT.nextStep[lang]
+                  : UI_TEXT.finishQuest[lang]}
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={checkAnswer}
+                className="voxel-btn px-7 py-3 rounded-full bg-gradient-to-r from-sky-400 to-indigo-400 text-slate-950 font-extrabold shadow-[0_6px_22px_rgba(56,189,248,0.35)]"
+              >
+                {UI_TEXT.checkAnswer[lang]}
+              </button>
+            )}
+          </div>
+        </section>
       </div>
     </div>
   );
