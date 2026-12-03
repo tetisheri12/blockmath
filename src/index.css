@@ -129,6 +129,43 @@
   }
 }
 
+@keyframes armWave {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-28deg); }
+  50% { transform: rotate(-10deg); }
+  75% { transform: rotate(-30deg); }
+}
+
+@keyframes armCheerLeft {
+  0%, 100% { transform: rotate(22deg); }
+  50% { transform: rotate(45deg); }
+}
+
+@keyframes armCheerRight {
+  0%, 100% { transform: rotate(-22deg); }
+  50% { transform: rotate(-45deg); }
+}
+
+@keyframes bodyBob {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-4px); }
+}
+
+@keyframes shadowPulse {
+  0%, 100% { transform: scaleX(1); opacity: 0.45; }
+  50% { transform: scaleX(0.84); opacity: 0.28; }
+}
+
+@keyframes legStepLeft {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(7deg); }
+}
+
+@keyframes legStepRight {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-7deg); }
+}
+
 .animate-float-slow { animation: floatSlow 5.2s ease-in-out infinite; }
 .animate-float-mid { animation: floatMid 4.2s ease-in-out infinite; }
 .animate-float-fast { animation: floatFast 3.4s ease-in-out infinite; }
@@ -141,6 +178,13 @@
 .animate-pop { animation: popBadge 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
 .animate-mote { animation: riseMote linear infinite; }
 .animate-confetti { animation: confettiBurst 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.animate-arm-wave { animation: armWave 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: top center; }
+.animate-arm-cheer-l { animation: armCheerLeft 0.55s ease-in-out infinite; transform-box: fill-box; transform-origin: top right; }
+.animate-arm-cheer-r { animation: armCheerRight 0.55s ease-in-out infinite; transform-box: fill-box; transform-origin: top left; }
+.animate-body-bob { animation: bodyBob 2.4s ease-in-out infinite; }
+.animate-shadow-pulse { animation: shadowPulse 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.animate-leg-l { animation: legStepLeft 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: top center; }
+.animate-leg-r { animation: legStepRight 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: top center; }
 
 @media (prefers-reduced-motion: reduce) {
   .animate-float-slow,
@@ -150,7 +194,14 @@
   .animate-dash,
   .animate-twinkle,
   .animate-celebrate,
-  .animate-mote {
+  .animate-mote,
+  .animate-arm-wave,
+  .animate-arm-cheer-l,
+  .animate-arm-cheer-r,
+  .animate-body-bob,
+  .animate-shadow-pulse,
+  .animate-leg-l,
+  .animate-leg-r {
     animation: none !important;
   }
 }

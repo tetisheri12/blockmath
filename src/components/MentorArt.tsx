@@ -14,12 +14,12 @@ export const ProfessorVoxelAvatar: React.FC<MentorProps> = ({
 }) => {
   const dims =
     size === 'sm'
-      ? 'w-11 h-11'
+      ? 'w-12 h-14'
       : size === 'lg'
-      ? 'w-20 h-20'
+      ? 'w-24 h-28'
       : size === 'xl'
-      ? 'w-36 h-36'
-      : 'w-14 h-14';
+      ? 'w-44 h-52'
+      : 'w-16 h-20';
 
   const auraGlow =
     loadout.aura === 'redstone-sparks'
@@ -34,189 +34,427 @@ export const ProfessorVoxelAvatar: React.FC<MentorProps> = ({
       ? 'from-amber-400 via-orange-400 to-rose-400 shadow-[0_0_20px_rgba(251,191,36,0.35)]'
       : 'from-sky-400 via-indigo-400 to-violet-400 shadow-[0_0_20px_rgba(56,189,248,0.3)]';
 
-  const motionClass =
+  const outerMotion =
     mood === 'celebrate'
       ? 'animate-celebrate'
       : mood === 'thinking'
       ? 'animate-shake'
-      : 'animate-float-fast';
+      : '';
 
   const isCyber = loadout.outfit === 'cyber-coder';
   const isNetherite = loadout.outfit === 'netherite';
   const isDiamondArmor = loadout.outfit === 'diamond-armor';
 
+  // Costume-matched colors for arms, legs, boots
+  const sleeveColor = isDiamondArmor
+    ? '#06b6d4'
+    : isNetherite
+    ? '#1e1b4b'
+    : isCyber
+    ? '#065f46'
+    : '#4f46e5';
+  const sleeveStroke = isDiamondArmor
+    ? '#a5f3fc'
+    : isNetherite
+    ? '#fbbf24'
+    : isCyber
+    ? '#34d399'
+    : '#818cf8';
+  const pantColor = isDiamondArmor
+    ? '#0891b2'
+    : isNetherite
+    ? '#17153b'
+    : isCyber
+    ? '#0f172a'
+    : '#334155';
+  const bootColor = isDiamondArmor
+    ? '#22d3ee'
+    : isNetherite
+    ? '#fbbf24'
+    : isCyber
+    ? '#34d399'
+    : '#78350f';
+
   return (
     <div
-      className={`${dims} ${motionClass} relative rounded-2xl bg-gradient-to-br ${auraGlow} p-[2.5px] shrink-0`}
+      className={`${dims} ${outerMotion} relative rounded-2xl bg-gradient-to-br ${auraGlow} p-[2.5px] shrink-0`}
     >
-      <div className="w-full h-full rounded-[14px] bg-[#0f172a] flex items-center justify-center overflow-hidden relative">
-        <svg viewBox="0 0 64 64" className="w-full h-full">
+      <div className="w-full h-full rounded-[14px] bg-gradient-to-b from-[#111c36] to-[#0a1022] flex items-center justify-center overflow-hidden relative">
+        <svg viewBox="0 0 84 106" className="w-full h-full">
           {/* Background Aura Effects */}
           {loadout.aura === 'enchanted-glint' && (
             <>
-              <circle cx="32" cy="34" r="28" fill="rgba(192,132,252,0.18)" />
-              <circle cx="11" cy="16" r="2.2" fill="#e879f9" className="animate-twinkle" />
-              <circle cx="54" cy="20" r="2" fill="#c084fc" className="animate-twinkle" style={{ animationDelay: '0.6s' }} />
-              <circle cx="13" cy="52" r="1.8" fill="#67e8f9" className="animate-twinkle" style={{ animationDelay: '1.1s' }} />
+              <ellipse cx="42" cy="54" rx="34" ry="42" fill="rgba(192,132,252,0.16)" />
+              <circle cx="14" cy="22" r="2.4" fill="#e879f9" className="animate-twinkle" />
+              <circle cx="70" cy="28" r="2.2" fill="#c084fc" className="animate-twinkle" style={{ animationDelay: '0.6s' }} />
+              <circle cx="16" cy="74" r="2" fill="#67e8f9" className="animate-twinkle" style={{ animationDelay: '1.1s' }} />
             </>
           )}
           {loadout.aura === 'redstone-sparks' && (
             <>
-              <circle cx="32" cy="34" r="26" fill="rgba(244,63,94,0.16)" />
-              <circle cx="10" cy="22" r="2.5" fill="#fb7185" className="animate-twinkle" />
-              <circle cx="55" cy="36" r="2.5" fill="#fbbf24" className="animate-twinkle" style={{ animationDelay: '0.5s' }} />
-              <circle cx="12" cy="48" r="2" fill="#f43f5e" className="animate-twinkle" style={{ animationDelay: '1s' }} />
+              <ellipse cx="42" cy="54" rx="34" ry="42" fill="rgba(244,63,94,0.16)" />
+              <circle cx="14" cy="30" r="2.6" fill="#fb7185" className="animate-twinkle" />
+              <circle cx="70" cy="48" r="2.6" fill="#fbbf24" className="animate-twinkle" style={{ animationDelay: '0.5s' }} />
+              <circle cx="16" cy="80" r="2.2" fill="#f43f5e" className="animate-twinkle" style={{ animationDelay: '1s' }} />
             </>
           )}
           {loadout.aura === 'none' && (
-            <circle cx="32" cy="34" r="24" fill="rgba(56,189,248,0.14)" />
+            <ellipse cx="42" cy="52" rx="32" ry="38" fill="rgba(56,189,248,0.1)" />
           )}
 
-          {/* Voxel Head */}
-          <rect
-            x="16"
-            y="19"
-            width="32"
-            height="29"
-            rx="7"
-            fill={isNetherite ? '#cbd5e1' : '#e2e8f0'}
-            stroke="#94a3b8"
-            strokeWidth="1.5"
+          {/* Ground Shadow (pulses in sync with bob) */}
+          <ellipse
+            cx="42"
+            cy="98"
+            rx="22"
+            ry="4.5"
+            fill="#020617"
+            className="animate-shadow-pulse"
           />
 
-          {/* HATS */}
-          {loadout.hat === 'crystal' && (
-            <g className="animate-twinkle">
-              <polygon points="32,4 38,14 32,19 26,14" fill="#34d399" />
-              <polygon points="32,4 38,14 32,19" fill="#6ee7b7" />
-            </g>
-          )}
-          {loadout.hat === 'diamond-helmet' && (
-            <g>
-              <path
-                d="M14 25 V16 Q14 11 20 11 H44 Q50 11 50 16 V25 H44 V18 H20 V25 Z"
-                fill="#22d3ee"
-                stroke="#a5f3fc"
-                strokeWidth="1.5"
+          {/* FULL ARTICULATED BODY */}
+          <g className="animate-body-bob">
+            {/* LEFT LEG + BOOT */}
+            <g className="animate-leg-l">
+              <rect
+                x="30"
+                y="72"
+                width="10"
+                height="16"
+                rx="3"
+                fill={pantColor}
+                stroke="#475569"
+                strokeWidth="1.2"
               />
-              <rect x="29" y="13" width="6" height="9" rx="1" fill="#06b6d4" />
+              <rect
+                x="29"
+                y="85"
+                width="12"
+                height="8"
+                rx="2.5"
+                fill={bootColor}
+                stroke="#e2e8f0"
+                strokeOpacity="0.4"
+                strokeWidth="1"
+              />
             </g>
-          )}
-          {loadout.hat === 'golden-crown' && (
-            <g>
+
+            {/* RIGHT LEG + BOOT */}
+            <g className="animate-leg-r">
+              <rect
+                x="44"
+                y="72"
+                width="10"
+                height="16"
+                rx="3"
+                fill={pantColor}
+                stroke="#475569"
+                strokeWidth="1.2"
+              />
+              <rect
+                x="43"
+                y="85"
+                width="12"
+                height="8"
+                rx="2.5"
+                fill={bootColor}
+                stroke="#e2e8f0"
+                strokeOpacity="0.4"
+                strokeWidth="1"
+              />
+            </g>
+
+            {/* LEFT ARM (raises up on celebrate, gentle rest otherwise) */}
+            <g className={mood === 'celebrate' ? 'animate-arm-cheer-l' : ''}>
+              <rect
+                x="16"
+                y="49"
+                width="10"
+                height="22"
+                rx="4"
+                fill={sleeveColor}
+                stroke={sleeveStroke}
+                strokeWidth="1.3"
+              />
+              {/* Hand */}
+              <rect x="17" y="67" width="8" height="6" rx="2.5" fill="#e2e8f0" />
+            </g>
+
+            {/* RIGHT ARM (waves hello or cheers with glowing emerald crystal!) */}
+            <g
+              className={
+                mood === 'celebrate'
+                  ? 'animate-arm-cheer-r'
+                  : 'animate-arm-wave'
+              }
+            >
+              <rect
+                x="58"
+                y="49"
+                width="10"
+                height="22"
+                rx="4"
+                fill={sleeveColor}
+                stroke={sleeveStroke}
+                strokeWidth="1.3"
+              />
+              {/* Hand */}
+              <rect x="59" y="67" width="8" height="6" rx="2.5" fill="#e2e8f0" />
+              {/* Mini Glowing Emerald Wand/Staff */}
+              <line
+                x1="65"
+                y1="71"
+                x2="73"
+                y2="56"
+                stroke="#d97706"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+              />
               <polygon
-                points="17,20 17,9 25,15 32,7 39,15 47,9 47,20"
-                fill="#fbbf24"
-                stroke="#fef3c7"
-                strokeWidth="1.4"
+                points="74,50 78,55 74,60 70,55"
+                fill="#34d399"
+                stroke="#a7f3d0"
+                strokeWidth="0.8"
               />
-              <circle cx="32" cy="15" r="2.2" fill="#f43f5e" />
-              <circle cx="23" cy="17" r="1.6" fill="#34d399" />
-              <circle cx="41" cy="17" r="1.6" fill="#34d399" />
             </g>
-          )}
-          {loadout.hat === 'wizard-hat' && (
-            <g>
-              <ellipse cx="32" cy="19" rx="22" ry="4" fill="#4f46e5" stroke="#a5b4fc" strokeWidth="1.2" />
-              <polygon points="18,19 34,2 45,19" fill="#4338ca" stroke="#818cf8" strokeWidth="1.2" />
-              <circle cx="31" cy="12" r="2" fill="#fde047" className="animate-twinkle" />
-              <circle cx="38" cy="15" r="1.3" fill="#38bdf8" />
-            </g>
-          )}
 
-          {/* Goggles / Cyber Visor */}
-          {isCyber ? (
-            <g>
-              <rect x="14" y="25" width="36" height="10" rx="4" fill="#052e16" stroke="#4ade80" strokeWidth="1.8" />
-              <line x1="19" y1="30" x2="45" y2="30" stroke="#86efac" strokeWidth="2.5" strokeLinecap="round" />
-            </g>
-          ) : (
-            <g>
-              <rect x="14" y="27" width="36" height="6" rx="2" fill="#334155" />
-              <rect
-                x="19"
-                y="24"
-                width="11"
-                height="11"
-                rx="3.5"
-                fill="#0284c7"
-                stroke="#38bdf8"
-                strokeWidth="2"
+            {/* TORSO / COSTUME */}
+            {isDiamondArmor ? (
+              <g>
+                <rect
+                  x="27"
+                  y="48"
+                  width="30"
+                  height="26"
+                  rx="5"
+                  fill="#06b6d4"
+                  stroke="#a5f3fc"
+                  strokeWidth="1.8"
+                />
+                <polygon points="42,53 48,60 42,67 36,60" fill="#e0f2fe" />
+                <line x1="28" y1="69" x2="56" y2="69" stroke="#0e7490" strokeWidth="2.5" />
+              </g>
+            ) : isNetherite ? (
+              <g>
+                <rect
+                  x="27"
+                  y="48"
+                  width="30"
+                  height="26"
+                  rx="5"
+                  fill="#1e1b4b"
+                  stroke="#fbbf24"
+                  strokeWidth="1.8"
+                />
+                <rect x="36" y="54" width="12" height="8" rx="2" fill="#fbbf24" />
+                <line x1="28" y1="68" x2="56" y2="68" stroke="#f59e0b" strokeWidth="2" />
+              </g>
+            ) : isCyber ? (
+              <g>
+                <rect
+                  x="27"
+                  y="48"
+                  width="30"
+                  height="26"
+                  rx="5"
+                  fill="#065f46"
+                  stroke="#34d399"
+                  strokeWidth="1.8"
+                />
+                <text
+                  x="42"
+                  y="64"
+                  textAnchor="middle"
+                  fill="#6ee7b7"
+                  fontSize="10"
+                  fontFamily="monospace"
+                  fontWeight="bold"
+                >
+                  {'</>'}
+                </text>
+              </g>
+            ) : (
+              <g>
+                <rect
+                  x="27"
+                  y="48"
+                  width="30"
+                  height="26"
+                  rx="5"
+                  fill="#4338ca"
+                  stroke="#818cf8"
+                  strokeWidth="1.5"
+                />
+                {/* Explorer Scarf & Belt */}
+                <rect x="26" y="47" width="32" height="7" rx="3.5" fill="#6366f1" />
+                <rect x="27" y="67" width="30" height="4" fill="#78350f" />
+                <rect x="39" y="66.5" width="6" height="5" rx="1" fill="#fbbf24" />
+              </g>
+            )}
+
+            {/* VOXEL HEAD */}
+            <rect
+              x="26"
+              y="19"
+              width="32"
+              height="29"
+              rx="7"
+              fill={isNetherite ? '#cbd5e1' : '#e2e8f0'}
+              stroke="#94a3b8"
+              strokeWidth="1.5"
+            />
+
+            {/* HATS */}
+            {loadout.hat === 'crystal' && (
+              <g className="animate-twinkle">
+                <polygon points="42,4 48,14 42,19 36,14" fill="#34d399" />
+                <polygon points="42,4 48,14 42,19" fill="#6ee7b7" />
+              </g>
+            )}
+            {loadout.hat === 'diamond-helmet' && (
+              <g>
+                <path
+                  d="M24 25 V16 Q24 11 30 11 H54 Q60 11 60 16 V25 H54 V18 H30 V25 Z"
+                  fill="#22d3ee"
+                  stroke="#a5f3fc"
+                  strokeWidth="1.5"
+                />
+                <rect x="39" y="13" width="6" height="9" rx="1" fill="#06b6d4" />
+              </g>
+            )}
+            {loadout.hat === 'golden-crown' && (
+              <g>
+                <polygon
+                  points="27,20 27,9 35,15 42,7 49,15 57,9 57,20"
+                  fill="#fbbf24"
+                  stroke="#fef3c7"
+                  strokeWidth="1.4"
+                />
+                <circle cx="42" cy="15" r="2.2" fill="#f43f5e" />
+                <circle cx="33" cy="17" r="1.6" fill="#34d399" />
+                <circle cx="51" cy="17" r="1.6" fill="#34d399" />
+              </g>
+            )}
+            {loadout.hat === 'wizard-hat' && (
+              <g>
+                <ellipse
+                  cx="42"
+                  cy="19"
+                  rx="22"
+                  ry="4"
+                  fill="#4f46e5"
+                  stroke="#a5b4fc"
+                  strokeWidth="1.2"
+                />
+                <polygon
+                  points="28,19 44,2 55,19"
+                  fill="#4338ca"
+                  stroke="#818cf8"
+                  strokeWidth="1.2"
+                />
+                <circle cx="41" cy="12" r="2" fill="#fde047" className="animate-twinkle" />
+                <circle cx="48" cy="15" r="1.3" fill="#38bdf8" />
+              </g>
+            )}
+
+            {/* GOGGLES / CYBER VISOR */}
+            {isCyber ? (
+              <g>
+                <rect
+                  x="24"
+                  y="25"
+                  width="36"
+                  height="10"
+                  rx="4"
+                  fill="#052e16"
+                  stroke="#4ade80"
+                  strokeWidth="1.8"
+                />
+                <line
+                  x1="29"
+                  y1="30"
+                  x2="55"
+                  y2="30"
+                  stroke="#86efac"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                />
+              </g>
+            ) : (
+              <g>
+                <rect x="24" y="27" width="36" height="6" rx="2" fill="#334155" />
+                <rect
+                  x="29"
+                  y="24"
+                  width="11"
+                  height="11"
+                  rx="3.5"
+                  fill="#0284c7"
+                  stroke="#38bdf8"
+                  strokeWidth="2"
+                />
+                <rect
+                  x="44"
+                  y="24"
+                  width="11"
+                  height="11"
+                  rx="3.5"
+                  fill="#0284c7"
+                  stroke="#38bdf8"
+                  strokeWidth="2"
+                />
+                <circle cx="32.5" cy="27.5" r="2" fill="#e0f2fe" />
+                <circle cx="47.5" cy="27.5" r="2" fill="#e0f2fe" />
+              </g>
+            )}
+
+            {/* MOUTH BY MOOD */}
+            {mood === 'celebrate' ? (
+              <path
+                d="M35 40 Q42 47 49 40"
+                fill="none"
+                stroke="#059669"
+                strokeWidth="2.8"
+                strokeLinecap="round"
               />
-              <rect
-                x="34"
-                y="24"
-                width="11"
-                height="11"
-                rx="3.5"
-                fill="#0284c7"
-                stroke="#38bdf8"
-                strokeWidth="2"
+            ) : mood === 'thinking' ? (
+              <line
+                x1="37"
+                y1="42"
+                x2="47"
+                y2="41"
+                stroke="#d97706"
+                strokeWidth="2.6"
+                strokeLinecap="round"
               />
-              <circle cx="22.5" cy="27.5" r="2" fill="#e0f2fe" />
-              <circle cx="37.5" cy="27.5" r="2" fill="#e0f2fe" />
-            </g>
-          )}
+            ) : (
+              <path
+                d="M36 40 Q42 45 48 40"
+                fill="none"
+                stroke="#0f172a"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+              />
+            )}
+          </g>
 
-          {/* Mouth by mood */}
-          {mood === 'celebrate' ? (
-            <path
-              d="M25 40 Q32 47 39 40"
-              fill="none"
-              stroke="#059669"
-              strokeWidth="2.8"
-              strokeLinecap="round"
-            />
-          ) : mood === 'thinking' ? (
-            <line
-              x1="27"
-              y1="42"
-              x2="37"
-              y2="41"
-              stroke="#d97706"
-              strokeWidth="2.6"
-              strokeLinecap="round"
-            />
-          ) : (
-            <path
-              d="M26 40 Q32 45 38 40"
-              fill="none"
-              stroke="#0f172a"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-            />
-          )}
-
-          {/* OUTFIT / CHEST */}
-          {isDiamondArmor ? (
-            <g>
-              <rect x="17" y="48" width="30" height="12" rx="4" fill="#06b6d4" stroke="#a5f3fc" strokeWidth="1.6" />
-              <polygon points="32,50 36,54 32,58 28,54" fill="#e0f2fe" />
-            </g>
-          ) : isNetherite ? (
-            <g>
-              <rect x="17" y="48" width="30" height="12" rx="4" fill="#1e1b4b" stroke="#fbbf24" strokeWidth="1.8" />
-              <rect x="27" y="51" width="10" height="5" rx="1.5" fill="#fbbf24" />
-            </g>
-          ) : isCyber ? (
-            <g>
-              <rect x="17" y="48" width="30" height="12" rx="4" fill="#065f46" stroke="#34d399" strokeWidth="1.6" />
-              <text x="32" y="57" textAnchor="middle" fill="#6ee7b7" fontSize="8" fontFamily="monospace" fontWeight="bold">
-                {'</>'}
-              </text>
-            </g>
-          ) : (
-            <rect x="20" y="48" width="24" height="10" rx="4" fill="#6366f1" />
-          )}
-
-          {/* MINI-BOT COMPANION PET */}
+          {/* FLOATING MINI-BOT COMPANION PET */}
           {loadout.aura === 'mini-companion' && (
             <g className="animate-float-mid">
-              <rect x="48" y="42" width="12" height="10" rx="3" fill="#38bdf8" stroke="#e0f2fe" strokeWidth="1.2" />
-              <circle cx="52" cy="47" r="1.4" fill="#0f172a" />
-              <circle cx="56" cy="47" r="1.4" fill="#0f172a" />
-              <line x1="54" y1="42" x2="54" y2="39" stroke="#fde047" strokeWidth="1.4" />
-              <circle cx="54" cy="38" r="1.5" fill="#fde047" />
+              <rect
+                x="64"
+                y="24"
+                width="15"
+                height="12"
+                rx="3.5"
+                fill="#38bdf8"
+                stroke="#e0f2fe"
+                strokeWidth="1.2"
+              />
+              <circle cx="69" cy="30" r="1.5" fill="#0f172a" />
+              <circle cx="74" cy="30" r="1.5" fill="#0f172a" />
+              <line x1="71.5" y1="24" x2="71.5" y2="20" stroke="#fde047" strokeWidth="1.4" />
+              <circle cx="71.5" cy="19" r="1.6" fill="#fde047" />
             </g>
           )}
         </svg>
