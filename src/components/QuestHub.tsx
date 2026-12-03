@@ -15,18 +15,22 @@ import {
   Repeat,
   Scale,
   Sparkles,
+  Store,
   Swords,
   Zap,
 } from 'lucide-react';
 import { BlockTheme, Lang, Quest } from '../types';
 import { QUESTS, UI_TEXT } from '../data/quests';
+import { MentorLoadout } from '../data/store';
 import { ProfessorVoxelAvatar, WorldHeroIllustration } from './MentorArt';
 
 interface Props {
   lang: Lang;
   completedIds: string[];
+  loadout: MentorLoadout;
   onSelectQuest: (quest: Quest) => void;
   onOpenMultArena: () => void;
+  onOpenStore: () => void;
 }
 
 const THEME_STYLES: Record<
@@ -165,8 +169,10 @@ const QuestIcon: React.FC<{ icon: Quest['icon'] }> = ({ icon }) => {
 export const QuestHub: React.FC<Props> = ({
   lang,
   completedIds,
+  loadout,
   onSelectQuest,
   onOpenMultArena,
+  onOpenStore,
 }) => {
   const [selectedRealm, setSelectedRealm] = useState<string>('all');
 
@@ -182,15 +188,23 @@ export const QuestHub: React.FC<Props> = ({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
           {/* Left: Mentor Dialogue + Title + Progress */}
           <div className="lg:col-span-7 flex flex-col gap-5">
-            {/* Professor Voxel Greeting Pill */}
-            <div className="flex items-center gap-3.5 p-3 pr-5 rounded-2xl bg-slate-900/80 border border-sky-400/25 w-fit max-w-full">
-              <ProfessorVoxelAvatar mood="happy" size="sm" />
-              <div className="text-xs sm:text-sm text-slate-200 leading-snug">
+            {/* Professor Voxel Greeting Pill + Quick Store Link */}
+            <div className="flex flex-wrap items-center gap-3 p-3 pr-4 rounded-2xl bg-slate-900/80 border border-sky-400/25 w-fit max-w-full">
+              <ProfessorVoxelAvatar mood="happy" size="sm" loadout={loadout} />
+              <div className="text-xs sm:text-sm text-slate-200 leading-snug max-w-md">
                 <span className="font-bold text-sky-300">Professor Voxel: </span>
                 {lang === 'sv'
                   ? 'Välkommen utforskare! Välj ett rike nedan och lös riktiga mattepussel.'
                   : 'Welcome, Explorer! Pick a realm below and solve hands-on math quests.'}
               </div>
+              <button
+                type="button"
+                onClick={onOpenStore}
+                className="voxel-btn px-3 py-1.5 rounded-full bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-cyan-200 text-[11px] font-bold inline-flex items-center gap-1"
+              >
+                <Store className="w-3.5 h-3.5" />
+                {lang === 'sv' ? 'Byt dräkt' : 'Upgrade'}
+              </button>
             </div>
 
             <div>

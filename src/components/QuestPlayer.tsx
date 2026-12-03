@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { Lang, Quest } from '../types';
 import { UI_TEXT } from '../data/quests';
+import { MentorLoadout } from '../data/store';
 import { ProfessorVoxelAvatar } from './MentorArt';
 import { CelebrationBurst } from './CelebrationBurst';
 import {
@@ -37,6 +38,7 @@ import { PatternLoopWidget } from './widgets/PatternLoopWidget';
 interface Props {
   quest: Quest;
   lang: Lang;
+  loadout: MentorLoadout;
   onExit: () => void;
   onComplete: (questId: string, reward: number) => void;
 }
@@ -44,6 +46,7 @@ interface Props {
 export const QuestPlayer: React.FC<Props> = ({
   quest,
   lang,
+  loadout,
   onExit,
   onComplete,
 }) => {
@@ -204,7 +207,7 @@ export const QuestPlayer: React.FC<Props> = ({
   if (finished) {
     return (
       <div className="max-w-xl mx-auto mt-8 p-8 rounded-[28px] workbench-surface border border-emerald-400/40 text-center flex flex-col items-center gap-5">
-        <ProfessorVoxelAvatar mood="celebrate" size="lg" />
+        <ProfessorVoxelAvatar mood="celebrate" size="lg" loadout={loadout} />
         <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-emerald-300 bg-emerald-500/15 border border-emerald-400/30 px-3 py-1 rounded-full">
           <Trophy className="w-3.5 h-3.5" />
           {quest.title[lang]}
@@ -280,7 +283,7 @@ export const QuestPlayer: React.FC<Props> = ({
           <div className="p-6 rounded-[24px] quest-card border border-sky-400/20 flex flex-col gap-5">
             {/* Mentor Header */}
             <div className="flex items-center gap-3.5">
-              <ProfessorVoxelAvatar mood={mentorMood} size="md" />
+              <ProfessorVoxelAvatar mood={mentorMood} size="md" loadout={loadout} />
               <div>
                 <div className="text-[11px] font-bold uppercase tracking-widest text-sky-300">
                   Professor Voxel • {quest.lgrTag[lang]}
