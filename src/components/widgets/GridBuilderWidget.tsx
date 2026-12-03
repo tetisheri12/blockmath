@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { GridBuilderStep, Lang } from '../../types';
 import { UI_TEXT } from '../../data/quests';
+import { playTap } from '../../utils/sounds';
 
 interface Props {
   step: GridBuilderStep;
@@ -79,9 +80,14 @@ export const GridBuilderWidget: React.FC<Props> = ({
     if (disabled) return;
     const next = new Set(cells);
     const mode = forceMode ?? (next.has(key) ? 'remove' : 'add');
+    const changed =
+      (mode === 'add' && !next.has(key)) || (mode === 'remove' && next.has(key));
     if (mode === 'add') next.add(key);
     else next.delete(key);
-    onChange(next);
+    if (changed) {
+      playTap();
+      onChange(next);
+    }
     return mode;
   };
 

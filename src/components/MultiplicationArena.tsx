@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { Lang } from '../types';
 import { CelebrationBurst } from './CelebrationBurst';
+import { playCelebrate, playCoin, playCorrect, playWrong } from '../utils/sounds';
 
 interface Props {
   lang: Lang;
@@ -170,6 +171,7 @@ export const MultiplicationArena: React.FC<Props> = ({
   const finishRound = (finalScore: number) => {
     const reward = Math.max(10, finalScore * 5);
     setEarnedInRound(reward);
+    playCelebrate();
     onEarnEmeralds(reward);
     if (mode === 'speedrun' && finalScore > mastery.bestSpeedrun) {
       setMastery((prev) => ({ ...prev, bestSpeedrun: finalScore }));
@@ -205,6 +207,8 @@ export const MultiplicationArena: React.FC<Props> = ({
       setCombo((c) => c + 1);
       setFeedback('correct');
       setBurstKey((k) => k + 1);
+      if (combo >= 2) playCoin();
+      else playCorrect();
 
       setMastery((prev) => ({
         ...prev,
@@ -220,6 +224,7 @@ export const MultiplicationArena: React.FC<Props> = ({
       setFeedback('wrong');
       setShowVisualHint(true);
       setShakeKey((k) => k + 1);
+      playWrong();
       setMastery((prev) => ({
         ...prev,
         mastered: {

@@ -18,6 +18,7 @@ import {
 } from '../data/store';
 import { ProfessorVoxelAvatar } from './MentorArt';
 import { CelebrationBurst } from './CelebrationBurst';
+import { playCelebrate, playCoin } from '../utils/sounds';
 
 interface Props {
   lang: Lang;
@@ -63,11 +64,13 @@ export const DiamondStore: React.FC<Props> = ({
   const handleBuy = (item: StoreItem) => {
     if (diamonds < item.price) return;
     onBuy(item);
+    playCelebrate();
     triggerHype();
   };
 
   const handleEquip = (item: StoreItem) => {
     onEquip(item);
+    playCoin();
     triggerHype();
   };
 

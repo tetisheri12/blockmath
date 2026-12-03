@@ -15,6 +15,7 @@ import { UI_TEXT } from '../data/quests';
 import { MentorLoadout } from '../data/store';
 import { ProfessorVoxelAvatar } from './MentorArt';
 import { CelebrationBurst } from './CelebrationBurst';
+import { playCelebrate, playCorrect, playWrong } from '../utils/sounds';
 import {
   GridBuilderWidget,
   computeGridMetrics,
@@ -204,8 +205,13 @@ export const QuestPlayer: React.FC<Props> = ({
     }
 
     setStatus(ok ? 'correct' : 'wrong');
-    if (ok) setBurstKey((k) => k + 1);
-    else setShakeKey((k) => k + 1);
+    if (ok) {
+      setBurstKey((k) => k + 1);
+      playCorrect();
+    } else {
+      setShakeKey((k) => k + 1);
+      playWrong();
+    }
   };
 
   const handleNext = () => {
@@ -213,6 +219,7 @@ export const QuestPlayer: React.FC<Props> = ({
       setStepIdx((i) => i + 1);
     } else {
       setFinished(true);
+      playCelebrate();
       onComplete(quest.id, quest.emeraldReward);
     }
   };

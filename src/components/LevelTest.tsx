@@ -19,6 +19,7 @@ import { QUESTS } from '../data/quests';
 import { MentorLoadout } from '../data/store';
 import { ProfessorVoxelAvatar } from './MentorArt';
 import { CelebrationBurst } from './CelebrationBurst';
+import { playCelebrate, playTap } from '../utils/sounds';
 
 interface Props {
   lang: Lang;
@@ -45,11 +46,13 @@ export const LevelTest: React.FC<Props> = ({
     setAnswers(nextAnswers);
 
     if (idx < DIAGNOSTIC_QUESTIONS.length - 1) {
+      playTap();
       setIdx((i) => i + 1);
     } else {
       const placement = buildPlacementResult(nextAnswers);
       setResult(placement);
       setBurstKey((k) => k + 1);
+      playCelebrate();
       onComplete(placement);
     }
   };

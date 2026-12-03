@@ -8,7 +8,10 @@ import {
   Map,
   Store,
   Swords,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
+import { isSoundMuted, playTap, setSoundMuted } from './utils/sounds';
 import { Lang, Quest } from './types';
 import { UI_TEXT } from './data/quests';
 import {
@@ -76,6 +79,7 @@ type OverlayScreen = 'none' | 'cinema' | 'leveltest';
 
 export function App() {
   const [lang, setLang] = useState<Lang>('sv');
+  const [muted, setMuted] = useState<boolean>(isSoundMuted);
   const [showWelcome, setShowWelcome] = useState(true);
   const [activeQuest, setActiveQuest] = useState<Quest | null>(null);
   const [activeTab, setActiveTab] = useState<MainTab>('play');
@@ -244,6 +248,25 @@ export function App() {
               <Flame className="w-3.5 h-3.5" />
               <span className="font-pixel">{progress.streak}</span>
             </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                const next = !muted;
+                setMuted(next);
+                setSoundMuted(next);
+                if (!next) playTap();
+              }}
+              className="w-8 h-8 rounded-full bg-slate-900 border border-slate-700 text-slate-300 hover:text-white flex items-center justify-center"
+              title={muted ? 'Unmute sounds' : 'Mute sounds'}
+              aria-label={muted ? 'Unmute sounds' : 'Mute sounds'}
+            >
+              {muted ? (
+                <VolumeX className="w-4 h-4 text-slate-500" />
+              ) : (
+                <Volume2 className="w-4 h-4 text-emerald-400" />
+              )}
+            </button>
 
             <button
               type="button"

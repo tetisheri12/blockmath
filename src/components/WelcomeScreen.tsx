@@ -13,6 +13,7 @@ import { Lang } from '../types';
 import { MentorLoadout } from '../data/store';
 import { ProfessorVoxelAvatar } from './MentorArt';
 import { CelebrationBurst } from './CelebrationBurst';
+import { playCelebrate } from '../utils/sounds';
 
 interface Props {
   lang: Lang;
@@ -39,6 +40,7 @@ export const WelcomeScreen: React.FC<Props> = ({
 
   const handleLaunch = (e: React.FormEvent) => {
     e.preventDefault();
+    playCelebrate();
     setBurstKey((k) => k + 1);
     setCelebrating(true);
     window.setTimeout(() => {
