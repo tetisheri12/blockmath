@@ -26,6 +26,7 @@ import { ProfessorVoxelAvatar, WorldHeroIllustration } from './MentorArt';
 
 interface Props {
   lang: Lang;
+  playerName: string;
   completedIds: string[];
   loadout: MentorLoadout;
   onSelectQuest: (quest: Quest) => void;
@@ -168,6 +169,7 @@ const QuestIcon: React.FC<{ icon: Quest['icon'] }> = ({ icon }) => {
 
 export const QuestHub: React.FC<Props> = ({
   lang,
+  playerName,
   completedIds,
   loadout,
   onSelectQuest,
@@ -193,7 +195,11 @@ export const QuestHub: React.FC<Props> = ({
               <ProfessorVoxelAvatar mood="happy" size="sm" loadout={loadout} />
               <div className="text-xs sm:text-sm text-slate-200 leading-snug max-w-md">
                 <span className="font-bold text-sky-300">Professor Voxel: </span>
-                {lang === 'sv'
+                {playerName
+                  ? lang === 'sv'
+                    ? `Hej ${playerName}! Välj ett rike nedan och lös riktiga mattepussel.`
+                    : `Hey ${playerName}! Pick a realm below and solve hands-on math quests.`
+                  : lang === 'sv'
                   ? 'Välkommen utforskare! Välj ett rike nedan och lös riktiga mattepussel.'
                   : 'Welcome, Explorer! Pick a realm below and solve hands-on math quests.'}
               </div>

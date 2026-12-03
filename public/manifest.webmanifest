@@ -1,0 +1,17 @@
+{
+  "name": "BlockMath — Interactive Math Quests",
+  "short_name": "BlockMath",
+  "description": "Minecraft-inspired bilingual math quests and multiplication arena for iPad.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#070d1d",
+  "theme_color": "#070d1d",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

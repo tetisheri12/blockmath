@@ -11,9 +11,11 @@ import { QuestHub } from './components/QuestHub';
 import { QuestPlayer } from './components/QuestPlayer';
 import { MultiplicationArena } from './components/MultiplicationArena';
 import { DiamondStore } from './components/DiamondStore';
+import { WelcomeScreen } from './components/WelcomeScreen';
 import { AmbientSkyMotes } from './components/CelebrationBurst';
 
 interface ProgressState {
+  playerName: string;
   emeralds: number;
   diamonds: number;
   streak: number;
@@ -31,6 +33,7 @@ function loadProgress(): ProgressState {
     if (raw) {
       const parsed = JSON.parse(raw);
       return {
+        playerName: parsed.playerName ?? '',
         emeralds: parsed.emeralds ?? 0,
         diamonds: parsed.diamonds ?? 40,
         streak: parsed.streak ?? 1,
@@ -43,6 +46,7 @@ function loadProgress(): ProgressState {
     // ignore
   }
   return {
+    playerName: '',
     emeralds: 0,
     diamonds: 40, // Starter gift so learner can test the Diamond Store right away!
     streak: 1,
@@ -54,6 +58,7 @@ function loadProgress(): ProgressState {
 
 export function App() {
   const [lang, setLang] = useState<Lang>('sv');
+  const [showWelcome, setShowWelcome] = useState(true);
   const [activeQuest, setActiveQuest] = useState<Quest | null>(null);
   const [activeScreen, setActiveScreen] = useState<'hub' | 'mult' | 'store'>(
     'hub'
@@ -116,6 +121,7 @@ export function App() {
   };
 
   const goHome = () => {
+    setShowWelcome(false);
     setActiveQuest(null);
     setActiveScreen('hub');
   };
@@ -154,6 +160,7 @@ export function App() {
               type="button"
               key={`dia-${progress.diamonds}`}
               onClick={() => {
+                setShowWelcome(false);
                 setActiveQuest(null);
                 setActiveScreen('store');
               }}
@@ -217,7 +224,18 @@ export function App() {
 
       {/* Main Content */}
       <main className="relative z-10 flex-1 px-4 sm:px-6 py-8">
-        {activeScreen === 'store' ? (
+        {showWelcome ? (
+          <WelcomeScreen
+            lang={lang}
+            onLangChange={setLang}
+            playerName={progress.playerName}
+            loadout={progress.loadout}
+            onStart={(name) => {
+              setProgress((prev) => ({ ...prev, playerName: name }));
+              setShowWelcome(false);
+            }}
+          />
+        ) : activeScreen === 'store' ? (
           <DiamondStore
             lang={lang}
             diamonds={progress.diamonds}
@@ -250,6 +268,7 @@ export function App() {
         ) : (
           <QuestHub
             lang={lang}
+            playerName={progress.playerName}
             completedIds={progress.completedIds}
             loadout={progress.loadout}
             onSelectQuest={setActiveQuest}
