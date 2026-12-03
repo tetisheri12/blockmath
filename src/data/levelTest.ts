@@ -202,18 +202,21 @@ export function buildPlacementResult(
     ];
   } else {
     level = 3;
-    levelTitle = { sv: 'Nivå 3: Mästerkodare', en: 'Level 3: Master Coder' };
+    levelTitle = {
+      sv: 'Nivå 3: Mästerkodare (Åk 6 upplåst!)',
+      en: 'Level 3: Master Coder (Grade 6 Unlocked!)',
+    };
     summary = {
-      sv: 'Imponerande! Du är redo för snabbspåret med Redstone-binärt, spelfysik, algoritmer och riktig JavaScript-spårning!',
-      en: 'Impressive! You’re ready for the fast-track with Redstone binary, game physics, algorithms, and real code tracing!',
+      sv: 'Grymt jobbat! Du klarade nivåtestet och har låst upp Årskurs 6-utmaningarna — avancerad algebra, procentrabatt, skala, vinkelsumma och funktioner!',
+      en: 'Awesome work! You passed the level test and unlocked Grade 6 Challenges — advanced algebra, % discounts, map scale, triangle angles, and functions!',
     };
     defaultProgression = [
-      'redstone-logic',
+      'grade6-algebra',
+      'grade6-percent-scale',
+      'grade6-angles-procode',
       'agent-coder',
       'if-else-crafter',
       'variable-lab',
-      'pattern-crafter',
-      'loot-probability',
     ];
   }
 

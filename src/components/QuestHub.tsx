@@ -172,6 +172,16 @@ const REALMS = [
     },
     questIds: ['agent-coder', 'if-else-crafter', 'variable-lab'],
   },
+  {
+    id: 'grade6',
+    badgeColor: 'text-amber-300 bg-amber-500/20 border-amber-400/50',
+    title: { sv: 'Rike 5: Mästartoppen (Årskurs 6)', en: 'Realm 5: Summit Peaks (Grade 6)' },
+    desc: {
+      sv: 'För dig som klarade nivåtestet! Tuffare ekvationer, procentrabatter, skala 1:50, triangelns vinkelsumma och funktioner.',
+      en: 'For explorers ready for Grade 6! Tougher equations, % discounts, 1:50 map scale, triangle angle sum, and functions.',
+    },
+    questIds: ['grade6-algebra', 'grade6-percent-scale', 'grade6-angles-procode'],
+  },
 ];
 
 const QuestIcon: React.FC<{ icon: Quest['icon'] }> = ({ icon }) => {

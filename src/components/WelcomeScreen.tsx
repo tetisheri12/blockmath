@@ -128,7 +128,7 @@ export const WelcomeScreen: React.FC<Props> = ({
             <div className="flex flex-wrap gap-2">
               <span className="text-xs font-bold px-3 py-1.5 rounded-full bg-slate-900/90 border border-slate-700 text-emerald-300 inline-flex items-center gap-1.5">
                 <Sparkles className="w-3.5 h-3.5" />
-                {lang === 'sv' ? '13 matte- & koduppdrag' : '13 Math & Coding Quests'}
+                {lang === 'sv' ? '16 uppdrag (Åk 5–6 & Kod)' : '16 Quests (Grade 5–6 & Code)'}
               </span>
               <span className="text-xs font-bold px-3 py-1.5 rounded-full bg-slate-900/90 border border-slate-700 text-amber-300 inline-flex items-center gap-1.5">
                 <Swords className="w-3.5 h-3.5" />
