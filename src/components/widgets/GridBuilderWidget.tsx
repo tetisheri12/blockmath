@@ -85,11 +85,21 @@ export const GridBuilderWidget: React.FC<Props> = ({
     return mode;
   };
 
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!dragMode || disabled) return;
+    const el = document.elementFromPoint(e.clientX, e.clientY);
+    const cellKey = el?.getAttribute('data-cell');
+    if (cellKey) {
+      toggleCell(cellKey, dragMode);
+    }
+  };
+
   return (
     <div
       className="flex flex-col items-center gap-5 select-none"
-      onMouseUp={() => setDragMode(null)}
-      onMouseLeave={() => setDragMode(null)}
+      onPointerUp={() => setDragMode(null)}
+      onPointerCancel={() => setDragMode(null)}
+      onPointerLeave={() => setDragMode(null)}
     >
       {/* Live HUD */}
       <div className="flex flex-wrap items-center justify-center gap-3 w-full">
@@ -131,13 +141,14 @@ export const GridBuilderWidget: React.FC<Props> = ({
         </div>
       )}
 
-      {/* Voxel Grid */}
+      {/* Voxel Grid — touch-none enables smooth iPad finger / Apple Pencil painting */}
       <div
-        className="p-3 rounded-2xl bg-slate-900/90 border-2 border-slate-700/80 shadow-inner"
+        onPointerMove={handlePointerMove}
+        className="touch-none p-3 rounded-2xl bg-slate-900/90 border-2 border-slate-700/80 shadow-inner"
         style={{
           display: 'grid',
           gridTemplateColumns: `repeat(${step.cols}, minmax(0, 1fr))`,
-          gap: '4px',
+          gap: '6px',
         }}
       >
         {Array.from({ length: step.rows }).map((_, r) =>
@@ -152,16 +163,15 @@ export const GridBuilderWidget: React.FC<Props> = ({
             return (
               <button
                 key={key}
+                data-cell={key}
                 type="button"
                 disabled={disabled}
-                onMouseDown={() => {
+                onPointerDown={(e) => {
+                  e.preventDefault();
                   const m = toggleCell(key);
                   if (m) setDragMode(m);
                 }}
-                onMouseEnter={() => {
-                  if (dragMode) toggleCell(key, dragMode);
-                }}
-                className={`relative w-11 h-11 sm:w-13 sm:h-13 rounded-md transition-all duration-100 flex items-center justify-center ${
+                className={`relative w-12 h-12 sm:w-14 sm:h-14 rounded-lg transition-all duration-100 flex items-center justify-center ${
                   filled
                     ? `${BLOCK_STYLES[step.blockStyle]} scale-[0.98]`
                     : 'bg-slate-800/70 hover:bg-slate-700/70 border border-slate-700/60'

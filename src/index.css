@@ -3,6 +3,11 @@
 @tailwind utilities;
 
 @layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+  }
+
   body {
     background-color: #070d1d;
     background-image:
@@ -13,6 +18,23 @@
     background-size: 100% 100%, 100% 100%, 100% 100%, 28px 28px;
     background-attachment: fixed;
     overflow-x: hidden;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  button,
+  input {
+    touch-action: manipulation;
+  }
+
+  /* Bigger iPad-friendly range slider thumbs */
+  input[type='range'] {
+    height: 28px;
+    touch-action: pan-x;
+  }
+  input[type='range']::-webkit-slider-thumb {
+    width: 28px;
+    height: 28px;
+    cursor: pointer;
   }
 }
 
