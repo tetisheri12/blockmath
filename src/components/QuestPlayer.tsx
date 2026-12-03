@@ -58,7 +58,7 @@ export const QuestPlayer: React.FC<Props> = ({
   const [showHint, setShowHint] = useState(false);
   const [finished, setFinished] = useState(false);
   const [burstKey, setBurstKey] = useState(0);
-  const [shakeKey, setShakeKey] = useState(0);
+  const [shaking, setShaking] = useState(false);
 
   // Per-widget state
   const [gridCells, setGridCells] = useState<Set<string>>(new Set());
@@ -91,6 +91,8 @@ export const QuestPlayer: React.FC<Props> = ({
     const s = quest.steps[index];
     setStatus('idle');
     setShowHint(false);
+    setBurstKey(0);
+    setShaking(false);
     if (s.type === 'grid-builder') {
       const init = new Set<string>(
         (s.initialCells ?? []).map(([r, c]) => `${r},${c}`)
@@ -207,9 +209,11 @@ export const QuestPlayer: React.FC<Props> = ({
     setStatus(ok ? 'correct' : 'wrong');
     if (ok) {
       setBurstKey((k) => k + 1);
+      setShaking(false);
       playCorrect();
     } else {
-      setShakeKey((k) => k + 1);
+      setShaking(true);
+      window.setTimeout(() => setShaking(false), 380);
       playWrong();
     }
   };
@@ -390,9 +394,8 @@ export const QuestPlayer: React.FC<Props> = ({
 
         {/* RIGHT COLUMN (7 cols): Interactive Simulation Workbench */}
         <section
-          key={`wb-${shakeKey}`}
           className={`relative lg:col-span-7 p-6 sm:p-8 rounded-[28px] workbench-surface border border-slate-700/70 flex flex-col gap-6 ${
-            status === 'wrong' ? 'animate-shake' : ''
+            shaking ? 'animate-shake' : ''
           }`}
         >
           <CelebrationBurst triggerKey={burstKey} />

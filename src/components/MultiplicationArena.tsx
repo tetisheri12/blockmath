@@ -130,9 +130,27 @@ export const MultiplicationArena: React.FC<Props> = ({
   const [timeLeft, setTimeLeft] = useState(60);
   const [earnedInRound, setEarnedInRound] = useState(0);
   const [burstKey, setBurstKey] = useState(0);
-  const [shakeKey, setShakeKey] = useState(0);
+  const [shaking, setShaking] = useState(false);
 
   const inputRef = useRef<HTMLInputElement>(null);
+  const nextTimerRef = useRef<number | null>(null);
+  const shakeTimerRef = useRef<number | null>(null);
+  const scoreRef = useRef(0);
+
+  const clearTimers = () => {
+    if (nextTimerRef.current !== null) {
+      window.clearTimeout(nextTimerRef.current);
+      nextTimerRef.current = null;
+    }
+    if (shakeTimerRef.current !== null) {
+      window.clearTimeout(shakeTimerRef.current);
+      shakeTimerRef.current = null;
+    }
+  };
+
+  useEffect(() => {
+    return () => clearTimers();
+  }, []);
 
   useEffect(() => {
     try {
@@ -146,7 +164,8 @@ export const MultiplicationArena: React.FC<Props> = ({
   useEffect(() => {
     if (view !== 'playing' || mode !== 'speedrun') return;
     if (timeLeft <= 0) {
-      finishRound(score);
+      clearTimers();
+      finishRound(scoreRef.current);
       return;
     }
     const id = window.setTimeout(() => setTimeLeft((t) => t - 1), 1000);
@@ -155,20 +174,25 @@ export const MultiplicationArena: React.FC<Props> = ({
   }, [view, mode, timeLeft]);
 
   const startRound = (selectedMode: PlayMode) => {
+    clearTimers();
     setMode(selectedMode);
     setScore(0);
+    scoreRef.current = 0;
     setAnswered(0);
     setCombo(0);
     setTimeLeft(60);
     setEarnedInRound(0);
     setFeedback('idle');
     setShowVisualHint(false);
+    setShaking(false);
+    setBurstKey(0);
     setTyped('');
     setQuestion(generateQuestion(filter));
     setView('playing');
   };
 
   const finishRound = (finalScore: number) => {
+    clearTimers();
     const reward = Math.max(10, finalScore * 5);
     setEarnedInRound(reward);
     playCelebrate();
@@ -202,10 +226,12 @@ export const MultiplicationArena: React.FC<Props> = ({
     if (val === question.answer) {
       const nextScore = score + 1;
       const nextAnswered = answered + 1;
+      scoreRef.current = nextScore;
       setScore(nextScore);
       setAnswered(nextAnswered);
       setCombo((c) => c + 1);
       setFeedback('correct');
+      setShaking(false);
       setBurstKey((k) => k + 1);
       if (combo >= 2) playCoin();
       else playCorrect();
@@ -218,12 +244,20 @@ export const MultiplicationArena: React.FC<Props> = ({
         },
       }));
 
-      window.setTimeout(() => nextQuestion(nextScore, nextAnswered), 550);
+      clearTimers();
+      nextTimerRef.current = window.setTimeout(
+        () => nextQuestion(nextScore, nextAnswered),
+        520
+      );
     } else {
       setCombo(0);
       setFeedback('wrong');
       setShowVisualHint(true);
-      setShakeKey((k) => k + 1);
+      setShaking(true);
+      if (shakeTimerRef.current !== null) {
+        window.clearTimeout(shakeTimerRef.current);
+      }
+      shakeTimerRef.current = window.setTimeout(() => setShaking(false), 380);
       playWrong();
       setMastery((prev) => ({
         ...prev,
@@ -397,7 +431,10 @@ export const MultiplicationArena: React.FC<Props> = ({
         <div className="flex items-center justify-between gap-3">
           <button
             type="button"
-            onClick={() => setView('lobby')}
+            onClick={() => {
+              clearTimers();
+              setView('lobby');
+            }}
             className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-300 hover:text-white"
           >
             <ArrowLeft className="w-4 h-4" />
@@ -433,11 +470,10 @@ export const MultiplicationArena: React.FC<Props> = ({
           </div>
         </div>
 
-        {/* Question Card */}
+        {/* Question Card — no remount on wrong answer so iPad keyboard stays open & confetti never replays! */}
         <div
-          key={`qcard-${shakeKey}`}
           className={`relative p-6 sm:p-8 rounded-3xl workbench-surface border border-slate-700/80 shadow-block flex flex-col items-center gap-6 ${
-            feedback === 'wrong' ? 'animate-shake' : ''
+            shaking ? 'animate-shake' : ''
           }`}
         >
           <CelebrationBurst triggerKey={burstKey} />
@@ -639,7 +675,7 @@ export const MultiplicationArena: React.FC<Props> = ({
           </div>
 
           <div className="grid grid-cols-4 sm:grid-cols-6 gap-2 mt-1">
-            {[2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((n) => (
+            {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((n) => (
               <button
                 key={n}
                 type="button"
