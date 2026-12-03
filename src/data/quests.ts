@@ -570,8 +570,8 @@ export const QUESTS: Quest[] = [
           en: 'Each lever powers a redstone lamp worth 8, 4, 2, or 1. Flip ON the right levers so the total is exactly 5!',
         },
         hint: {
-          sv: 'Vilka lampor ger 5 tillsammans? 4 + 1 = 5!',
-          en: 'Which lamps add up to 5? 4 + 1 = 5!',
+          sv: 'Slå PÅ lampa 4 och lampa 1 (låt 8 och 2 vara AV). Tillsammans blir de 5!',
+          en: 'Turn ON lamp 4 and lamp 1 (leave 8 and 2 OFF). Together they make 5!',
         },
         insight: {
           sv: 'Du skrev precis talet 5 binärt: 0101! Datorer använder bara PÅ (1) och AV (0) med talen 1, 2, 4, 8, 16...',
@@ -594,8 +594,8 @@ export const QUESTS: Quest[] = [
           en: 'Can you build the number 13 using the 8, 4, 2, and 1 levers?',
         },
         hint: {
-          sv: 'Börja med den största lampan som får plats (8). 13 - 8 = 5 kvar. Nu behöver du 4 + 1!',
-          en: 'Start with the biggest lamp that fits (8). 13 - 8 = 5 left. Now add 4 + 1!',
+          sv: 'Slå PÅ lampa 8, lampa 4 och lampa 1 (låt 2 vara AV). 8 + 4 + 1 = 13!',
+          en: 'Turn ON lamp 8, lamp 4, and lamp 1 (leave 2 OFF). 8 + 4 + 1 = 13!',
         },
         insight: {
           sv: '8 + 4 + 1 = 13, alltså 1101 i binära tal. Med bara 4 lampor kan du bygga alla tal från 0 till 15!',
