@@ -26,6 +26,7 @@ import { BlockTheme, Lang, Quest } from '../types';
 import { QUESTS, UI_TEXT } from '../data/quests';
 import { MentorLoadout } from '../data/store';
 import { ProfessorVoxelAvatar, WorldHeroIllustration } from './MentorArt';
+import { WorldMapExplorer } from './WorldMapExplorer';
 
 interface Props {
   lang: Lang;
@@ -35,6 +36,7 @@ interface Props {
   onSelectQuest: (quest: Quest) => void;
   onOpenMultArena: () => void;
   onOpenStore: () => void;
+  onOpenCinema: () => void;
 }
 
 const THEME_STYLES: Record<
@@ -191,6 +193,7 @@ export const QuestHub: React.FC<Props> = ({
   onSelectQuest,
   onOpenMultArena,
   onOpenStore,
+  onOpenCinema,
 }) => {
   const [selectedRealm, setSelectedRealm] = useState<string>('all');
 
@@ -303,6 +306,15 @@ export const QuestHub: React.FC<Props> = ({
           {lang === 'sv' ? 'Öppna arenan' : 'Enter Arena'}
         </button>
       </div>
+
+      {/* Interactive World Map Explorer & Lore Codex */}
+      <WorldMapExplorer
+        lang={lang}
+        selectedRealm={selectedRealm}
+        onSelectRealm={setSelectedRealm}
+        completedIds={completedIds}
+        onOpenCinema={onOpenCinema}
+      />
 
       {/* Realm Filter Pills */}
       <div className="flex flex-wrap items-center gap-2">

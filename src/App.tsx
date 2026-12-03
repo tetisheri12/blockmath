@@ -12,6 +12,7 @@ import { QuestPlayer } from './components/QuestPlayer';
 import { MultiplicationArena } from './components/MultiplicationArena';
 import { DiamondStore } from './components/DiamondStore';
 import { WelcomeScreen } from './components/WelcomeScreen';
+import { StoryCinema } from './components/StoryCinema';
 import { AmbientSkyMotes } from './components/CelebrationBurst';
 
 interface ProgressState {
@@ -60,9 +61,9 @@ export function App() {
   const [lang, setLang] = useState<Lang>('sv');
   const [showWelcome, setShowWelcome] = useState(true);
   const [activeQuest, setActiveQuest] = useState<Quest | null>(null);
-  const [activeScreen, setActiveScreen] = useState<'hub' | 'mult' | 'store'>(
-    'hub'
-  );
+  const [activeScreen, setActiveScreen] = useState<
+    'hub' | 'mult' | 'store' | 'cinema'
+  >('hub');
   const [progress, setProgress] = useState<ProgressState>(loadProgress);
 
   useEffect(() => {
@@ -234,6 +235,18 @@ export function App() {
               setProgress((prev) => ({ ...prev, playerName: name }));
               setShowWelcome(false);
             }}
+            onWatchStory={(name) => {
+              setProgress((prev) => ({ ...prev, playerName: name }));
+              setShowWelcome(false);
+              setActiveScreen('cinema');
+            }}
+          />
+        ) : activeScreen === 'cinema' ? (
+          <StoryCinema
+            lang={lang}
+            playerName={progress.playerName}
+            loadout={progress.loadout}
+            onClose={goHome}
           />
         ) : activeScreen === 'store' ? (
           <DiamondStore
@@ -274,6 +287,7 @@ export function App() {
             onSelectQuest={setActiveQuest}
             onOpenMultArena={() => setActiveScreen('mult')}
             onOpenStore={() => setActiveScreen('store')}
+            onOpenCinema={() => setActiveScreen('cinema')}
           />
         )}
       </main>

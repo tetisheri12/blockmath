@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import {
   ArrowRight,
   Diamond,
+  Film,
   Globe,
   Share,
   Sparkles,
@@ -18,6 +19,7 @@ interface Props {
   playerName: string;
   loadout: MentorLoadout;
   onStart: (name: string) => void;
+  onWatchStory: (name: string) => void;
 }
 
 export const WelcomeScreen: React.FC<Props> = ({
@@ -26,6 +28,7 @@ export const WelcomeScreen: React.FC<Props> = ({
   playerName,
   loadout,
   onStart,
+  onWatchStory,
 }) => {
   const [nameInput, setNameInput] = useState(playerName);
   const [burstKey, setBurstKey] = useState(0);
@@ -157,14 +160,25 @@ export const WelcomeScreen: React.FC<Props> = ({
               />
             </div>
 
-            {/* Big Glowing Start CTA */}
-            <button
-              type="submit"
-              className="voxel-btn w-full sm:w-auto self-start px-8 py-4 rounded-full bg-gradient-to-r from-emerald-400 via-teal-400 to-sky-400 text-slate-950 font-pixel font-extrabold text-lg shadow-[0_8px_28px_rgba(52,211,153,0.35)] inline-flex items-center justify-center gap-2.5"
-            >
-              {lang === 'sv' ? 'Starta äventyret' : 'Start Adventure'}
-              <ArrowRight className="w-5 h-5" />
-            </button>
+            {/* Big Glowing Start CTA + Story Cinema CTA */}
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                type="submit"
+                className="voxel-btn px-7 py-3.5 rounded-full bg-gradient-to-r from-emerald-400 via-teal-400 to-sky-400 text-slate-950 font-pixel font-extrabold text-base sm:text-lg shadow-[0_8px_28px_rgba(52,211,153,0.35)] inline-flex items-center justify-center gap-2"
+              >
+                {lang === 'sv' ? 'Starta äventyret' : 'Start Adventure'}
+                <ArrowRight className="w-5 h-5" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onWatchStory(nameInput.trim())}
+                className="voxel-btn px-5 py-3.5 rounded-full bg-violet-500/20 hover:bg-violet-500/30 border border-violet-400/50 text-violet-200 font-bold text-sm inline-flex items-center gap-2"
+              >
+                <Film className="w-4 h-4 text-violet-300" />
+                {lang === 'sv' ? 'Se berättelsefilmen' : 'Watch Story Intro'}
+              </button>
+            </div>
           </form>
         </div>
 

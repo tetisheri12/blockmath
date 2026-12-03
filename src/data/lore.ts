@@ -1,0 +1,137 @@
+import { BiText } from '../types';
+
+export interface RealmLore {
+  id: 'overworld' | 'market' | 'citadel' | 'codelab';
+  name: BiText;
+  tagline: BiText;
+  loreStory: BiText;
+  guardian: BiText;
+  accent: string;
+  badgeColor: string;
+  questIds: string[];
+}
+
+export const REALM_LORE: RealmLore[] = [
+  {
+    id: 'overworld',
+    name: { sv: 'Rike 1: Övervärlden', en: 'Realm 1: Overworld Builders' },
+    tagline: {
+      sv: 'De svävande skogsöarna där broar och baser byggs av ren geometri.',
+      en: 'The floating forest islands where bridges and bases are forged from pure geometry.',
+    },
+    loreStory: {
+      sv: 'När Glitch-stormen slog till försvann staketen runt bybornas baser och F3-kompassen tappade sina koordinater. Återställ de 3 geometrikristallerna för att säkra Övervärlden!',
+      en: 'When the Glitch Storm struck, village fences vanished and F3 compasses lost their coordinates. Restore all 3 Geometry Crystals to rebuild the Overworld!',
+    },
+    guardian: { sv: 'Väktare: Byggmästare Ek', en: 'Guardian: Master Builder Oak' },
+    accent: 'emerald',
+    badgeColor: 'text-emerald-300 bg-emerald-500/15 border-emerald-400/30',
+    questIds: ['base-builder', 'world-coords', 'mirror-angles'],
+  },
+  {
+    id: 'market',
+    name: { sv: 'Rike 2: Marknadsdalen', en: 'Realm 2: Market Marshes' },
+    tagline: {
+      sv: 'Gyllene handelsöar med mystiska vågar, stackar av 64 och tärningsgrottor.',
+      en: 'Golden trading islands of mystery scales, stacks of 64, and dice caverns.',
+    },
+    loreStory: {
+      sv: 'Handelsbyborna i Marknadsdalen kan inte längre balansera sina vågar eller räkna ut rättvist byte i kistorna. Hjälp dem med bråk, ekvationer och sannolikhet!',
+      en: 'The traders of Market Marshes can no longer balance their scales or pack fair loot chests. Help them with fractions, equations, stacks, and probability!',
+    },
+    guardian: { sv: 'Väktare: Handlaren Luna', en: 'Guardian: Merchant Luna' },
+    accent: 'amber',
+    badgeColor: 'text-amber-300 bg-amber-500/15 border-amber-400/30',
+    questIds: ['chest-fractions', 'stack-master', 'trading-scale', 'loot-probability'],
+  },
+  {
+    id: 'citadel',
+    name: { sv: 'Rike 3: Redstone-citadellet', en: 'Realm 3: Redstone Citadel' },
+    tagline: {
+      sv: 'Högt över molnen pulserar binära lampor, gruvvagnar och mönstermaskiner.',
+      en: 'High above the clouds, binary lamps, minecart tracks, and pattern engines hum.',
+    },
+    loreStory: {
+      sv: 'Citadellets redstone-portar har låst sig i mörker och gruvvagnarna har stannat på spåren. Tänd de binära kretsarna och lås upp farten!',
+      en: 'The Citadel’s redstone gates have locked in darkness and the minecarts froze on the rails. Power the binary circuits and master speed & patterns!',
+    },
+    guardian: { sv: 'Väktare: Gnist-ingenjör Kip', en: 'Guardian: Spark Engineer Kip' },
+    accent: 'sky',
+    badgeColor: 'text-sky-300 bg-sky-500/15 border-sky-400/30',
+    questIds: ['redstone-logic', 'speedrun-decimals', 'pattern-crafter'],
+  },
+  {
+    id: 'codelab',
+    name: { sv: 'Rike 4: Kodlabbet', en: 'Realm 4: Code Lab' },
+    tagline: {
+      sv: 'En svävande satellitstation där riktiga algoritmer, if/else och variabler väcks till liv.',
+      en: 'An orbiting satellite station where real algorithms, if/else logic, and variables come alive.',
+    },
+    loreStory: {
+      sv: 'Högst uppe i omloppsbana väntar Kodroboten på dina instruktioner. Lär dig skriva sekvenser, loopar och spåra riktig spelkod för att besegra Glitchen för gott!',
+      en: 'High in orbit, the Code Agent awaits your instructions. Master sequences, loops, conditionals, and variable tracing to defeat the Glitch for good!',
+    },
+    guardian: { sv: 'Väktare: Kodroboten Byte', en: 'Guardian: Code Agent Byte' },
+    accent: 'violet',
+    badgeColor: 'text-violet-300 bg-violet-500/15 border-violet-400/30',
+    questIds: ['agent-coder', 'if-else-crafter', 'variable-lab'],
+  },
+];
+
+export interface StoryScene {
+  id: string;
+  chapter: BiText;
+  title: BiText;
+  narration: BiText;
+}
+
+export const STORY_SCENES: StoryScene[] = [
+  {
+    id: 'voxelverse',
+    chapter: { sv: 'Kapitel 1 • Voxelvärlden', en: 'Chapter 1 • The Voxelverse' },
+    title: {
+      sv: 'Fyra svävande riken i harmoni',
+      en: 'Four Floating Realms in Harmony',
+    },
+    narration: {
+      sv: 'Långt ute i den kosmiska Voxelvärlden hölls fyra magiska ö-riken vid liv av den Stora Smaragdfyren — driven av ren matte och kod.',
+      en: 'Far out in the cosmic Voxelverse, four floating island realms thrived under the Great Emerald Beacon — powered by pure math and code.',
+    },
+  },
+  {
+    id: 'glitch',
+    chapter: { sv: 'Kapitel 2 • Glitch-stormen', en: 'Chapter 2 • The Glitch Storm' },
+    title: {
+      sv: 'Fyren splittras i 13 kristaller!',
+      en: 'The Beacon Shatters into 13 Crystals!',
+    },
+    narration: {
+      sv: 'En natt svepte en vild Glitch-storm över himlen! Smaragdfyren splittrades i 13 kristaller som spreds över Övervärlden, Marknadsdalen, Citadellet och Kodlabbet.',
+      en: 'One night, a wild Glitch Storm tore across the sky! The Emerald Beacon shattered into 13 crystals scattered across all four realms.',
+    },
+  },
+  {
+    id: 'mentor',
+    chapter: { sv: 'Kapitel 3 • Professor Voxel', en: 'Chapter 3 • Professor Voxel' },
+    title: {
+      sv: 'En ny utforskare kallas in',
+      en: 'A New Explorer Is Summoned',
+    },
+    narration: {
+      sv: 'Professor Voxel tände sin nödsignal: "Jag behöver en smart spelare som kan lösa pussel, knäcka multiplikationstabellen och programmera våra robotar!"',
+      en: 'Professor Voxel lit his distress beacon: "I need a sharp gamer who can solve puzzles, conquer times tables, and program our Code Agents!"',
+    },
+  },
+  {
+    id: 'mission',
+    chapter: { sv: 'Kapitel 4 • Ditt uppdrag', en: 'Chapter 4 • Your Mission' },
+    title: {
+      sv: 'Utforska, samla diamanter & återställ fyren!',
+      en: 'Explore, Earn Diamonds & Restore the Beacon!',
+    },
+    narration: {
+      sv: 'Varje uppdrag du klarar tänder en ny kristall på världskartan och ger dig diamanter för att uppgradera Professor Voxel. Äventyret börjar nu!',
+      en: 'Every quest you complete lights up a crystal on the World Map and earns diamonds to upgrade Professor Voxel. Your adventure begins now!',
+    },
+  },
+];
