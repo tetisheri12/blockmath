@@ -11,6 +11,41 @@ interface Props {
   onOpenCinema: () => void;
 }
 
+/** Renders a row of mini diamond crystals above an island — dim when uncompleted, glowing when restored! */
+const IslandCrystals: React.FC<{
+  questIds: string[];
+  completedIds: string[];
+  cx: number;
+  y: number;
+  litColor: string;
+  litStroke: string;
+}> = ({ questIds, completedIds, cx, y, litColor, litStroke }) => {
+  const spacing = 16;
+  const startX = cx - ((questIds.length - 1) * spacing) / 2;
+
+  return (
+    <g>
+      {questIds.map((id, i) => {
+        const lit = completedIds.includes(id);
+        const x = startX + i * spacing;
+        return (
+          <g key={id} className={lit ? 'animate-twinkle' : ''}>
+            {lit && (
+              <circle cx={x} cy={y} r="8" fill={litColor} fillOpacity="0.28" />
+            )}
+            <polygon
+              points={`${x},${y - 7} ${x + 5},${y} ${x},${y + 7} ${x - 5},${y}`}
+              fill={lit ? litColor : '#1e293b'}
+              stroke={lit ? litStroke : '#475569'}
+              strokeWidth="1.3"
+            />
+          </g>
+        );
+      })}
+    </g>
+  );
+};
+
 export const WorldMapExplorer: React.FC<Props> = ({
   lang,
   selectedRealm,
@@ -21,11 +56,15 @@ export const WorldMapExplorer: React.FC<Props> = ({
   const activeLore =
     REALM_LORE.find((r) => r.id === selectedRealm) ?? REALM_LORE[0];
 
+  const getRealm = (id: string) =>
+    REALM_LORE.find((r) => r.id === id) ?? REALM_LORE[0];
+
   const getRealmDone = (questIds: string[]) =>
     questIds.filter((id) => completedIds.includes(id)).length;
 
   const totalDone = completedIds.length;
   const totalQuests = REALM_LORE.reduce((s, r) => s + r.questIds.length, 0);
+  const beaconPower = totalDone / Math.max(1, totalQuests);
 
   return (
     <div className="p-5 sm:p-6 rounded-[28px] workbench-surface border border-sky-400/20 flex flex-col gap-5">
@@ -38,13 +77,13 @@ export const WorldMapExplorer: React.FC<Props> = ({
           <div>
             <h2 className="font-pixel text-lg sm:text-xl font-bold text-white leading-tight">
               {lang === 'sv'
-                ? 'Utforska Voxelvärldens karta'
-                : 'Explore the Voxelverse Map'}
+                ? 'Voxelvärldens karta'
+                : 'The Voxelverse Map'}
             </h2>
             <p className="text-xs text-slate-400">
               {lang === 'sv'
-                ? 'Tryck på en svävande ö för att läsa dess berättelse och se uppdragen!'
-                : 'Tap any floating island to read its lore and inspect its quests!'}
+                ? 'Varje avklarat uppdrag tänder en kristall över sin ö och laddar Smaragdfyren!'
+                : 'Every completed quest lights up a crystal above its island and powers the Beacon!'}
             </p>
           </div>
         </div>
@@ -61,25 +100,33 @@ export const WorldMapExplorer: React.FC<Props> = ({
 
       {/* Interactive Map + Lore Inspector Split */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
-        {/* Interactive Clickable 4-Island Map SVG */}
+        {/* Interactive Clickable 5-Realm Map SVG */}
         <div className="lg:col-span-7 rounded-2xl bg-[#060c1b]/85 border border-slate-800 p-2 overflow-hidden">
           <svg
-            viewBox="0 0 560 270"
+            viewBox="0 0 560 285"
             className="w-full h-auto select-none"
             role="img"
             aria-label="Interactive Voxelverse Map"
           >
             <defs>
               <radialGradient id="beaconAura" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stopColor="#34d399" stopOpacity="0.55" />
+                <stop
+                  offset="0%"
+                  stopColor="#34d399"
+                  stopOpacity={0.25 + beaconPower * 0.55}
+                />
                 <stop offset="100%" stopColor="#060c1b" stopOpacity="0" />
               </radialGradient>
+              <linearGradient id="beaconBeamUp" x1="0" y1="1" x2="0" y2="0">
+                <stop offset="0%" stopColor="#34d399" stopOpacity={0.15 + beaconPower * 0.55} />
+                <stop offset="100%" stopColor="#38bdf8" stopOpacity="0" />
+              </linearGradient>
             </defs>
 
             {/* Topographical Orbit Rings */}
             <ellipse
               cx="280"
-              cy="138"
+              cy="158"
               rx="230"
               ry="102"
               fill="none"
@@ -89,7 +136,7 @@ export const WorldMapExplorer: React.FC<Props> = ({
             />
             <ellipse
               cx="280"
-              cy="138"
+              cy="158"
               rx="150"
               ry="65"
               fill="none"
@@ -97,73 +144,76 @@ export const WorldMapExplorer: React.FC<Props> = ({
               strokeWidth="1.5"
             />
 
-            {/* Flowing Paths connecting all 4 Realms to the Center Beacon */}
-            <path
-              d="M 118 82 Q 195 95 268 130"
-              fill="none"
-              stroke="#34d399"
-              strokeWidth="2.2"
-              strokeDasharray="6 6"
-              className="animate-dash"
-            />
-            <path
-              d="M 122 204 Q 198 184 268 148"
-              fill="none"
-              stroke="#fbbf24"
-              strokeWidth="2.2"
-              strokeDasharray="6 6"
-              className="animate-dash"
-            />
-            <path
-              d="M 438 82 Q 365 95 292 130"
-              fill="none"
-              stroke="#38bdf8"
-              strokeWidth="2.2"
-              strokeDasharray="6 6"
-              className="animate-dash"
-            />
-            <path
-              d="M 436 204 Q 365 184 292 148"
-              fill="none"
-              stroke="#a78bfa"
-              strokeWidth="2.2"
-              strokeDasharray="6 6"
-              className="animate-dash"
-            />
+            {/* Flowing Paths connecting all 5 Realms to the Center Beacon */}
+            <path d="M 118 102 Q 195 115 268 150" fill="none" stroke="#34d399" strokeWidth="2" strokeDasharray="6 6" className="animate-dash" />
+            <path d="M 122 222 Q 198 202 268 168" fill="none" stroke="#fbbf24" strokeWidth="2" strokeDasharray="6 6" className="animate-dash" />
+            <path d="M 438 102 Q 365 115 292 150" fill="none" stroke="#38bdf8" strokeWidth="2" strokeDasharray="6 6" className="animate-dash" />
+            <path d="M 436 222 Q 365 202 292 168" fill="none" stroke="#a78bfa" strokeWidth="2" strokeDasharray="6 6" className="animate-dash" />
+            <path d="M 280 76 L 280 124" fill="none" stroke="#fde047" strokeWidth="2" strokeDasharray="5 5" className="animate-dash" />
 
-            {/* Center Great Emerald Beacon */}
-            <g
-              onClick={() => onSelectRealm('all')}
-              className="cursor-pointer"
-            >
+            {/* Center Great Emerald Beacon (grows brighter as crystals light up!) */}
+            <g>
+              {totalDone > 0 && (
+                <polygon
+                  points="268,150 292,150 310,40 250,40"
+                  fill="url(#beaconBeamUp)"
+                  className="animate-beacon"
+                />
+              )}
               <circle
                 cx="280"
-                cy="138"
-                r={36 + totalDone * 1.5}
+                cy="158"
+                r={30 + totalDone * 2}
                 fill="url(#beaconAura)"
                 className="animate-beacon"
               />
               <polygon
-                points="280,104 300,138 280,172 260,138"
-                fill="#10b981"
-                stroke="#a7f3d0"
+                points="280,126 300,158 280,190 260,158"
+                fill={totalDone > 0 ? '#10b981' : '#334155'}
+                stroke={totalDone > 0 ? '#a7f3d0' : '#64748b'}
                 strokeWidth="2"
               />
-              <polygon
-                points="280,104 300,138 280,172"
-                fill="#6ee7b7"
-                fillOpacity="0.45"
-              />
+              {totalDone > 0 && (
+                <polygon
+                  points="280,126 300,158 280,190"
+                  fill="#6ee7b7"
+                  fillOpacity="0.45"
+                />
+              )}
               <text
                 x="280"
-                y="192"
+                y="209"
                 textAnchor="middle"
-                fill="#a7f3d0"
+                fill={totalDone > 0 ? '#a7f3d0' : '#94a3b8'}
                 fontSize="11"
                 fontFamily="monospace"
                 fontWeight="bold"
               >
-                {totalDone}/{totalQuests} 💎
+                {totalDone}/{totalQuests} ✨
+              </text>
+            </g>
+
+            {/* ISLAND 5: GRADE 6 SUMMIT PEAKS (Top Center) */}
+            <g
+              onClick={() => onSelectRealm('grade6')}
+              className="cursor-pointer animate-float-fast"
+            >
+              {selectedRealm === 'grade6' && (
+                <circle cx="280" cy="48" r="40" fill="rgba(251,191,36,0.16)" stroke="#fbbf24" strokeWidth="2" />
+              )}
+              <IslandCrystals
+                questIds={getRealm('grade6').questIds}
+                completedIds={completedIds}
+                cx={280}
+                y={16}
+                litColor="#fbbf24"
+                litStroke="#fef3c7"
+              />
+              <polygon points="280,28 312,46 280,62 248,46" fill="#eab308" />
+              <polygon points="248,46 280,62 280,74 248,58" fill="#854d0e" />
+              <polygon points="312,46 280,62 280,74 312,58" fill="#713f12" />
+              <text x="280" y="88" textAnchor="middle" fill="#fde68a" fontSize="10.5" fontWeight="bold">
+                {lang === 'sv' ? '5. Årskurs 6' : '5. Grade 6'}
               </text>
             </g>
 
@@ -173,27 +223,20 @@ export const WorldMapExplorer: React.FC<Props> = ({
               className="cursor-pointer animate-float-slow"
             >
               {selectedRealm === 'overworld' && (
-                <circle
-                  cx="106"
-                  cy="76"
-                  r="48"
-                  fill="rgba(16,185,129,0.16)"
-                  stroke="#34d399"
-                  strokeWidth="2.5"
-                />
+                <circle cx="106" cy="96" r="46" fill="rgba(16,185,129,0.16)" stroke="#34d399" strokeWidth="2.5" />
               )}
-              <polygon points="106,46 148,66 106,86 64,66" fill="#10b981" />
-              <polygon points="64,66 106,86 106,102 64,82" fill="#065f46" />
-              <polygon points="148,66 106,86 106,102 148,82" fill="#064e3b" />
-              <polygon points="106,30 118,54 94,54" fill="#6ee7b7" />
-              <text
-                x="106"
-                y="118"
-                textAnchor="middle"
-                fill="#e2e8f0"
-                fontSize="11.5"
-                fontWeight="bold"
-              >
+              <IslandCrystals
+                questIds={getRealm('overworld').questIds}
+                completedIds={completedIds}
+                cx={106}
+                y={46}
+                litColor="#34d399"
+                litStroke="#a7f3d0"
+              />
+              <polygon points="106,66 148,86 106,106 64,86" fill="#10b981" />
+              <polygon points="64,86 106,106 106,122 64,102" fill="#065f46" />
+              <polygon points="148,86 106,106 106,122 148,102" fill="#064e3b" />
+              <text x="106" y="138" textAnchor="middle" fill="#e2e8f0" fontSize="11" fontWeight="bold">
                 {lang === 'sv' ? '1. Övervärlden' : '1. Overworld'}
               </text>
             </g>
@@ -204,36 +247,20 @@ export const WorldMapExplorer: React.FC<Props> = ({
               className="cursor-pointer animate-float-mid"
             >
               {selectedRealm === 'market' && (
-                <circle
-                  cx="112"
-                  cy="196"
-                  r="48"
-                  fill="rgba(245,158,11,0.16)"
-                  stroke="#fbbf24"
-                  strokeWidth="2.5"
-                />
+                <circle cx="112" cy="214" r="46" fill="rgba(245,158,11,0.16)" stroke="#fbbf24" strokeWidth="2.5" />
               )}
-              <polygon points="112,168 154,188 112,208 70,188" fill="#f59e0b" />
-              <polygon points="70,188 112,208 112,224 70,204" fill="#92400e" />
-              <polygon points="154,188 112,208 112,224 154,204" fill="#78350f" />
-              <rect
-                x="102"
-                y="164"
-                width="20"
-                height="14"
-                rx="2"
-                fill="#fef3c7"
-                stroke="#d97706"
-                strokeWidth="1.5"
+              <IslandCrystals
+                questIds={getRealm('market').questIds}
+                completedIds={completedIds}
+                cx={112}
+                y={168}
+                litColor="#fbbf24"
+                litStroke="#fef3c7"
               />
-              <text
-                x="112"
-                y="240"
-                textAnchor="middle"
-                fill="#e2e8f0"
-                fontSize="11.5"
-                fontWeight="bold"
-              >
+              <polygon points="112,188 154,208 112,228 70,208" fill="#f59e0b" />
+              <polygon points="70,208 112,228 112,244 70,224" fill="#92400e" />
+              <polygon points="154,208 112,228 112,244 154,224" fill="#78350f" />
+              <text x="112" y="260" textAnchor="middle" fill="#e2e8f0" fontSize="11" fontWeight="bold">
                 {lang === 'sv' ? '2. Marknadsdalen' : '2. Market'}
               </text>
             </g>
@@ -244,36 +271,20 @@ export const WorldMapExplorer: React.FC<Props> = ({
               className="cursor-pointer animate-float-fast"
             >
               {selectedRealm === 'citadel' && (
-                <circle
-                  cx="452"
-                  cy="76"
-                  r="48"
-                  fill="rgba(56,189,248,0.16)"
-                  stroke="#38bdf8"
-                  strokeWidth="2.5"
-                />
+                <circle cx="452" cy="96" r="46" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" strokeWidth="2.5" />
               )}
-              <polygon points="452,46 494,66 452,86 410,66" fill="#0ea5e9" />
-              <polygon points="410,66 452,86 452,102 410,82" fill="#075985" />
-              <polygon points="494,66 452,86 452,102 494,82" fill="#0c4a6e" />
-              <rect
-                x="443"
-                y="40"
-                width="18"
-                height="18"
-                rx="3"
-                fill="#f43f5e"
-                stroke="#fda4af"
-                strokeWidth="1.5"
+              <IslandCrystals
+                questIds={getRealm('citadel').questIds}
+                completedIds={completedIds}
+                cx={452}
+                y={46}
+                litColor="#38bdf8"
+                litStroke="#bae6fd"
               />
-              <text
-                x="452"
-                y="118"
-                textAnchor="middle"
-                fill="#e2e8f0"
-                fontSize="11.5"
-                fontWeight="bold"
-              >
+              <polygon points="452,66 494,86 452,106 410,86" fill="#0ea5e9" />
+              <polygon points="410,86 452,106 452,122 410,102" fill="#075985" />
+              <polygon points="494,86 452,106 452,122 494,102" fill="#0c4a6e" />
+              <text x="452" y="138" textAnchor="middle" fill="#e2e8f0" fontSize="11" fontWeight="bold">
                 {lang === 'sv' ? '3. Citadellet' : '3. Citadel'}
               </text>
             </g>
@@ -284,37 +295,20 @@ export const WorldMapExplorer: React.FC<Props> = ({
               className="cursor-pointer animate-float-slow"
             >
               {selectedRealm === 'codelab' && (
-                <circle
-                  cx="448"
-                  cy="196"
-                  r="48"
-                  fill="rgba(167,139,250,0.16)"
-                  stroke="#a78bfa"
-                  strokeWidth="2.5"
-                />
+                <circle cx="448" cy="214" r="46" fill="rgba(167,139,250,0.16)" stroke="#a78bfa" strokeWidth="2.5" />
               )}
-              <polygon points="448,168 490,188 448,208 406,188" fill="#8b5cf6" />
-              <polygon points="406,188 448,208 448,224 406,204" fill="#4c1d95" />
-              <polygon points="490,188 448,208 448,224 490,204" fill="#3b0764" />
-              <text
-                x="448"
-                y="191"
-                textAnchor="middle"
-                fill="#f5f3ff"
-                fontSize="12"
-                fontFamily="monospace"
-                fontWeight="bold"
-              >
-                {'</>'}
-              </text>
-              <text
-                x="448"
-                y="240"
-                textAnchor="middle"
-                fill="#e2e8f0"
-                fontSize="11.5"
-                fontWeight="bold"
-              >
+              <IslandCrystals
+                questIds={getRealm('codelab').questIds}
+                completedIds={completedIds}
+                cx={448}
+                y={168}
+                litColor="#c084fc"
+                litStroke="#f3e8ff"
+              />
+              <polygon points="448,188 490,208 448,228 406,208" fill="#8b5cf6" />
+              <polygon points="406,208 448,228 448,244 406,224" fill="#4c1d95" />
+              <polygon points="490,208 448,228 448,244 490,224" fill="#3b0764" />
+              <text x="448" y="260" textAnchor="middle" fill="#e2e8f0" fontSize="11" fontWeight="bold">
                 {lang === 'sv' ? '4. Kodlabbet' : '4. Code Lab'}
               </text>
             </g>
@@ -334,7 +328,8 @@ export const WorldMapExplorer: React.FC<Props> = ({
             </span>
             <span className="text-xs font-mono font-bold text-emerald-300 inline-flex items-center gap-1">
               <Sparkles className="w-3.5 h-3.5" />
-              {getRealmDone(activeLore.questIds)}/{activeLore.questIds.length}
+              {getRealmDone(activeLore.questIds)}/{activeLore.questIds.length}{' '}
+              {lang === 'sv' ? 'kristaller' : 'crystals'}
             </span>
           </div>
 

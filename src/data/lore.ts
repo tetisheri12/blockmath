@@ -1,7 +1,7 @@
 import { BiText } from '../types';
 
 export interface RealmLore {
-  id: 'overworld' | 'market' | 'citadel' | 'codelab';
+  id: 'overworld' | 'market' | 'citadel' | 'codelab' | 'grade6';
   name: BiText;
   tagline: BiText;
   loreStory: BiText;
@@ -76,6 +76,22 @@ export const REALM_LORE: RealmLore[] = [
     badgeColor: 'text-violet-300 bg-violet-500/15 border-violet-400/30',
     questIds: ['agent-coder', 'if-else-crafter', 'variable-lab'],
   },
+  {
+    id: 'grade6',
+    name: { sv: 'Rike 5: Mästartoppen (Åk 6)', en: 'Realm 5: Summit Peaks (Grade 6)' },
+    tagline: {
+      sv: 'De gyllene bergstopparna ovanför molnen för dig som är redo för Årskurs 6!',
+      en: 'The golden mountain peaks above the clouds for explorers ready for Grade 6!',
+    },
+    loreStory: {
+      sv: 'Bara de modigaste utforskarna når Mästartoppen. Här väntar tre gyllene mästerkristaller vaktade av tuffa ekvationer, procentrabatter, skala och funktioner!',
+      en: 'Only the boldest explorers reach Summit Peaks. Three golden Master Crystals await here, guarded by tougher equations, discounts, map scale, and functions!',
+    },
+    guardian: { sv: 'Väktare: Mästare Nova', en: 'Guardian: Master Nova' },
+    accent: 'amber',
+    badgeColor: 'text-amber-300 bg-amber-500/20 border-amber-400/50',
+    questIds: ['grade6-algebra', 'grade6-percent-scale', 'grade6-angles-procode'],
+  },
 ];
 
 export interface StoryScene {
@@ -102,12 +118,12 @@ export const STORY_SCENES: StoryScene[] = [
     id: 'glitch',
     chapter: { sv: 'Kapitel 2 • Glitch-stormen', en: 'Chapter 2 • The Glitch Storm' },
     title: {
-      sv: 'Fyren splittras i 13 kristaller!',
-      en: 'The Beacon Shatters into 13 Crystals!',
+      sv: 'Fyren splittras i 16 kristaller!',
+      en: 'The Beacon Shatters into 16 Crystals!',
     },
     narration: {
-      sv: 'En natt svepte en vild Glitch-storm över himlen! Smaragdfyren splittrades i 13 kristaller som spreds över Övervärlden, Marknadsdalen, Citadellet och Kodlabbet.',
-      en: 'One night, a wild Glitch Storm tore across the sky! The Emerald Beacon shattered into 13 crystals scattered across all four realms.',
+      sv: 'En natt svepte en vild Glitch-storm över himlen! Smaragdfyren splittrades i 16 kristaller som spreds över Övervärlden, Marknadsdalen, Citadellet, Kodlabbet och Mästartoppen.',
+      en: 'One night, a wild Glitch Storm tore across the sky! The Emerald Beacon shattered into 16 crystals scattered across all five realms.',
     },
   },
   {
