@@ -20,7 +20,7 @@ import { playCelebrate, playCoin, playCorrect, playWrong } from '../utils/sounds
 interface Props {
   lang: Lang;
   onExit: () => void;
-  onEarnEmeralds: (amount: number) => void;
+  onEarnRewards: (emeralds: number, diamonds: number) => void;
 }
 
 type TableFilter =
@@ -40,6 +40,26 @@ interface Question {
 interface MasteryData {
   mastered: Record<string, number>; // "a*b" -> streak count (2+ = mastered)
   bestSpeedrun: number;
+  dailyRewards?: { date: string; counts: Record<string, number> };
+}
+
+function getTodayKey(): string {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function getFilterKey(filter: TableFilter): string {
+  if (filter.kind === 'single') return `x${filter.n}`;
+  return filter.kind;
+}
+
+/** Difficulty-based diamond reward so easy tables can't be farmed! */
+function getBaseDiamonds(filter: TableFilter): number {
+  if (filter.kind === 'tricky') return 25;
+  if (filter.kind === 'mix') return 20;
+  if (filter.n === 1) return 0; // x1 is warmup only!
+  if (filter.n === 2 || filter.n === 5 || filter.n === 10) return 5;
+  if (filter.n === 3 || filter.n === 4 || filter.n === 11) return 12;
+  return 20; // x6, x7, x8, x9, x12
 }
 
 const MASTERY_KEY = 'blockmath-mult-mastery-v1';
@@ -107,7 +127,7 @@ function generateQuestion(filter: TableFilter, prevKey?: string): Question {
 export const MultiplicationArena: React.FC<Props> = ({
   lang,
   onExit,
-  onEarnEmeralds,
+  onEarnRewards,
 }) => {
   const [mastery, setMastery] = useState<MasteryData>(loadMastery);
   const [filter, setFilter] = useState<TableFilter>({ kind: 'tricky' });
@@ -129,6 +149,8 @@ export const MultiplicationArena: React.FC<Props> = ({
   const [combo, setCombo] = useState(0);
   const [timeLeft, setTimeLeft] = useState(60);
   const [earnedInRound, setEarnedInRound] = useState(0);
+  const [earnedDiamondsInRound, setEarnedDiamondsInRound] = useState(0);
+  const [farmLimitHit, setFarmLimitHit] = useState(false);
   const [burstKey, setBurstKey] = useState(0);
   const [shaking, setShaking] = useState(false);
 
@@ -182,6 +204,8 @@ export const MultiplicationArena: React.FC<Props> = ({
     setCombo(0);
     setTimeLeft(60);
     setEarnedInRound(0);
+    setEarnedDiamondsInRound(0);
+    setFarmLimitHit(false);
     setFeedback('idle');
     setShowVisualHint(false);
     setShaking(false);
@@ -193,13 +217,61 @@ export const MultiplicationArena: React.FC<Props> = ({
 
   const finishRound = (finalScore: number) => {
     clearTimers();
-    const reward = Math.max(10, finalScore * 5);
-    setEarnedInRound(reward);
-    playCelebrate();
-    onEarnEmeralds(reward);
-    if (mode === 'speedrun' && finalScore > mastery.bestSpeedrun) {
-      setMastery((prev) => ({ ...prev, bestSpeedrun: finalScore }));
+    const emeraldReward = Math.max(10, finalScore * 5);
+
+    // Fair diamond calculation: prevent farming x1 or repeating the same table endlessly
+    const today = getTodayKey();
+    const fKey = getFilterKey(filter);
+    const prevDaily =
+      mastery.dailyRewards?.date === today
+        ? mastery.dailyRewards.counts
+        : {};
+    const timesToday = prevDaily[fKey] ?? 0;
+    const baseDiamonds = getBaseDiamonds(filter);
+    const qualified = mode === 'practice' ? finalScore >= 8 : finalScore >= 6;
+    const isEasySingle =
+      filter.kind === 'single' && [1, 2, 5, 10].includes(filter.n);
+    const maxRunsPerDay = isEasySingle ? 1 : 3;
+
+    let diamondReward = 0;
+    let hitLimit = false;
+    if (!qualified || baseDiamonds === 0) {
+      diamondReward = 0;
+      if (baseDiamonds === 0) hitLimit = true;
+    } else if (timesToday >= maxRunsPerDay) {
+      diamondReward = 0;
+      hitLimit = true;
+    } else {
+      diamondReward =
+        mode === 'speedrun'
+          ? Math.min(35, Math.round((finalScore / 10) * baseDiamonds))
+          : baseDiamonds;
     }
+
+    setEarnedInRound(emeraldReward);
+    setEarnedDiamondsInRound(diamondReward);
+    setFarmLimitHit(hitLimit);
+    playCelebrate();
+    onEarnRewards(emeraldReward, diamondReward);
+
+    setMastery((prev) => {
+      const currentCounts =
+        prev.dailyRewards?.date === today ? prev.dailyRewards.counts : {};
+      return {
+        ...prev,
+        bestSpeedrun:
+          mode === 'speedrun' && finalScore > prev.bestSpeedrun
+            ? finalScore
+            : prev.bestSpeedrun,
+        dailyRewards: {
+          date: today,
+          counts: {
+            ...currentCounts,
+            [fKey]: (currentCounts[fKey] ?? 0) + (diamondReward > 0 ? 1 : 0),
+          },
+        },
+      };
+    });
     setView('summary');
   };
 
@@ -308,10 +380,26 @@ export const MultiplicationArena: React.FC<Props> = ({
             : `You scored ${score} right in 60 seconds! (Best: ${mastery.bestSpeedrun})`}
         </p>
 
-        <div className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 font-pixel text-xl font-bold">
-          <Gem className="w-5 h-5" /> +{earnedInRound}{' '}
-          {lang === 'sv' ? 'Smaragder' : 'Emeralds'}
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          <div className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 font-pixel text-lg font-bold">
+            <Gem className="w-5 h-5" /> +{earnedInRound}{' '}
+            {lang === 'sv' ? 'Smaragder' : 'Emeralds'}
+          </div>
+          {earnedDiamondsInRound > 0 && (
+            <div className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-cyan-500/20 border border-cyan-400/50 text-cyan-200 font-pixel text-lg font-bold">
+              💎 +{earnedDiamondsInRound}{' '}
+              {lang === 'sv' ? 'Diamanter' : 'Diamonds'}
+            </div>
+          )}
         </div>
+
+        {farmLimitHit && (
+          <p className="text-xs sm:text-sm font-semibold text-amber-300 bg-amber-500/10 border border-amber-400/35 px-4 py-2.5 rounded-2xl max-w-md">
+            {lang === 'sv'
+              ? 'Haha, bra försök! Testa en svårare eller ny tabell (som ×6, ×7, ×8, ×9 eller Blandat) för att tjäna fler diamanter!'
+              : 'Haha, nice try! Switch to a trickier or new table (like ×6, ×7, ×8, ×9, or All Mix) to earn more diamonds!'}
+          </p>
+        )}
 
         <div className="flex flex-wrap items-center justify-center gap-3 mt-2">
           <button
@@ -675,18 +763,21 @@ export const MultiplicationArena: React.FC<Props> = ({
           </div>
 
           <div className="grid grid-cols-4 sm:grid-cols-6 gap-2 mt-1">
-            {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((n) => (
+            {[2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((n) => (
               <button
                 key={n}
                 type="button"
                 onClick={() => setFilter({ kind: 'single', n })}
-                className={`py-2.5 rounded-xl border font-pixel font-bold text-base transition-all ${
+                className={`py-2 rounded-xl border font-pixel font-bold text-base flex flex-col items-center transition-all ${
                   isSelectedFilter({ kind: 'single', n })
                     ? 'bg-emerald-600 text-white border-emerald-300'
                     : 'bg-slate-800 text-slate-200 border-slate-700 hover:bg-slate-700'
                 }`}
               >
-                ×{n}
+                <span>×{n}</span>
+                <span className="text-[10px] font-mono opacity-80 text-cyan-200">
+                  +{getBaseDiamonds({ kind: 'single', n })}💎
+                </span>
               </button>
             ))}
           </div>

@@ -350,11 +350,11 @@ export function App() {
           <MultiplicationArena
             lang={lang}
             onExit={() => goHome('play')}
-            onEarnEmeralds={(amount) =>
+            onEarnRewards={(emeralds, diamonds) =>
               setProgress((prev) => ({
                 ...prev,
-                emeralds: prev.emeralds + amount,
-                diamonds: prev.diamonds + Math.max(5, Math.round(amount * 0.5)),
+                emeralds: prev.emeralds + emeralds,
+                diamonds: prev.diamonds + diamonds,
               }))
             }
           />
