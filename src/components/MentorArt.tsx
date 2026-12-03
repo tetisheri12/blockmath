@@ -5,12 +5,14 @@ interface MentorProps {
   mood?: 'happy' | 'thinking' | 'celebrate';
   size?: 'sm' | 'md' | 'lg' | 'xl';
   loadout?: MentorLoadout;
+  hasSuperWings?: boolean;
 }
 
 export const ProfessorVoxelAvatar: React.FC<MentorProps> = ({
   mood = 'happy',
   size = 'md',
   loadout = DEFAULT_LOADOUT,
+  hasSuperWings = false,
 }) => {
   const dims =
     size === 'sm'
@@ -114,6 +116,26 @@ export const ProfessorVoxelAvatar: React.FC<MentorProps> = ({
 
           {/* FULL ARTICULATED BODY */}
           <g className="animate-body-bob">
+            {/* GOLDEN ENERGY WINGS SUPERPOWER */}
+            {hasSuperWings && (
+              <g className="animate-beacon">
+                <polygon
+                  points="28,54 4,34 8,54 14,66 28,64"
+                  fill="#fbbf24"
+                  fillOpacity="0.85"
+                  stroke="#fef3c7"
+                  strokeWidth="1.2"
+                />
+                <polygon
+                  points="56,54 80,34 76,54 70,66 56,64"
+                  fill="#fbbf24"
+                  fillOpacity="0.85"
+                  stroke="#fef3c7"
+                  strokeWidth="1.2"
+                />
+              </g>
+            )}
+
             {/* LEFT LEG + BOOT */}
             <g className="animate-leg-l">
               <rect

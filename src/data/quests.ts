@@ -1399,6 +1399,14 @@ export const QUESTS: Quest[] = [
           sv: 'Eftersom 3 < 5 är SANT (true) körs placeTorch(). Annars hade den hoppat till else!',
           en: 'Because 3 < 5 is TRUE, placeTorch() runs. Otherwise it would have jumped to else!',
         },
+        conceptCard: {
+          title: { sv: 'Lär dig först: if och else', en: 'Learn First: if & else' },
+          bullets: [
+            { sv: 'if (...) betyder "OM det här stämmer, gör det här!"', en: 'if (...) means "IF this is true, do this!"' },
+            { sv: 'else betyder "ANNARS gör detta istället!"', en: 'else means "OTHERWISE do this instead!"' },
+            { sv: 'Tecknet < betyder "mindre än" (t.ex. 3 < 5 är SANT).', en: 'The symbol < means "less than" (e.g. 3 < 5 is TRUE).' },
+          ],
+        },
         codeLines: [
           'let light = 3;',
           'if (light < 5) {',
@@ -1431,6 +1439,13 @@ export const QUESTS: Quest[] = [
         insight: {
           sv: '7 <= 4 är FALSKT (false), så spelet hoppar över if-blocket och kör else: keepFighting()!',
           en: '7 <= 4 is FALSE, so the game skips the if-block and runs else: keepFighting()!',
+        },
+        conceptCard: {
+          title: { sv: 'Nytt tecken: <= (mindre eller lika)', en: 'New Symbol: <= (less or equal)' },
+          bullets: [
+            { sv: '<= betyder "mindre än ELLER lika med" (4 <= 4 är SANT, 7 <= 4 är FALSKT).', en: '<= means "less than OR equal to" (4 <= 4 is TRUE, 7 <= 4 is FALSE).' },
+            { sv: 'När if-villkoret är FALSKT hoppar datorn direkt till else!', en: 'When the if-condition is FALSE, the computer jumps straight to else!' },
+          ],
         },
         codeLines: [
           'let hp = 7;',
@@ -1465,6 +1480,13 @@ export const QUESTS: Quest[] = [
           sv: 'Även om du har 3 diamanter saknar du pinnar! Med && räcker det att ett villkor är falskt för att else ska köras.',
           en: 'Even with 3 diamonds, you have 0 sticks! With &&, if even one part is false, else runs.',
         },
+        conceptCard: {
+          title: { sv: 'Nytt tecken: && betyder OCH', en: 'New Symbol: && means AND' },
+          bullets: [
+            { sv: '>= betyder "större än eller lika med".', en: '>= means "greater than or equal to".' },
+            { sv: '&& betyder OCH — BÅDA sidorna måste vara sanna för att if ska köras!', en: '&& means AND — BOTH sides must be true for the if-block to run!' },
+          ],
+        },
         codeLines: [
           'let diamonds = 3;',
           'let sticks = 0;',
@@ -1498,6 +1520,13 @@ export const QUESTS: Quest[] = [
         insight: {
           sv: 'Rätt! Med || (OR) öppnas kistan så länge du har nyckel ELLER är minst level 5!',
           en: 'Correct! With || (OR), the chest opens as long as you have a key OR are at least level 5!',
+        },
+        conceptCard: {
+          title: { sv: 'Nytt tecken: || betyder ELLER', en: 'New Symbol: || means OR' },
+          bullets: [
+            { sv: 'Med || (ELLER) räcker det att MINST EN sida är sann!', en: 'With || (OR), only AT LEAST ONE side needs to be true!' },
+            { sv: 'false betyder falskt, true betyder sant.', en: 'false means no/off, true means yes/on.' },
+          ],
         },
         codeLines: [
           'let hasKey = false;',
@@ -1552,6 +1581,13 @@ export const QUESTS: Quest[] = [
         insight: {
           sv: '10 + 5 = 15, och 15 - 3 = 12! En variabel kan ändra värde hur många gånger som helst medan ett spel körs.',
           en: '10 + 5 = 15, and 15 - 3 = 12! A variable can update its value over and over while a game runs.',
+        },
+        conceptCard: {
+          title: { sv: 'Lär dig först: Variabler (let)', en: 'Learn First: Variables (let)' },
+          bullets: [
+            { sv: 'let emeralds = 10 skapar en låda som heter emeralds med talet 10 inuti.', en: 'let emeralds = 10 creates a box named emeralds holding the number 10.' },
+            { sv: 'emeralds = emeralds + 5 tar värdet i lådan, lägger till 5, och sparar det nya värdet!', en: 'emeralds = emeralds + 5 takes the value in the box, adds 5, and saves the new total!' },
+          ],
         },
         codeLines: [
           'let emeralds = 10;',
@@ -1612,6 +1648,12 @@ export const QUESTS: Quest[] = [
         insight: {
           sv: '2 + (4 × 3) = 2 + 12 = 14! Loopar + variabler är i princip multiplikation i kodform!',
           en: '2 + (4 × 3) = 2 + 12 = 14! Loops + variables are basically multiplication in code!',
+        },
+        conceptCard: {
+          title: { sv: 'Lär dig först: for-loopar', en: 'Learn First: for-loops' },
+          bullets: [
+            { sv: 'for (let i = 0; i < 4; i++) betyder helt enkelt: "Upprepa koden inuti { } exakt 4 gånger!"', en: 'for (let i = 0; i < 4; i++) simply means: "Repeat the code inside { } exactly 4 times!"' },
+          ],
         },
         codeLines: [
           'let blocks = 2;',
@@ -2030,6 +2072,13 @@ export const QUESTS: Quest[] = [
         insight: {
           sv: '9 × 2 + 5 = 23! Du har precis läst och kört en riktig programmeringsfunktion — välkommen till nästa nivå!',
           en: '9 × 2 + 5 = 23! You just read and evaluated a real programming function — welcome to the next level!',
+        },
+        conceptCard: {
+          title: { sv: 'Lär dig först: Funktioner', en: 'Learn First: Functions' },
+          bullets: [
+            { sv: 'En funktion tar emot ett tal (x), räknar ut ett svar och skickar tillbaka det med return.', en: 'A function takes an input number (x), calculates a result, and sends it back with return.' },
+            { sv: 'doubleAndAdd(9) betyder: kör funktionen med x = 9!', en: 'doubleAndAdd(9) means: run the function with x = 9!' },
+          ],
         },
         codeLines: [
           'function doubleAndAdd(x) {',

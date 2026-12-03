@@ -19,6 +19,7 @@ import { playCelebrate, playCoin, playCorrect, playWrong } from '../utils/sounds
 
 interface Props {
   lang: Lang;
+  speedrunSeconds?: number;
   onExit: () => void;
   onEarnRewards: (emeralds: number, diamonds: number) => void;
 }
@@ -126,6 +127,7 @@ function generateQuestion(filter: TableFilter, prevKey?: string): Question {
 
 export const MultiplicationArena: React.FC<Props> = ({
   lang,
+  speedrunSeconds = 60,
   onExit,
   onEarnRewards,
 }) => {
@@ -147,7 +149,7 @@ export const MultiplicationArena: React.FC<Props> = ({
   const [score, setScore] = useState(0);
   const [answered, setAnswered] = useState(0);
   const [combo, setCombo] = useState(0);
-  const [timeLeft, setTimeLeft] = useState(60);
+  const [timeLeft, setTimeLeft] = useState(speedrunSeconds);
   const [earnedInRound, setEarnedInRound] = useState(0);
   const [earnedDiamondsInRound, setEarnedDiamondsInRound] = useState(0);
   const [farmLimitHit, setFarmLimitHit] = useState(false);
@@ -202,7 +204,7 @@ export const MultiplicationArena: React.FC<Props> = ({
     scoreRef.current = 0;
     setAnswered(0);
     setCombo(0);
-    setTimeLeft(60);
+    setTimeLeft(speedrunSeconds);
     setEarnedInRound(0);
     setEarnedDiamondsInRound(0);
     setFarmLimitHit(false);
@@ -832,8 +834,8 @@ export const MultiplicationArena: React.FC<Props> = ({
           >
             <Timer className="w-5 h-5" />
             {lang === 'sv'
-              ? `Speedrun 60s (Rekord: ${mastery.bestSpeedrun})`
-              : `60s Speedrun (Best: ${mastery.bestSpeedrun})`}
+              ? `Speedrun ${speedrunSeconds}s (Rekord: ${mastery.bestSpeedrun})`
+              : `${speedrunSeconds}s Speedrun (Best: ${mastery.bestSpeedrun})`}
           </button>
         </div>
       </div>

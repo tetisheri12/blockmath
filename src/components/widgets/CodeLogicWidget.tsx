@@ -1,4 +1,5 @@
 import React from 'react';
+import { BookOpen } from 'lucide-react';
 import { CodeLogicStep, Lang } from '../../types';
 
 interface Props {
@@ -17,7 +18,28 @@ export const CodeLogicWidget: React.FC<Props> = ({
   disabled,
 }) => {
   return (
-    <div className="flex flex-col items-center gap-5 select-none w-full max-w-lg">
+    <div className="flex flex-col items-center gap-4 select-none w-full max-w-lg">
+      {/* Bite-sized Brilliant-style Quick-Learn Card BEFORE the code */}
+      {step.conceptCard && (
+        <div className="w-full p-4 rounded-2xl bg-sky-500/10 border border-sky-400/35 text-left flex flex-col gap-2">
+          <div className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-sky-300">
+            <BookOpen className="w-3.5 h-3.5" />
+            {step.conceptCard.title[lang]}
+          </div>
+          <ul className="flex flex-col gap-1.5">
+            {step.conceptCard.bullets.map((b, i) => (
+              <li
+                key={i}
+                className="text-xs sm:text-sm text-slate-200 leading-snug flex items-start gap-2"
+              >
+                <span className="text-emerald-400 font-bold mt-0.5">•</span>
+                <span>{b[lang]}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       {/* Sleek Game Code Editor Window */}
       <div className="w-full rounded-2xl bg-[#060b16] border-2 border-slate-700/90 overflow-hidden shadow-lg">
         {/* Window Header */}

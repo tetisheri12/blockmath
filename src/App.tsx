@@ -16,7 +16,11 @@ import { Lang, Quest } from './types';
 import { UI_TEXT } from './data/quests';
 import {
   DEFAULT_LOADOUT,
+  EmeraldPower,
+  LoreScrollId,
   MentorLoadout,
+  PowerId,
+  SecretLoreScroll,
   StoreItem,
 } from './data/store';
 import { QuestHub } from './components/QuestHub';
@@ -36,6 +40,8 @@ interface ProgressState {
   streak: number;
   completedIds: string[];
   ownedItems: string[];
+  unlockedPowers: PowerId[];
+  unlockedLore: LoreScrollId[];
   loadout: MentorLoadout;
   placement: PlacementResult | null;
 }
@@ -55,6 +61,8 @@ function loadProgress(): ProgressState {
         streak: parsed.streak ?? 1,
         completedIds: parsed.completedIds ?? [],
         ownedItems: parsed.ownedItems ?? DEFAULT_OWNED,
+        unlockedPowers: parsed.unlockedPowers ?? [],
+        unlockedLore: parsed.unlockedLore ?? [],
         loadout: parsed.loadout ?? DEFAULT_LOADOUT,
         placement: parsed.placement ?? null,
       };
@@ -69,6 +77,8 @@ function loadProgress(): ProgressState {
     streak: 1,
     completedIds: [],
     ownedItems: DEFAULT_OWNED,
+    unlockedPowers: [],
+    unlockedLore: [],
     loadout: DEFAULT_LOADOUT,
     placement: null,
   };
@@ -83,6 +93,9 @@ export function App() {
   const [showWelcome, setShowWelcome] = useState(true);
   const [activeQuest, setActiveQuest] = useState<Quest | null>(null);
   const [activeTab, setActiveTab] = useState<MainTab>('play');
+  const [storeSection, setStoreSection] = useState<'diamonds' | 'emeralds'>(
+    'diamonds'
+  );
   const [overlay, setOverlay] = useState<OverlayScreen>('none');
   const [progress, setProgress] = useState<ProgressState>(loadProgress);
 
@@ -97,8 +110,14 @@ export function App() {
   const handleQuestComplete = (questId: string, reward: number) => {
     setProgress((prev) => {
       const alreadyDone = prev.completedIds.includes(questId);
-      const earnedEmeralds = alreadyDone ? 10 : reward;
-      const earnedDiamonds = alreadyDone ? 10 : Math.round(reward * 0.6);
+      const hasMagnet = prev.unlockedPowers.includes('power-emerald-magnet');
+      const hasTurbo = prev.unlockedPowers.includes('power-diamond-boost');
+      const baseEmeralds = alreadyDone ? 10 : reward;
+      const earnedEmeralds = baseEmeralds + (hasMagnet ? 20 : 0);
+      const baseDiamonds = alreadyDone ? 10 : Math.round(reward * 0.6);
+      const earnedDiamonds = hasTurbo
+        ? Math.round(baseDiamonds * 1.25)
+        : baseDiamonds;
       return {
         ...prev,
         emeralds: prev.emeralds + earnedEmeralds,
@@ -107,6 +126,38 @@ export function App() {
         completedIds: alreadyDone
           ? prev.completedIds
           : [...prev.completedIds, questId],
+      };
+    });
+  };
+
+  const handleBuyPower = (power: EmeraldPower) => {
+    setProgress((prev) => {
+      if (
+        prev.emeralds < power.price ||
+        prev.unlockedPowers.includes(power.id)
+      ) {
+        return prev;
+      }
+      return {
+        ...prev,
+        emeralds: prev.emeralds - power.price,
+        unlockedPowers: [...prev.unlockedPowers, power.id],
+      };
+    });
+  };
+
+  const handleBuyLore = (scroll: SecretLoreScroll) => {
+    setProgress((prev) => {
+      if (
+        prev.emeralds < scroll.price ||
+        prev.unlockedLore.includes(scroll.id)
+      ) {
+        return prev;
+      }
+      return {
+        ...prev,
+        emeralds: prev.emeralds - scroll.price,
+        unlockedLore: [...prev.unlockedLore, scroll.id],
       };
     });
   };
@@ -225,7 +276,10 @@ export function App() {
             <button
               type="button"
               key={`dia-${progress.diamonds}`}
-              onClick={() => goHome('store')}
+              onClick={() => {
+                setStoreSection('diamonds');
+                goHome('store');
+              }}
               className="voxel-btn animate-pop flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-cyan-200 font-bold text-xs sm:text-sm"
               title={lang === 'sv' ? 'Diamantbutiken' : 'Diamond Store'}
             >
@@ -233,13 +287,19 @@ export function App() {
               <span className="font-pixel">{progress.diamonds}</span>
             </button>
 
-            <div
-              className="hidden sm:flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-400/25 text-emerald-300 font-bold text-xs"
-              title={UI_TEXT.emeralds[lang]}
+            <button
+              type="button"
+              key={`em-${progress.emeralds}`}
+              onClick={() => {
+                setStoreSection('emeralds');
+                goHome('store');
+              }}
+              className="voxel-btn animate-pop flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/35 text-emerald-300 font-bold text-xs sm:text-sm"
+              title={lang === 'sv' ? 'Smaragdvalvet (Superkrafter & Lore)' : 'Emerald Vault (Powers & Lore)'}
             >
               <Gem className="w-3.5 h-3.5" />
               <span className="font-pixel">{progress.emeralds}</span>
-            </div>
+            </button>
 
             <div
               className="hidden lg:flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-amber-500/10 border border-amber-400/25 text-amber-300 font-bold text-xs"
@@ -338,17 +398,27 @@ export function App() {
           />
         ) : activeTab === 'store' ? (
           <DiamondStore
+            key={storeSection}
             lang={lang}
+            initialSection={storeSection}
             diamonds={progress.diamonds}
+            emeralds={progress.emeralds}
             ownedIds={progress.ownedItems}
+            unlockedPowers={progress.unlockedPowers}
+            unlockedLore={progress.unlockedLore}
             loadout={progress.loadout}
             onBuy={handleBuyItem}
             onEquip={handleEquipItem}
+            onBuyPower={handleBuyPower}
+            onBuyLore={handleBuyLore}
             onExit={() => goHome('play')}
           />
         ) : activeTab === 'mult' ? (
           <MultiplicationArena
             lang={lang}
+            speedrunSeconds={
+              progress.unlockedPowers.includes('power-time-shield') ? 75 : 60
+            }
             onExit={() => goHome('play')}
             onEarnRewards={(emeralds, diamonds) =>
               setProgress((prev) => ({

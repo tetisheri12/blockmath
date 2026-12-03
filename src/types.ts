@@ -223,6 +223,10 @@ export interface CodeLogicStep {
   hint: BiText;
   insight: BiText;
   codingTip?: BiText;
+  conceptCard?: {
+    title: BiText;
+    bullets: BiText[];
+  };
   codeLines: string[];
   questionLabel: BiText;
   choices: { id: string; label: BiText }[];
