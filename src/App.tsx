@@ -5,6 +5,7 @@ import { UI_TEXT } from './data/quests';
 import { QuestHub } from './components/QuestHub';
 import { QuestPlayer } from './components/QuestPlayer';
 import { MultiplicationArena } from './components/MultiplicationArena';
+import { AmbientSkyMotes } from './components/CelebrationBurst';
 
 interface ProgressState {
   emeralds: number;
@@ -52,7 +53,8 @@ export function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="relative min-h-screen flex flex-col">
+      <AmbientSkyMotes />
       {/* Top Navbar — AI Quests floating luminous glass bar */}
       <header className="sticky top-0 z-30 backdrop-blur-xl bg-[#070d1d]/75 border-b border-sky-400/15">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
@@ -83,7 +85,8 @@ export function App() {
           {/* Right HUD: Emeralds, Streak, Language Toggle */}
           <div className="flex items-center gap-2 sm:gap-3">
             <div
-              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 font-bold text-sm shadow-[0_0_15px_rgba(16,185,129,0.15)]"
+              key={progress.emeralds}
+              className="animate-pop flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 font-bold text-sm shadow-[0_0_15px_rgba(16,185,129,0.15)]"
               title={UI_TEXT.emeralds[lang]}
             >
               <Gem className="w-4 h-4" />
@@ -129,7 +132,7 @@ export function App() {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 px-4 sm:px-6 py-8">
+      <main className="relative z-10 flex-1 px-4 sm:px-6 py-8">
         {showMultArena ? (
           <MultiplicationArena
             lang={lang}

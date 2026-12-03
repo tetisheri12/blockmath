@@ -12,6 +12,7 @@
       radial-gradient(rgba(148, 163, 184, 0.1) 1px, transparent 1px);
     background-size: 100% 100%, 100% 100%, 100% 100%, 28px 28px;
     background-attachment: fixed;
+    overflow-x: hidden;
   }
 }
 
@@ -26,11 +27,130 @@
 }
 
 .voxel-btn {
-  transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s ease, filter 0.15s ease;
 }
 .voxel-btn:hover:not(:disabled) {
-  filter: brightness(1.06);
+  filter: brightness(1.08);
+  transform: translateY(-2px);
 }
 .voxel-btn:active:not(:disabled) {
-  transform: translateY(2px);
+  transform: translateY(2px) scale(0.98);
+}
+
+/* --- Adventure Animations --- */
+@keyframes floatSlow {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes floatMid {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-11px); }
+}
+
+@keyframes floatFast {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+
+@keyframes beaconPulse {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 0.9; }
+}
+
+@keyframes dashFlow {
+  to { stroke-dashoffset: -40; }
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0.25; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1.25); }
+}
+
+@keyframes celebrateJump {
+  0%, 100% { transform: translateY(0) scale(1); }
+  30% { transform: translateY(-10px) scale(1.06) rotate(-3deg); }
+  60% { transform: translateY(-4px) scale(1.04) rotate(3deg); }
+}
+
+@keyframes shakeWrong {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-7px); }
+  40% { transform: translateX(7px); }
+  60% { transform: translateX(-5px); }
+  80% { transform: translateX(5px); }
+}
+
+@keyframes slideUpFade {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes popBadge {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.22); }
+  100% { transform: scale(1); }
+}
+
+@keyframes riseMote {
+  0% {
+    transform: translateY(0) rotate(0deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.55;
+  }
+  85% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: translateY(-105vh) rotate(180deg);
+    opacity: 0;
+  }
+}
+
+@keyframes confettiBurst {
+  0% {
+    transform: translate(0, 0) scale(0.4) rotate(0deg);
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--tx), var(--ty)) scale(1.1) rotate(var(--rot));
+    opacity: 0;
+  }
+}
+
+.animate-float-slow { animation: floatSlow 5.2s ease-in-out infinite; }
+.animate-float-mid { animation: floatMid 4.2s ease-in-out infinite; }
+.animate-float-fast { animation: floatFast 3.4s ease-in-out infinite; }
+.animate-beacon { animation: beaconPulse 2.8s ease-in-out infinite; }
+.animate-dash { animation: dashFlow 2.4s linear infinite; }
+.animate-twinkle { animation: twinkle 2.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.animate-celebrate { animation: celebrateJump 0.65s ease-in-out infinite; }
+.animate-shake { animation: shakeWrong 0.36s ease-in-out; }
+.animate-slide-up { animation: slideUpFade 0.35s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.animate-pop { animation: popBadge 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
+.animate-mote { animation: riseMote linear infinite; }
+.animate-confetti { animation: confettiBurst 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float-slow,
+  .animate-float-mid,
+  .animate-float-fast,
+  .animate-beacon,
+  .animate-dash,
+  .animate-twinkle,
+  .animate-celebrate,
+  .animate-mote {
+    animation: none !important;
+  }
 }

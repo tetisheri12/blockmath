@@ -14,6 +14,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { Lang } from '../types';
+import { CelebrationBurst } from './CelebrationBurst';
 
 interface Props {
   lang: Lang;
@@ -127,6 +128,8 @@ export const MultiplicationArena: React.FC<Props> = ({
   const [combo, setCombo] = useState(0);
   const [timeLeft, setTimeLeft] = useState(60);
   const [earnedInRound, setEarnedInRound] = useState(0);
+  const [burstKey, setBurstKey] = useState(0);
+  const [shakeKey, setShakeKey] = useState(0);
 
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -201,6 +204,7 @@ export const MultiplicationArena: React.FC<Props> = ({
       setAnswered(nextAnswered);
       setCombo((c) => c + 1);
       setFeedback('correct');
+      setBurstKey((k) => k + 1);
 
       setMastery((prev) => ({
         ...prev,
@@ -215,6 +219,7 @@ export const MultiplicationArena: React.FC<Props> = ({
       setCombo(0);
       setFeedback('wrong');
       setShowVisualHint(true);
+      setShakeKey((k) => k + 1);
       setMastery((prev) => ({
         ...prev,
         mastered: {
@@ -424,7 +429,13 @@ export const MultiplicationArena: React.FC<Props> = ({
         </div>
 
         {/* Question Card */}
-        <div className="p-6 sm:p-8 rounded-3xl bg-slate-900/90 border-2 border-slate-800 shadow-block flex flex-col items-center gap-6">
+        <div
+          key={`qcard-${shakeKey}`}
+          className={`relative p-6 sm:p-8 rounded-3xl workbench-surface border border-slate-700/80 shadow-block flex flex-col items-center gap-6 ${
+            feedback === 'wrong' ? 'animate-shake' : ''
+          }`}
+        >
+          <CelebrationBurst triggerKey={burstKey} />
           <div className="font-pixel text-5xl sm:text-6xl font-extrabold text-white tracking-wider">
             {question.a}{' '}
             <span className="text-amber-400">×</span> {question.b} ={' '}

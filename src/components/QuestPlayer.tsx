@@ -13,6 +13,7 @@ import {
 import { Lang, Quest } from '../types';
 import { UI_TEXT } from '../data/quests';
 import { ProfessorVoxelAvatar } from './MentorArt';
+import { CelebrationBurst } from './CelebrationBurst';
 import {
   GridBuilderWidget,
   computeGridMetrics,
@@ -50,6 +51,8 @@ export const QuestPlayer: React.FC<Props> = ({
   const [status, setStatus] = useState<'idle' | 'wrong' | 'correct'>('idle');
   const [showHint, setShowHint] = useState(false);
   const [finished, setFinished] = useState(false);
+  const [burstKey, setBurstKey] = useState(0);
+  const [shakeKey, setShakeKey] = useState(0);
 
   // Per-widget state
   const [gridCells, setGridCells] = useState<Set<string>>(new Set());
@@ -185,6 +188,8 @@ export const QuestPlayer: React.FC<Props> = ({
     }
 
     setStatus(ok ? 'correct' : 'wrong');
+    if (ok) setBurstKey((k) => k + 1);
+    else setShakeKey((k) => k + 1);
   };
 
   const handleNext = () => {
@@ -266,7 +271,10 @@ export const QuestPlayer: React.FC<Props> = ({
       </div>
 
       {/* AI Quests Split-Screen Simulation Layout */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div
+        key={step.id}
+        className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start animate-slide-up"
+      >
         {/* LEFT COLUMN (5 cols): Professor Voxel Narrative & Briefing Panel */}
         <aside className="lg:col-span-5 flex flex-col gap-4">
           <div className="p-6 rounded-[24px] quest-card border border-sky-400/20 flex flex-col gap-5">
@@ -360,7 +368,13 @@ export const QuestPlayer: React.FC<Props> = ({
         </aside>
 
         {/* RIGHT COLUMN (7 cols): Interactive Simulation Workbench */}
-        <section className="lg:col-span-7 p-6 sm:p-8 rounded-[28px] workbench-surface border border-slate-700/70 flex flex-col gap-6">
+        <section
+          key={`wb-${shakeKey}`}
+          className={`relative lg:col-span-7 p-6 sm:p-8 rounded-[28px] workbench-surface border border-slate-700/70 flex flex-col gap-6 ${
+            status === 'wrong' ? 'animate-shake' : ''
+          }`}
+        >
+          <CelebrationBurst triggerKey={burstKey} />
           <div className="flex items-center justify-between border-b border-slate-800/80 pb-3">
             <span className="text-xs font-bold uppercase tracking-widest text-slate-400">
               {lang === 'sv' ? 'Interaktiv labb-bänk' : 'Interactive Workbench'}

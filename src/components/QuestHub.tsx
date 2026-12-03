@@ -176,7 +176,7 @@ export const QuestHub: React.FC<Props> = ({
       : REALMS.filter((r) => r.id === selectedRealm);
 
   return (
-    <div className="max-w-6xl mx-auto flex flex-col gap-8">
+    <div className="max-w-6xl mx-auto flex flex-col gap-8 animate-slide-up">
       {/* AI Quests-Inspired Illustrated Adventure Hero */}
       <div className="relative overflow-hidden p-6 sm:p-9 rounded-[28px] workbench-surface border border-sky-400/20">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
@@ -340,7 +340,7 @@ export const QuestHub: React.FC<Props> = ({
                         <div className="flex flex-col gap-3.5">
                           <div className="flex items-start justify-between gap-2">
                             <div
-                              className={`w-11 h-11 rounded-2xl border flex items-center justify-center ${t.iconBg}`}
+                              className={`w-11 h-11 rounded-2xl border flex items-center justify-center transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-6 ${t.iconBg}`}
                             >
                               <QuestIcon icon={quest.icon} />
                             </div>
