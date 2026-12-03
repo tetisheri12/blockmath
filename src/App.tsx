@@ -4,6 +4,7 @@ import { Lang, Quest } from './types';
 import { UI_TEXT } from './data/quests';
 import { QuestHub } from './components/QuestHub';
 import { QuestPlayer } from './components/QuestPlayer';
+import { MultiplicationArena } from './components/MultiplicationArena';
 
 interface ProgressState {
   emeralds: number;
@@ -26,6 +27,7 @@ function loadProgress(): ProgressState {
 export function App() {
   const [lang, setLang] = useState<Lang>('sv');
   const [activeQuest, setActiveQuest] = useState<Quest | null>(null);
+  const [showMultArena, setShowMultArena] = useState(false);
   const [progress, setProgress] = useState<ProgressState>(loadProgress);
 
   useEffect(() => {
@@ -57,7 +59,10 @@ export function App() {
           {/* Brand */}
           <button
             type="button"
-            onClick={() => setActiveQuest(null)}
+            onClick={() => {
+              setActiveQuest(null);
+              setShowMultArena(false);
+            }}
             className="flex items-center gap-2.5 text-left"
           >
             <div className="w-9 h-9 rounded-xl bg-emerald-600 border-2 border-emerald-300/70 shadow-block-emerald flex items-center justify-center font-pixel font-extrabold text-white text-lg">
@@ -118,7 +123,18 @@ export function App() {
 
       {/* Main Content */}
       <main className="flex-1 px-4 sm:px-6 py-8">
-        {activeQuest ? (
+        {showMultArena ? (
+          <MultiplicationArena
+            lang={lang}
+            onExit={() => setShowMultArena(false)}
+            onEarnEmeralds={(amount) =>
+              setProgress((prev) => ({
+                ...prev,
+                emeralds: prev.emeralds + amount,
+              }))
+            }
+          />
+        ) : activeQuest ? (
           <QuestPlayer
             quest={activeQuest}
             lang={lang}
@@ -130,6 +146,7 @@ export function App() {
             lang={lang}
             completedIds={progress.completedIds}
             onSelectQuest={setActiveQuest}
+            onOpenMultArena={() => setShowMultArena(true)}
           />
         )}
       </main>

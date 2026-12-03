@@ -13,6 +13,7 @@ import {
   Play,
   Repeat,
   Scale,
+  Swords,
   Zap,
 } from 'lucide-react';
 import { BlockTheme, Lang, Quest } from '../types';
@@ -22,6 +23,7 @@ interface Props {
   lang: Lang;
   completedIds: string[];
   onSelectQuest: (quest: Quest) => void;
+  onOpenMultArena: () => void;
 }
 
 const THEME_STYLES: Record<
@@ -107,6 +109,7 @@ export const QuestHub: React.FC<Props> = ({
   lang,
   completedIds,
   onSelectQuest,
+  onOpenMultArena,
 }) => {
   return (
     <div className="max-w-5xl mx-auto flex flex-col gap-8">
@@ -141,6 +144,39 @@ export const QuestHub: React.FC<Props> = ({
             />
           </div>
         </div>
+      </div>
+
+      {/* Featured Daily Trainer: Multiplication Arena */}
+      <div className="p-5 sm:p-6 rounded-3xl bg-gradient-to-r from-amber-950/60 via-slate-900 to-slate-900 border-2 border-amber-500/50 shadow-block flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div className="flex items-center gap-4">
+          <div className="w-14 h-14 rounded-2xl bg-amber-500/20 border-2 border-amber-400/60 flex items-center justify-center text-amber-300 shrink-0">
+            <Swords className="w-7 h-7" />
+          </div>
+          <div>
+            <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-300">
+              🔥 {lang === 'sv' ? 'Daglig träning • 1–12' : 'Daily Trainer • 1–12'}
+            </div>
+            <h2 className="font-pixel text-xl sm:text-2xl font-bold text-white">
+              {lang === 'sv'
+                ? 'Multiplikationsarenan (Tabellträning)'
+                : 'Multiplication Arena (Times Tables)'}
+            </h2>
+            <p className="text-sm text-slate-300 mt-0.5">
+              {lang === 'sv'
+                ? 'Träna enskilda tabeller, svåra tal (6–9), 60s Speedrun & se din tabellkarta med visuella blockknep!'
+                : 'Train specific tables, tricky facts (6–9), 60s Speedrun & track your mastery map with block visuals!'}
+            </p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={onOpenMultArena}
+          className="voxel-btn px-5 py-3 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold shadow-block-amber inline-flex items-center gap-2 shrink-0"
+        >
+          <Play className="w-4 h-4 fill-current" />
+          {lang === 'sv' ? 'Öppna arenan' : 'Enter Arena'}
+        </button>
       </div>
 
       {/* Quest Grid */}
