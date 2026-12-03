@@ -28,6 +28,9 @@ import {
   SymmetryAngleWidget,
   getExpectedMirrorSet,
 } from './widgets/SymmetryAngleWidget';
+import { LootProbabilityWidget } from './widgets/LootProbabilityWidget';
+import { SpeedrunDecimalWidget } from './widgets/SpeedrunDecimalWidget';
+import { PatternLoopWidget } from './widgets/PatternLoopWidget';
 
 interface Props {
   quest: Quest;
@@ -58,6 +61,12 @@ export const QuestPlayer: React.FC<Props> = ({
   const [stackRem, setStackRem] = useState<number>(0);
   const [mirrorCells, setMirrorCells] = useState<Set<string>>(new Set());
   const [aimAngle, setAimAngle] = useState<number>(0);
+  const [probValue, setProbValue] = useState<number>(1);
+  const [speedPrimary, setSpeedPrimary] = useState<number>(0);
+  const [speedSecondary, setSpeedSecondary] = useState<number>(0);
+  const [patternChoice, setPatternChoice] = useState<number | null>(null);
+  const [loopStart, setLoopStart] = useState<number>(1);
+  const [loopStep, setLoopStep] = useState<number>(1);
 
   const step = quest.steps[stepIdx];
 
@@ -86,6 +95,15 @@ export const QuestPlayer: React.FC<Props> = ({
     } else if (s.type === 'symmetry-angle') {
       setMirrorCells(new Set());
       setAimAngle(0);
+    } else if (s.type === 'loot-probability') {
+      setProbValue(s.mode === 'loot-chance' ? 1 : (s.minAvg ?? 1));
+    } else if (s.type === 'speedrun-decimal') {
+      setSpeedPrimary(0);
+      setSpeedSecondary(0);
+    } else if (s.type === 'pattern-loop') {
+      setPatternChoice(null);
+      setLoopStart(1);
+      setLoopStep(1);
     }
   };
 
@@ -142,6 +160,22 @@ export const QuestPlayer: React.FC<Props> = ({
       } else {
         ok = aimAngle === step.targetAngle;
       }
+    } else if (step.type === 'loot-probability') {
+      ok =
+        step.mode === 'loot-chance'
+          ? probValue === step.targetRare
+          : probValue === step.targetAverage;
+    } else if (step.type === 'speedrun-decimal') {
+      ok =
+        step.mode === 'potion-decimal'
+          ? speedPrimary === step.targetWhole &&
+            speedSecondary === step.targetTenths
+          : speedPrimary === step.expectedTime;
+    } else if (step.type === 'pattern-loop') {
+      ok =
+        step.mode === 'next-number'
+          ? patternChoice === step.answer
+          : loopStart === step.expectedStart && loopStep === step.expectedStep;
     }
 
     setStatus(ok ? 'correct' : 'wrong');
@@ -338,6 +372,54 @@ export const QuestPlayer: React.FC<Props> = ({
               angle={aimAngle}
               onAngleChange={(next) => {
                 setAimAngle(next);
+                if (status === 'wrong') setStatus('idle');
+              }}
+              disabled={status === 'correct'}
+            />
+          )}
+
+          {step.type === 'loot-probability' && (
+            <LootProbabilityWidget
+              step={step}
+              lang={lang}
+              value={probValue}
+              onChange={(next) => {
+                setProbValue(next);
+                if (status === 'wrong') setStatus('idle');
+              }}
+              disabled={status === 'correct'}
+            />
+          )}
+
+          {step.type === 'speedrun-decimal' && (
+            <SpeedrunDecimalWidget
+              step={step}
+              lang={lang}
+              primary={speedPrimary}
+              secondary={speedSecondary}
+              onChange={(p, s) => {
+                setSpeedPrimary(p);
+                setSpeedSecondary(s);
+                if (status === 'wrong') setStatus('idle');
+              }}
+              disabled={status === 'correct'}
+            />
+          )}
+
+          {step.type === 'pattern-loop' && (
+            <PatternLoopWidget
+              step={step}
+              lang={lang}
+              selectedChoice={patternChoice}
+              onSelectChoice={(val) => {
+                setPatternChoice(val);
+                if (status === 'wrong') setStatus('idle');
+              }}
+              loopStart={loopStart}
+              loopStep={loopStep}
+              onLoopChange={(st, sp) => {
+                setLoopStart(st);
+                setLoopStep(sp);
                 if (status === 'wrong') setStatus('idle');
               }}
               disabled={status === 'correct'}

@@ -4,11 +4,14 @@ import {
   CheckCircle2,
   Code2,
   Compass,
+  Dices,
   FlipHorizontal2,
+  Gauge,
   Gem,
   Layers,
   Pickaxe,
   Play,
+  Repeat,
   Scale,
   Zap,
 } from 'lucide-react';
@@ -67,6 +70,24 @@ const THEME_STYLES: Record<
     btn: 'bg-teal-600 hover:bg-teal-500 shadow-[0_4px_0_0_#115e59]',
     badge: 'bg-teal-500/15 text-teal-300 border-teal-400/30',
   },
+  indigo: {
+    border: 'hover:border-indigo-400/60',
+    iconBg: 'bg-indigo-500/20 text-indigo-300 border-indigo-400/40',
+    btn: 'bg-indigo-600 hover:bg-indigo-500 shadow-[0_4px_0_0_#3730a3]',
+    badge: 'bg-indigo-500/15 text-indigo-300 border-indigo-400/30',
+  },
+  lime: {
+    border: 'hover:border-lime-400/60',
+    iconBg: 'bg-lime-500/20 text-lime-300 border-lime-400/40',
+    btn: 'bg-lime-600 hover:bg-lime-500 shadow-[0_4px_0_0_#3f6212]',
+    badge: 'bg-lime-500/15 text-lime-300 border-lime-400/30',
+  },
+  fuchsia: {
+    border: 'hover:border-fuchsia-400/60',
+    iconBg: 'bg-fuchsia-500/20 text-fuchsia-300 border-fuchsia-400/40',
+    btn: 'bg-fuchsia-600 hover:bg-fuchsia-500 shadow-[0_4px_0_0_#86198f]',
+    badge: 'bg-fuchsia-500/15 text-fuchsia-300 border-fuchsia-400/30',
+  },
 };
 
 const QuestIcon: React.FC<{ icon: Quest['icon'] }> = ({ icon }) => {
@@ -76,6 +97,9 @@ const QuestIcon: React.FC<{ icon: Quest['icon'] }> = ({ icon }) => {
   if (icon === 'zap') return <Zap className="w-6 h-6" />;
   if (icon === 'layers') return <Layers className="w-6 h-6" />;
   if (icon === 'mirror') return <FlipHorizontal2 className="w-6 h-6" />;
+  if (icon === 'dice') return <Dices className="w-6 h-6" />;
+  if (icon === 'gauge') return <Gauge className="w-6 h-6" />;
+  if (icon === 'repeat') return <Repeat className="w-6 h-6" />;
   return <Scale className="w-6 h-6" />;
 };
 
@@ -97,6 +121,26 @@ export const QuestHub: React.FC<Props> = ({
         <p className="mt-2 text-slate-300 max-w-2xl text-base">
           {UI_TEXT.heroDesc[lang]}
         </p>
+
+        {/* Overall Quest Progress Bar */}
+        <div className="mt-5 max-w-md flex flex-col gap-1.5">
+          <div className="flex items-center justify-between text-xs font-bold">
+            <span className="text-emerald-300">
+              {completedIds.length} / {QUESTS.length} {UI_TEXT.questsDone[lang]}
+            </span>
+            <span className="text-slate-400 font-mono">
+              {Math.round((completedIds.length / QUESTS.length) * 100)}%
+            </span>
+          </div>
+          <div className="h-2.5 w-full rounded-full bg-slate-800 border border-slate-700 overflow-hidden">
+            <div
+              className="h-full bg-gradient-to-r from-emerald-500 via-cyan-400 to-violet-400 transition-all duration-300"
+              style={{
+                width: `${(completedIds.length / QUESTS.length) * 100}%`,
+              }}
+            />
+          </div>
+        </div>
       </div>
 
       {/* Quest Grid */}

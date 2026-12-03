@@ -17,7 +17,10 @@ export type BlockTheme =
   | 'violet'
   | 'rose'
   | 'orange'
-  | 'teal';
+  | 'teal'
+  | 'indigo'
+  | 'lime'
+  | 'fuchsia';
 
 export interface GridBuilderStep {
   id: string;
@@ -126,13 +129,69 @@ export interface SymmetryAngleStep {
   insight: BiText;
   codingTip?: BiText;
   mode: 'symmetry' | 'angle';
-  // Symmetry mode: leftHalf cells on a rows x (halfCols*2) grid
   rows?: number;
   halfCols?: number;
-  leftPattern?: [number, number][]; // [row, col] where col in 0..halfCols-1
-  // Angle mode: rotate aim to targetAngle (in degrees, step 15)
+  leftPattern?: [number, number][];
   targetAngle?: number;
   angleStep?: number;
+}
+
+export interface LootProbabilityStep {
+  id: string;
+  type: 'loot-probability';
+  title: BiText;
+  prompt: BiText;
+  hint: BiText;
+  insight: BiText;
+  codingTip?: BiText;
+  mode: 'loot-chance' | 'average-towers';
+  // loot-chance mode: adjust rare items out of totalSlots to hit targetRare
+  totalSlots?: number;
+  targetRare?: number;
+  targetLabel?: string;
+  // average-towers mode: given daily loot array, pick the true average (mean)
+  towers?: number[];
+  targetAverage?: number;
+  minAvg?: number;
+  maxAvg?: number;
+}
+
+export interface SpeedrunDecimalStep {
+  id: string;
+  type: 'speedrun-decimal';
+  title: BiText;
+  prompt: BiText;
+  hint: BiText;
+  insight: BiText;
+  codingTip?: BiText;
+  mode: 'potion-decimal' | 'minecart-speed';
+  // potion-decimal mode: build decimal using whole (1) and tenths (0.1)
+  targetWhole?: number;
+  targetTenths?: number;
+  // minecart-speed mode: speed (blocks/sec) * time (sec) = targetDistance
+  speed?: number;
+  targetDistance?: number;
+  expectedTime?: number;
+  maxTime?: number;
+}
+
+export interface PatternLoopStep {
+  id: string;
+  type: 'pattern-loop';
+  title: BiText;
+  prompt: BiText;
+  hint: BiText;
+  insight: BiText;
+  codingTip?: BiText;
+  mode: 'next-number' | 'loop-rule';
+  // next-number mode: given sequence, choose next number
+  sequence?: number[];
+  answer?: number;
+  choices?: number[];
+  // loop-rule mode: configure start and step to match targetSequence
+  targetSequence?: number[];
+  expectedStart?: number;
+  expectedStep?: number;
 }
 
 export type LessonStep =
@@ -142,12 +201,25 @@ export type LessonStep =
   | BalanceScaleStep
   | RedstoneBinaryStep
   | StackMathStep
-  | SymmetryAngleStep;
+  | SymmetryAngleStep
+  | LootProbabilityStep
+  | SpeedrunDecimalStep
+  | PatternLoopStep;
 
 export interface Quest {
   id: string;
   theme: BlockTheme;
-  icon: 'pickaxe' | 'chest' | 'compass' | 'scale' | 'zap' | 'layers' | 'mirror';
+  icon:
+    | 'pickaxe'
+    | 'chest'
+    | 'compass'
+    | 'scale'
+    | 'zap'
+    | 'layers'
+    | 'mirror'
+    | 'dice'
+    | 'gauge'
+    | 'repeat';
   title: BiText;
   subtitle: BiText;
   lgrTag: BiText;
