@@ -10,7 +10,7 @@ import {
   Trophy,
   XCircle,
 } from 'lucide-react';
-import { Lang, Quest } from '../types';
+import { BotCommand, Lang, Quest } from '../types';
 import { UI_TEXT } from '../data/quests';
 import { MentorLoadout } from '../data/store';
 import { ProfessorVoxelAvatar } from './MentorArt';
@@ -34,6 +34,8 @@ import {
 import { LootProbabilityWidget } from './widgets/LootProbabilityWidget';
 import { SpeedrunDecimalWidget } from './widgets/SpeedrunDecimalWidget';
 import { PatternLoopWidget } from './widgets/PatternLoopWidget';
+import { CodeBotWidget, simulateCodeBot } from './widgets/CodeBotWidget';
+import { CodeLogicWidget } from './widgets/CodeLogicWidget';
 
 interface Props {
   quest: Quest;
@@ -79,6 +81,8 @@ export const QuestPlayer: React.FC<Props> = ({
   const [patternChoice, setPatternChoice] = useState<number | null>(null);
   const [loopStart, setLoopStart] = useState<number>(1);
   const [loopStep, setLoopStep] = useState<number>(1);
+  const [botProgram, setBotProgram] = useState<BotCommand[]>([]);
+  const [codeChoice, setCodeChoice] = useState<string | null>(null);
 
   const step = quest.steps[stepIdx];
 
@@ -116,6 +120,10 @@ export const QuestPlayer: React.FC<Props> = ({
       setPatternChoice(null);
       setLoopStart(1);
       setLoopStep(1);
+    } else if (s.type === 'code-bot') {
+      setBotProgram([]);
+    } else if (s.type === 'code-logic') {
+      setCodeChoice(null);
     }
   };
 
@@ -188,6 +196,11 @@ export const QuestPlayer: React.FC<Props> = ({
         step.mode === 'next-number'
           ? patternChoice === step.answer
           : loopStart === step.expectedStart && loopStep === step.expectedStep;
+    } else if (step.type === 'code-bot') {
+      const sim = simulateCodeBot(step, botProgram);
+      ok = sim.reachedTarget;
+    } else if (step.type === 'code-logic') {
+      ok = codeChoice === step.correctChoiceId;
     }
 
     setStatus(ok ? 'correct' : 'wrong');
@@ -538,6 +551,32 @@ export const QuestPlayer: React.FC<Props> = ({
                 onLoopChange={(st, sp) => {
                   setLoopStart(st);
                   setLoopStep(sp);
+                  if (status === 'wrong') setStatus('idle');
+                }}
+                disabled={status === 'correct'}
+              />
+            )}
+
+            {step.type === 'code-bot' && (
+              <CodeBotWidget
+                step={step}
+                lang={lang}
+                program={botProgram}
+                onChange={(next) => {
+                  setBotProgram(next);
+                  if (status === 'wrong') setStatus('idle');
+                }}
+                disabled={status === 'correct'}
+              />
+            )}
+
+            {step.type === 'code-logic' && (
+              <CodeLogicWidget
+                step={step}
+                lang={lang}
+                selectedId={codeChoice}
+                onSelect={(id) => {
+                  setCodeChoice(id);
                   if (status === 'wrong') setStatus('idle');
                 }}
                 disabled={status === 'correct'}

@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
 import {
+  Bot,
   Box,
   CheckCircle2,
   Code2,
   Compass,
+  Cpu,
   Dices,
   FlipHorizontal2,
   Gauge,
@@ -17,6 +19,7 @@ import {
   Sparkles,
   Store,
   Swords,
+  Terminal,
   Zap,
 } from 'lucide-react';
 import { BlockTheme, Lang, Quest } from '../types';
@@ -152,6 +155,16 @@ const REALMS = [
     },
     questIds: ['redstone-logic', 'speedrun-decimals', 'pattern-crafter'],
   },
+  {
+    id: 'codelab',
+    badgeColor: 'text-violet-300 bg-violet-500/15 border-violet-400/30',
+    title: { sv: 'Rike 4: Kodlabbet (Programmering)', en: 'Realm 4: Code Lab (Programming)' },
+    desc: {
+      sv: 'Styr en Minecraft-robot med kodblock, bygg if/else-regler och spåra riktig spelkod!',
+      en: 'Program a Minecraft Agent with code blocks, build if/else rules, and trace real game code!',
+    },
+    questIds: ['agent-coder', 'if-else-crafter', 'variable-lab'],
+  },
 ];
 
 const QuestIcon: React.FC<{ icon: Quest['icon'] }> = ({ icon }) => {
@@ -164,6 +177,9 @@ const QuestIcon: React.FC<{ icon: Quest['icon'] }> = ({ icon }) => {
   if (icon === 'dice') return <Dices className="w-5 h-5" />;
   if (icon === 'gauge') return <Gauge className="w-5 h-5" />;
   if (icon === 'repeat') return <Repeat className="w-5 h-5" />;
+  if (icon === 'bot') return <Bot className="w-5 h-5" />;
+  if (icon === 'cpu') return <Cpu className="w-5 h-5" />;
+  if (icon === 'terminal') return <Terminal className="w-5 h-5" />;
   return <Scale className="w-5 h-5" />;
 };
 
@@ -299,7 +315,7 @@ export const QuestHub: React.FC<Props> = ({
               : 'bg-slate-900/70 text-slate-300 border-slate-700/80 hover:border-slate-500'
           }`}
         >
-          {lang === 'sv' ? 'Alla riken (10)' : 'All Realms (10)'}
+          {lang === 'sv' ? `Alla riken (${QUESTS.length})` : `All Realms (${QUESTS.length})`}
         </button>
         {REALMS.map((realm) => (
           <button

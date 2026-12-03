@@ -194,6 +194,41 @@ export interface PatternLoopStep {
   expectedStep?: number;
 }
 
+export type BotCommand = 'FWD' | 'LEFT' | 'RIGHT' | 'FWD_2' | 'FWD_3' | 'FWD_4';
+export type BotDir = 0 | 1 | 2 | 3; // 0=East, 1=South, 2=West, 3=North
+
+export interface CodeBotStep {
+  id: string;
+  type: 'code-bot';
+  title: BiText;
+  prompt: BiText;
+  hint: BiText;
+  insight: BiText;
+  codingTip?: BiText;
+  rows: number;
+  cols: number;
+  startPos: [number, number];
+  startDir: BotDir;
+  targetPos: [number, number];
+  lava?: [number, number][];
+  allowedCommands: BotCommand[];
+  maxBlocks: number;
+}
+
+export interface CodeLogicStep {
+  id: string;
+  type: 'code-logic';
+  title: BiText;
+  prompt: BiText;
+  hint: BiText;
+  insight: BiText;
+  codingTip?: BiText;
+  codeLines: string[];
+  questionLabel: BiText;
+  choices: { id: string; label: BiText }[];
+  correctChoiceId: string;
+}
+
 export type LessonStep =
   | GridBuilderStep
   | ChestFractionStep
@@ -204,7 +239,9 @@ export type LessonStep =
   | SymmetryAngleStep
   | LootProbabilityStep
   | SpeedrunDecimalStep
-  | PatternLoopStep;
+  | PatternLoopStep
+  | CodeBotStep
+  | CodeLogicStep;
 
 export interface Quest {
   id: string;
@@ -219,7 +256,10 @@ export interface Quest {
     | 'mirror'
     | 'dice'
     | 'gauge'
-    | 'repeat';
+    | 'repeat'
+    | 'bot'
+    | 'terminal'
+    | 'cpu';
   title: BiText;
   subtitle: BiText;
   lgrTag: BiText;
