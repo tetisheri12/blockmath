@@ -19,12 +19,15 @@ import {
   Sparkles,
   Store,
   Swords,
+  Target,
   Terminal,
+  Trophy,
   Zap,
 } from 'lucide-react';
 import { BlockTheme, Lang, Quest } from '../types';
 import { QUESTS, UI_TEXT } from '../data/quests';
 import { MentorLoadout } from '../data/store';
+import { PlacementResult } from '../data/levelTest';
 import { ProfessorVoxelAvatar, WorldHeroIllustration } from './MentorArt';
 import { WorldMapExplorer } from './WorldMapExplorer';
 
@@ -33,10 +36,12 @@ interface Props {
   playerName: string;
   completedIds: string[];
   loadout: MentorLoadout;
+  placement: PlacementResult | null;
   onSelectQuest: (quest: Quest) => void;
   onOpenMultArena: () => void;
   onOpenStore: () => void;
   onOpenCinema: () => void;
+  onOpenLevelTest: () => void;
 }
 
 const THEME_STYLES: Record<
@@ -190,10 +195,12 @@ export const QuestHub: React.FC<Props> = ({
   playerName,
   completedIds,
   loadout,
+  placement,
   onSelectQuest,
   onOpenMultArena,
   onOpenStore,
   onOpenCinema,
+  onOpenLevelTest,
 }) => {
   const [selectedRealm, setSelectedRealm] = useState<string>('all');
 
@@ -273,6 +280,121 @@ export const QuestHub: React.FC<Props> = ({
           </div>
         </div>
       </div>
+
+      {/* Personalized Learning Path (from Level Test) OR Level Test CTA */}
+      {placement ? (
+        <div className="p-5 sm:p-6 rounded-[26px] workbench-surface border border-emerald-400/35 flex flex-col gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-300">
+                <Trophy className="w-5 h-5" />
+              </div>
+              <div>
+                <div className="text-[11px] font-bold uppercase tracking-widest text-emerald-300">
+                  {placement.levelTitle[lang]} •{' '}
+                  {lang === 'sv' ? 'Din personliga stig' : 'Your Custom Path'}
+                </div>
+                <p className="text-xs sm:text-sm text-slate-300 mt-0.5">
+                  {placement.summary[lang]}
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={onOpenLevelTest}
+              className="px-3.5 py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs font-bold inline-flex items-center gap-1.5"
+            >
+              <Target className="w-3.5 h-3.5 text-amber-300" />
+              {lang === 'sv' ? 'Gör om nivåtestet' : 'Retake Level Test'}
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {placement.pathQuestIds
+              .map((id) => QUESTS.find((q) => q.id === id))
+              .filter((q): q is Quest => Boolean(q))
+              .map((quest, idx, arr) => {
+                const done = completedIds.includes(quest.id);
+                const firstUnfinishedIdx = arr.findIndex(
+                  (item) => !completedIds.includes(item.id)
+                );
+                const isNextUp = idx === firstUnfinishedIdx;
+
+                return (
+                  <button
+                    key={quest.id}
+                    type="button"
+                    onClick={() => onSelectQuest(quest)}
+                    className={`voxel-btn text-left p-4 rounded-2xl border transition-all flex items-center gap-3 ${
+                      done
+                        ? 'bg-emerald-500/10 border-emerald-400/40'
+                        : isNextUp
+                        ? 'bg-sky-500/15 border-sky-400 shadow-[0_0_20px_rgba(56,189,248,0.22)]'
+                        : 'bg-slate-900/80 border-slate-700/80 hover:border-slate-500'
+                    }`}
+                  >
+                    <span
+                      className={`w-8 h-8 rounded-xl font-pixel font-extrabold text-sm flex items-center justify-center shrink-0 ${
+                        done
+                          ? 'bg-emerald-500 text-slate-950'
+                          : isNextUp
+                          ? 'bg-sky-400 text-slate-950'
+                          : 'bg-slate-800 text-slate-300'
+                      }`}
+                    >
+                      {done ? '✓' : idx + 1}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-1.5">
+                        {isNextUp && (
+                          <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-sky-400 text-slate-950">
+                            {lang === 'sv' ? 'Nästa' : 'Next'}
+                          </span>
+                        )}
+                        <span className="text-[11px] text-slate-400 truncate">
+                          {quest.lgrTag[lang]}
+                        </span>
+                      </div>
+                      <div className="font-pixel text-sm font-bold text-white truncate mt-0.5">
+                        {quest.title[lang]}
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
+          </div>
+        </div>
+      ) : (
+        <div className="p-5 rounded-[24px] bg-gradient-to-r from-sky-500/15 via-slate-900/90 to-emerald-950/60 border border-sky-400/35 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-3.5">
+            <div className="w-12 h-12 rounded-2xl bg-sky-500/20 border border-sky-400/40 flex items-center justify-center text-sky-300 shrink-0">
+              <Target className="w-6 h-6" />
+            </div>
+            <div>
+              <h2 className="font-pixel text-lg font-bold text-white">
+                {lang === 'sv'
+                  ? 'Osäker på var du ska börja? Gör nivåtestet!'
+                  : 'Not sure where to start? Take the 2-min Level Test!'}
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-300">
+                {lang === 'sv'
+                  ? '6 snabba frågor bygger din egen matte- & kodstig + ger dig 25 bonusdiamanter!'
+                  : '6 quick questions build your custom math & coding path + earn 25 bonus diamonds!'}
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={onOpenLevelTest}
+            className="voxel-btn px-5 py-2.5 rounded-full bg-gradient-to-r from-sky-400 to-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm inline-flex items-center gap-1.5 shrink-0"
+          >
+            <Target className="w-4 h-4" />
+            {lang === 'sv' ? 'Starta nivåtest' : 'Start Level Test'}
+          </button>
+        </div>
+      )}
 
       {/* Featured Daily Colosseum: Multiplication Arena */}
       <div className="relative overflow-hidden p-5 sm:p-6 rounded-[24px] bg-gradient-to-r from-amber-500/15 via-slate-900/90 to-indigo-950/80 border border-amber-400/40 shadow-[0_12px_40px_-15px_rgba(245,158,11,0.25)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">

@@ -7,6 +7,7 @@ import {
   Share,
   Sparkles,
   Swords,
+  Target,
 } from 'lucide-react';
 import { Lang } from '../types';
 import { MentorLoadout } from '../data/store';
@@ -20,6 +21,7 @@ interface Props {
   loadout: MentorLoadout;
   onStart: (name: string) => void;
   onWatchStory: (name: string) => void;
+  onTakeLevelTest: (name: string) => void;
 }
 
 export const WelcomeScreen: React.FC<Props> = ({
@@ -29,6 +31,7 @@ export const WelcomeScreen: React.FC<Props> = ({
   loadout,
   onStart,
   onWatchStory,
+  onTakeLevelTest,
 }) => {
   const [nameInput, setNameInput] = useState(playerName);
   const [burstKey, setBurstKey] = useState(0);
@@ -168,6 +171,15 @@ export const WelcomeScreen: React.FC<Props> = ({
               >
                 {lang === 'sv' ? 'Starta äventyret' : 'Start Adventure'}
                 <ArrowRight className="w-5 h-5" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onTakeLevelTest(nameInput.trim())}
+                className="voxel-btn px-5 py-3.5 rounded-full bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 font-bold text-sm inline-flex items-center gap-2"
+              >
+                <Target className="w-4 h-4 text-amber-300" />
+                {lang === 'sv' ? 'Nivåtest (2 min)' : 'Level Test (2 min)'}
               </button>
 
               <button

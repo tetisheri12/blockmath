@@ -13,7 +13,9 @@ import { MultiplicationArena } from './components/MultiplicationArena';
 import { DiamondStore } from './components/DiamondStore';
 import { WelcomeScreen } from './components/WelcomeScreen';
 import { StoryCinema } from './components/StoryCinema';
+import { LevelTest } from './components/LevelTest';
 import { AmbientSkyMotes } from './components/CelebrationBurst';
+import { PlacementResult } from './data/levelTest';
 
 interface ProgressState {
   playerName: string;
@@ -23,6 +25,7 @@ interface ProgressState {
   completedIds: string[];
   ownedItems: string[];
   loadout: MentorLoadout;
+  placement: PlacementResult | null;
 }
 
 const STORAGE_KEY = 'blockmath-progress-v1';
@@ -41,6 +44,7 @@ function loadProgress(): ProgressState {
         completedIds: parsed.completedIds ?? [],
         ownedItems: parsed.ownedItems ?? DEFAULT_OWNED,
         loadout: parsed.loadout ?? DEFAULT_LOADOUT,
+        placement: parsed.placement ?? null,
       };
     }
   } catch {
@@ -54,6 +58,7 @@ function loadProgress(): ProgressState {
     completedIds: [],
     ownedItems: DEFAULT_OWNED,
     loadout: DEFAULT_LOADOUT,
+    placement: null,
   };
 }
 
@@ -62,7 +67,7 @@ export function App() {
   const [showWelcome, setShowWelcome] = useState(true);
   const [activeQuest, setActiveQuest] = useState<Quest | null>(null);
   const [activeScreen, setActiveScreen] = useState<
-    'hub' | 'mult' | 'store' | 'cinema'
+    'hub' | 'mult' | 'store' | 'cinema' | 'leveltest'
   >('hub');
   const [progress, setProgress] = useState<ProgressState>(loadProgress);
 
@@ -240,6 +245,24 @@ export function App() {
               setShowWelcome(false);
               setActiveScreen('cinema');
             }}
+            onTakeLevelTest={(name) => {
+              setProgress((prev) => ({ ...prev, playerName: name }));
+              setShowWelcome(false);
+              setActiveScreen('leveltest');
+            }}
+          />
+        ) : activeScreen === 'leveltest' ? (
+          <LevelTest
+            lang={lang}
+            loadout={progress.loadout}
+            onComplete={(placement) => {
+              setProgress((prev) => ({
+                ...prev,
+                placement,
+                diamonds: prev.diamonds + (prev.placement ? 5 : 25),
+              }));
+            }}
+            onExit={goHome}
           />
         ) : activeScreen === 'cinema' ? (
           <StoryCinema
@@ -284,10 +307,12 @@ export function App() {
             playerName={progress.playerName}
             completedIds={progress.completedIds}
             loadout={progress.loadout}
+            placement={progress.placement}
             onSelectQuest={setActiveQuest}
             onOpenMultArena={() => setActiveScreen('mult')}
             onOpenStore={() => setActiveScreen('store')}
             onOpenCinema={() => setActiveScreen('cinema')}
+            onOpenLevelTest={() => setActiveScreen('leveltest')}
           />
         )}
       </main>
