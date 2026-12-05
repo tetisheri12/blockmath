@@ -31,7 +31,10 @@ import { WelcomeScreen } from './components/WelcomeScreen';
 import { StoryCinema } from './components/StoryCinema';
 import { LevelTest } from './components/LevelTest';
 import { DailyMission } from './components/DailyMission';
-import { EquationMine } from './components/EquationMine';
+import {
+  EquationMine,
+  hasActiveEquationMineSession,
+} from './components/EquationMine';
 import { AmbientSkyMotes } from './components/CelebrationBurst';
 import { PlacementResult } from './data/levelTest';
 
@@ -180,7 +183,10 @@ export function App() {
   const [progress, setProgress] = useState<ProgressState>(loadProgress);
   const [initialSession] = useState<ActiveSession | null>(loadSession);
   const [showWelcome, setShowWelcome] = useState<boolean>(
-    () => !loadProgress().hasOnboarded && !loadSession()
+    () =>
+      !loadProgress().hasOnboarded &&
+      !loadSession() &&
+      !hasActiveEquationMineSession()
   );
   const [activeQuest, setActiveQuest] = useState<Quest | null>(() => {
     if (!initialSession) return null;
@@ -194,7 +200,9 @@ export function App() {
     'diamonds'
   );
   const [storeNavTick, setStoreNavTick] = useState(0);
-  const [overlay, setOverlay] = useState<OverlayScreen>('none');
+  const [overlay, setOverlay] = useState<OverlayScreen>(() =>
+    hasActiveEquationMineSession() ? 'mine' : 'none'
+  );
 
   useEffect(() => {
     try {

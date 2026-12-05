@@ -1,17 +1,15 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
-  BookOpen,
   CheckCircle2,
   Diamond,
   FastForward,
   Gem,
-  Lightbulb,
   Lock,
-  Mountain,
   Pickaxe,
   Play,
+  RotateCcw,
   ShieldCheck,
   Sparkles,
   Trophy,
@@ -19,14 +17,82 @@ import {
 } from 'lucide-react';
 import { Lang } from '../types';
 import {
-  MINE_UNITS,
-  MineProblem,
-  MineUnit,
+  CHECKPOINT_PASS,
+  CHECKPOINT_TOTAL,
+  DEEP_MINE_STEP,
+  formatMineNumber,
   generateDeepMineProblem,
   generateMineProblem,
+  MINE_UNITS,
+  MineProblem,
+  PRACTICE_TARGET,
 } from '../data/equationMine';
-import { CelebrationBurst } from './CelebrationBurst';
-import { playCelebrate, playCoin, playCorrect, playWrong } from '../utils/sounds';
+import { LessonVisualCard, MineNumberPad } from './EquationMineVisuals';
+import {
+  playCelebrate as playFanfare,
+  playCorrect as playSuccess,
+  playTap,
+  playWrong as playTryAgain,
+} from '../utils/sounds';
+
+const PATH_STORAGE_KEY = 'blockmath-path-v1';
+
+export type MineMode =
+  | 'map'
+  | 'lesson'
+  | 'practice'
+  | 'checkpoint'
+  | 'unit-result'
+  | 'deep';
+
+interface ActiveMineSession {
+  mode: Exclude<MineMode, 'map' | 'unit-result'>;
+  unitId: number;
+  lessonIdx: number;
+  practiceDone: number;
+  cpIdx: number;
+  cpScore: number;
+  deepLevel: number;
+  deepProgress: number;
+}
+
+interface PathProgress {
+  completedUnits: number[];
+  deepestLevel: number;
+  activeSession: ActiveMineSession | null;
+}
+
+function loadPathProgress(): PathProgress {
+  try {
+    const raw = localStorage.getItem(PATH_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      return {
+        completedUnits: Array.isArray(parsed.completedUnits)
+          ? parsed.completedUnits
+          : [],
+        deepestLevel:
+          typeof parsed.deepestLevel === 'number' ? parsed.deepestLevel : 0,
+        activeSession: parsed.activeSession ?? null,
+      };
+    }
+  } catch {
+    // ignore
+  }
+  return { completedUnits: [], deepestLevel: 0, activeSession: null };
+}
+
+function savePathProgress(p: PathProgress) {
+  try {
+    localStorage.setItem(PATH_STORAGE_KEY, JSON.stringify(p));
+  } catch {
+    // ignore
+  }
+}
+
+export function hasActiveEquationMineSession(): boolean {
+  return loadPathProgress().activeSession !== null;
+}
 
 interface Props {
   lang: Lang;
@@ -36,40 +102,6 @@ interface Props {
   onExit: () => void;
 }
 
-interface MineProgress {
-  masteredUnits: number[]; // unit IDs 1..7
-  bestDepth: number; // deepest meters in Deep Mine
-}
-
-const MINE_STORAGE_KEY = 'blockmath-equation-mine-v1';
-
-function loadMineProgress(): MineProgress {
-  try {
-    const raw = localStorage.getItem(MINE_STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      return {
-        masteredUnits: Array.isArray(parsed.masteredUnits)
-          ? parsed.masteredUnits
-          : [],
-        bestDepth: Number(parsed.bestDepth) || 0,
-      };
-    }
-  } catch {
-    // ignore
-  }
-  return { masteredUnits: [], bestDepth: 0 };
-}
-
-type MineStage =
-  | 'map'
-  | 'lesson'
-  | 'practice'
-  | 'checkpoint'
-  | 'unit-complete'
-  | 'checkpoint-failed'
-  | 'deep-mine';
-
 export const EquationMine: React.FC<Props> = ({
   lang,
   hasEmeraldMagnet = false,
@@ -77,655 +109,1009 @@ export const EquationMine: React.FC<Props> = ({
   onEarnRewards,
   onExit,
 }) => {
-  const [mineProgress, setMineProgress] = useState<MineProgress>(loadMineProgress);
-  const [stage, setStage] = useState<MineStage>('map');
-  const [activeUnit, setActiveUnit] = useState<MineUnit>(MINE_UNITS[0]);
+  const [pathState, setPathState] = useState<PathProgress>(loadPathProgress);
 
-  // Problem runner state
-  const [problem, setProblem] = useState<MineProblem>(() => generateMineProblem(1));
-  const [typed, setTyped] = useState('');
-  const [status, setStatus] = useState<'idle' | 'wrong' | 'correct'>('idle');
-  const [showHint, setShowHint] = useState(false);
-  const [stepNum, setStepNum] = useState(0); // 0..3 for practice, 0..2 for checkpoint
-  const [burstKey, setBurstKey] = useState(0);
-  const [rewardSummary, setRewardSummary] = useState<{
-    wasFirst: boolean;
+  const initial = pathState.activeSession;
+  const [mode, setMode] = useState<MineMode>(() => initial?.mode ?? 'map');
+  const [activeUnitId, setActiveUnitId] = useState<number>(
+    () => initial?.unitId ?? 1
+  );
+
+  // Lesson state
+  const [lessonIdx, setLessonIdx] = useState<number>(
+    () => initial?.lessonIdx ?? 0
+  );
+  const [lessonSolved, setLessonSolved] = useState(false);
+  const [lessonWrongMsg, setLessonWrongMsg] = useState<string | null>(null);
+
+  // Problem & typed answer state (Practice, Checkpoint, Deep Mine)
+  const [problem, setProblem] = useState<MineProblem>(() => {
+    if (initial?.mode === 'deep') {
+      return generateDeepMineProblem(initial.deepLevel || 1);
+    }
+    return generateMineProblem(initial?.unitId ?? 1, 0);
+  });
+  const [inputX, setInputX] = useState('');
+  const [inputY, setInputY] = useState('');
+  const [activeField, setActiveField] = useState<'x' | 'y'>('x');
+
+  // Practice / Deep Mine feedback ladder
+  const [practiceDone, setPracticeDone] = useState<number>(
+    () => initial?.practiceDone ?? 0
+  );
+  const [wrongCount, setWrongCount] = useState(0);
+  const [sideFeedback, setSideFeedback] = useState<string | null>(null);
+  const [stepStatus, setStepStatus] = useState<
+    'idle' | 'correct' | 'shown-solution' | 'cp-wrong'
+  >('idle');
+
+  // Checkpoint state
+  const [cpIdx, setCpIdx] = useState<number>(() => initial?.cpIdx ?? 0);
+  const [cpScore, setCpScore] = useState<number>(() => initial?.cpScore ?? 0);
+
+  // Unit Checkpoint result summary
+  const [resultSummary, setResultSummary] = useState<{
+    unitId: number;
+    passed: boolean;
+    score: number;
+    firstTime: boolean;
     emeralds: number;
     diamonds: number;
   } | null>(null);
 
   // Deep Mine state
-  const [depth, setDepth] = useState(1); // 10m per solved equation
+  const [deepLevel, setDeepLevel] = useState<number>(
+    () => initial?.deepLevel ?? Math.max(1, pathState.deepestLevel)
+  );
+  const [deepProgress, setDeepProgress] = useState<number>(
+    () => initial?.deepProgress ?? 0
+  );
+  const [deepRewardBanner, setDeepRewardBanner] = useState<{
+    level: number;
+    emeralds: number;
+    diamonds: number;
+  } | null>(null);
 
-  const inputRef = useRef<HTMLInputElement>(null);
-
+  // Persist pathState + activeSession on every change so reload returns to the exact unit & stage
   useEffect(() => {
-    try {
-      localStorage.setItem(MINE_STORAGE_KEY, JSON.stringify(mineProgress));
-    } catch {
-      // ignore
-    }
-  }, [mineProgress]);
+    const activeSession: ActiveMineSession | null =
+      mode === 'map' || mode === 'unit-result'
+        ? null
+        : {
+            mode,
+            unitId: activeUnitId,
+            lessonIdx,
+            practiceDone,
+            cpIdx,
+            cpScore,
+            deepLevel,
+            deepProgress,
+          };
+    const next: PathProgress = {
+      completedUnits: pathState.completedUnits,
+      deepestLevel: pathState.deepestLevel,
+      activeSession,
+    };
+    savePathProgress(next);
+  }, [
+    pathState.completedUnits,
+    pathState.deepestLevel,
+    mode,
+    activeUnitId,
+    lessonIdx,
+    practiceDone,
+    cpIdx,
+    cpScore,
+    deepLevel,
+    deepProgress,
+  ]);
 
-  const allSevenMastered = MINE_UNITS.every((u) =>
-    mineProgress.masteredUnits.includes(u.id)
+  const activeUnit =
+    MINE_UNITS.find((u) => u.id === activeUnitId) ?? MINE_UNITS[0];
+
+  const highestUnlockedUnit = Math.min(
+    MINE_UNITS.length,
+    pathState.completedUnits.reduce((max, id) => Math.max(max, id), 0) + 1
+  );
+  const allUnitsDone = MINE_UNITS.every((u) =>
+    pathState.completedUnits.includes(u.id)
   );
 
-  const openUnitLesson = (unit: MineUnit) => {
-    setActiveUnit(unit);
-    setStage('lesson');
+  const resetInputs = useCallback(() => {
+    setInputX('');
+    setInputY('');
+    setActiveField('x');
+    setWrongCount(0);
+    setSideFeedback(null);
+    setStepStatus('idle');
+  }, []);
+
+  const openLesson = (unitId: number) => {
+    playTap();
+    setActiveUnitId(unitId);
+    setLessonIdx(0);
+    setLessonSolved(false);
+    setLessonWrongMsg(null);
+    setMode('lesson');
   };
 
-  const startPractice = (unit: MineUnit) => {
-    setActiveUnit(unit);
-    setStepNum(0);
-    setProblem(generateMineProblem(unit.id));
-    setTyped('');
-    setStatus('idle');
-    setShowHint(false);
-    setBurstKey(0);
-    setStage('practice');
-    setTimeout(() => inputRef.current?.focus(), 40);
+  const openPractice = (unitId: number) => {
+    playTap();
+    setActiveUnitId(unitId);
+    setPracticeDone(0);
+    setProblem(generateMineProblem(unitId, 0));
+    resetInputs();
+    setMode('practice');
   };
 
-  const startCheckpoint = (unit: MineUnit) => {
-    setActiveUnit(unit);
-    setStepNum(0);
-    setProblem(generateMineProblem(unit.id));
-    setTyped('');
-    setStatus('idle');
-    setShowHint(false);
-    setBurstKey(0);
-    setStage('checkpoint');
-    setTimeout(() => inputRef.current?.focus(), 40);
+  const openCheckpoint = (unitId: number) => {
+    playTap();
+    setActiveUnitId(unitId);
+    setCpIdx(0);
+    setCpScore(0);
+    setProblem(generateMineProblem(unitId, 0));
+    resetInputs();
+    setMode('checkpoint');
   };
 
-  const startDeepMine = () => {
-    setDepth(1);
-    setProblem(generateDeepMineProblem(1));
-    setTyped('');
-    setStatus('idle');
-    setShowHint(false);
-    setBurstKey(0);
-    setStage('deep-mine');
-    setTimeout(() => inputRef.current?.focus(), 40);
+  const openDeepMine = () => {
+    playTap();
+    const startLvl = Math.max(1, pathState.deepestLevel);
+    setDeepLevel(startLvl);
+    setDeepProgress(0);
+    setDeepRewardBanner(null);
+    setProblem(generateDeepMineProblem(startLvl));
+    resetInputs();
+    setMode('deep');
   };
 
-  const handleCheck = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (status === 'correct') return;
-    const trimmed = typed.trim();
-    if (trimmed === '') return;
-    const val = Number(trimmed);
-    if (Number.isNaN(val)) return;
-
-    if (val === problem.answer) {
-      setStatus('correct');
-      setBurstKey((k) => k + 1);
-      playCorrect();
-    } else {
-      setStatus('wrong');
-      playWrong();
-      if (stage === 'checkpoint') {
-        // Checkpoint requires 3/3 clean answers with no hints!
-        window.setTimeout(() => {
-          setStage('checkpoint-failed');
-        }, 700);
-      }
-    }
+  const leaveToPlay = () => {
+    playTap();
+    savePathProgress({
+      completedUnits: pathState.completedUnits,
+      deepestLevel: pathState.deepestLevel,
+      activeSession: null,
+    });
+    onExit();
   };
 
-  const handleAdvance = () => {
-    if (stage === 'practice') {
-      if (stepNum < 3) {
-        setStepNum((n) => n + 1);
-        setProblem(generateMineProblem(activeUnit.id));
-        setTyped('');
-        setStatus('idle');
-        setShowHint(false);
-        setBurstKey(0);
-        setTimeout(() => inputRef.current?.focus(), 40);
-      } else {
-        // Finished 4 practice problems → move right into Checkpoint!
-        startCheckpoint(activeUnit);
+  // ---- Number pad & physical keyboard handlers ----
+  const handleDigit = useCallback(
+    (d: string) => {
+      if (stepStatus !== 'idle') return;
+      playTap();
+      const updater = (prev: string) => {
+        if (prev.replace('-', '').length >= 5) return prev;
+        if (prev === '0') return d;
+        if (prev === '-0') return `-${d}`;
+        return prev + d;
+      };
+      if (activeField === 'y' && problem.twoUnknowns) setInputY(updater);
+      else setInputX(updater);
+    },
+    [activeField, problem.twoUnknowns, stepStatus]
+  );
+
+  const handleToggleMinus = useCallback(() => {
+    if (stepStatus !== 'idle') return;
+    playTap();
+    const updater = (prev: string) =>
+      prev.startsWith('-') ? prev.slice(1) : `-${prev}`;
+    if (activeField === 'y' && problem.twoUnknowns) setInputY(updater);
+    else setInputX(updater);
+  }, [activeField, problem.twoUnknowns, stepStatus]);
+
+  const handleBackspace = useCallback(() => {
+    if (stepStatus !== 'idle') return;
+    playTap();
+    const updater = (prev: string) => prev.slice(0, -1);
+    if (activeField === 'y' && problem.twoUnknowns) setInputY(updater);
+    else setInputX(updater);
+  }, [activeField, problem.twoUnknowns, stepStatus]);
+
+  const parseNum = (raw: string): number | null => {
+    const cleaned = raw.trim().replace('−', '-');
+    if (cleaned === '' || cleaned === '-') return null;
+    const n = Number(cleaned);
+    return Number.isInteger(n) ? n : null;
+  };
+
+  const canCheck =
+    stepStatus === 'idle' &&
+    parseNum(inputX) !== null &&
+    (!problem.twoUnknowns || parseNum(inputY) !== null);
+
+  const handleCheck = useCallback(() => {
+    if (!canCheck) return;
+    const gx = parseNum(inputX)!;
+    const gy = problem.twoUnknowns ? parseNum(inputY)! : undefined;
+    const res = problem.checkValues(gx, gy);
+
+    if (res.isCorrect) {
+      playSuccess();
+      setStepStatus('correct');
+      setSideFeedback(null);
+      if (mode === 'checkpoint') {
+        setCpScore((s) => s + 1);
       }
       return;
     }
 
-    if (stage === 'checkpoint') {
-      if (stepNum < 2) {
-        setStepNum((n) => n + 1);
-        setProblem(generateMineProblem(activeUnit.id));
-        setTyped('');
-        setStatus('idle');
-        setBurstKey(0);
-        setTimeout(() => inputRef.current?.focus(), 40);
-      } else {
-        // Passed 3/3 Checkpoint!
-        const alreadyDone = mineProgress.masteredUnits.includes(activeUnit.id);
-        const em = alreadyDone ? 0 : 40 + (hasEmeraldMagnet ? 20 : 0);
-        const baseDia = alreadyDone ? 0 : 25;
-        const dia = hasDiamondTurbo ? Math.round(baseDia * 1.25) : baseDia;
+    playTryAgain();
+    setSideFeedback(res.feedback[lang]);
 
-        if (!alreadyDone) {
-          setMineProgress((prev) => ({
+    if (mode === 'checkpoint') {
+      // Checkpoint: 1 try per question, no hints!
+      setStepStatus('cp-wrong');
+      return;
+    }
+
+    // Practice / Deep Mine: 1st wrong -> side eval, 2nd wrong -> 1st step, 3rd wrong -> full solution (doesn't count)
+    const nextWrong = wrongCount + 1;
+    setWrongCount(nextWrong);
+    if (nextWrong >= 3) {
+      setStepStatus('shown-solution');
+    }
+  }, [canCheck, inputX, inputY, lang, mode, problem, wrongCount]);
+
+  const handleNextQuestion = useCallback(() => {
+    playTap();
+
+    if (mode === 'practice') {
+      const nextDone =
+        stepStatus === 'correct' ? practiceDone + 1 : practiceDone;
+      if (nextDone >= PRACTICE_TARGET) {
+        // Move straight to Checkpoint!
+        setCpIdx(0);
+        setCpScore(0);
+        setProblem(generateMineProblem(activeUnitId, 0));
+        resetInputs();
+        setMode('checkpoint');
+        return;
+      }
+      setPracticeDone(nextDone);
+      setProblem(generateMineProblem(activeUnitId, 0));
+      resetInputs();
+      return;
+    }
+
+    if (mode === 'checkpoint') {
+      if (cpIdx + 1 >= CHECKPOINT_TOTAL) {
+        const passed = cpScore >= CHECKPOINT_PASS;
+        const firstTime =
+          passed && !pathState.completedUnits.includes(activeUnitId);
+        let earnedEm = 0;
+        let earnedDia = 0;
+
+        if (firstTime) {
+          playFanfare();
+          earnedEm = hasEmeraldMagnet
+            ? activeUnit.emeraldReward * 2
+            : activeUnit.emeraldReward;
+          earnedDia = hasDiamondTurbo
+            ? activeUnit.diamondReward * 2
+            : activeUnit.diamondReward;
+          setPathState((prev) => ({
             ...prev,
-            masteredUnits: [...prev.masteredUnits, activeUnit.id],
+            completedUnits: [...prev.completedUnits, activeUnitId],
           }));
-          onEarnRewards(em, dia);
+          onEarnRewards(earnedEm, earnedDia);
+        } else if (passed) {
+          playSuccess();
         }
-        setRewardSummary({ wasFirst: !alreadyDone, emeralds: em, diamonds: dia });
-        playCelebrate();
-        setStage('unit-complete');
+
+        setResultSummary({
+          unitId: activeUnitId,
+          passed,
+          score: cpScore,
+          firstTime,
+          emeralds: earnedEm,
+          diamonds: earnedDia,
+        });
+        setMode('unit-result');
+        return;
       }
+
+      setCpIdx((i) => i + 1);
+      setProblem(generateMineProblem(activeUnitId, 0));
+      resetInputs();
       return;
     }
 
-    if (stage === 'deep-mine') {
-      const nextDepth = depth + 1;
-      const meters = depth * 10;
-      setDepth(nextDepth);
-      if (meters > mineProgress.bestDepth) {
-        setMineProgress((prev) => ({ ...prev, bestDepth: meters }));
+    if (mode === 'deep') {
+      setDeepRewardBanner(null);
+      if (stepStatus === 'correct') {
+        const nextProg = deepProgress + 1;
+        if (nextProg >= DEEP_MINE_STEP) {
+          const nextLvl = deepLevel + 1;
+          setDeepLevel(nextLvl);
+          setDeepProgress(0);
+
+          if (nextLvl > pathState.deepestLevel) {
+            playFanfare();
+            const em = hasEmeraldMagnet ? 50 : 25;
+            const dia = hasDiamondTurbo ? 30 : 15;
+            setPathState((prev) => ({ ...prev, deepestLevel: nextLvl }));
+            onEarnRewards(em, dia);
+            setDeepRewardBanner({ level: nextLvl, emeralds: em, diamonds: dia });
+          }
+          setProblem(generateDeepMineProblem(nextLvl));
+          resetInputs();
+          return;
+        }
+        setDeepProgress(nextProg);
       }
-      // Small steady reward every 3 deep-mine equations solved!
-      if (depth % 3 === 0) {
-        playCoin();
-        onEarnRewards(15, 10);
-      }
-      setProblem(generateDeepMineProblem(nextDepth));
-      setTyped('');
-      setStatus('idle');
-      setShowHint(false);
-      setBurstKey(0);
-      setTimeout(() => inputRef.current?.focus(), 40);
+      setProblem(generateDeepMineProblem(deepLevel));
+      resetInputs();
     }
-  };
+  }, [
+    activeUnit,
+    activeUnitId,
+    cpIdx,
+    cpScore,
+    deepLevel,
+    deepProgress,
+    hasDiamondTurbo,
+    hasEmeraldMagnet,
+    mode,
+    onEarnRewards,
+    pathState.completedUnits,
+    pathState.deepestLevel,
+    practiceDone,
+    resetInputs,
+    stepStatus,
+  ]);
 
-  // --- LESSON STAGE ---
-  if (stage === 'lesson') {
+  // Optional physical keyboard support on desktop / iPad keyboard
+  useEffect(() => {
+    if (mode !== 'practice' && mode !== 'checkpoint' && mode !== 'deep') return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key >= '0' && e.key <= '9') {
+        handleDigit(e.key);
+      } else if (e.key === '-') {
+        handleToggleMinus();
+      } else if (e.key === 'Backspace') {
+        handleBackspace();
+      } else if (e.key === 'Tab' && problem.twoUnknowns) {
+        e.preventDefault();
+        setActiveField((f) => (f === 'x' ? 'y' : 'x'));
+      } else if (e.key === 'Enter') {
+        if (stepStatus === 'idle' && canCheck) handleCheck();
+        else if (stepStatus !== 'idle') handleNextQuestion();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [
+    canCheck,
+    handleBackspace,
+    handleCheck,
+    handleDigit,
+    handleNextQuestion,
+    handleToggleMinus,
+    mode,
+    problem.twoUnknowns,
+    stepStatus,
+  ]);
+
+  // =========================================================
+  // VIEW 1: EQUATION MINE MAP (Matches Screen Sketch!)
+  // =========================================================
+  if (mode === 'map') {
     return (
-      <div className="max-w-3xl mx-auto flex flex-col gap-5 animate-slide-up">
-        <div className="flex items-center justify-between">
+      <div className="max-w-3xl mx-auto flex flex-col gap-5 animate-slide-up pb-10">
+        <div className="flex items-center justify-between gap-3">
           <button
             type="button"
-            onClick={() => setStage('map')}
-            className="min-h-[44px] px-3 rounded-xl inline-flex items-center gap-1.5 text-sm sm:text-base font-bold text-slate-200 hover:text-white"
+            onClick={leaveToPlay}
+            className="min-h-[44px] px-3 py-2 -ml-3 rounded-xl inline-flex items-center gap-2 text-slate-300 hover:text-white hover:bg-slate-800/60 text-sm font-bold"
           >
             <ArrowLeft className="w-4 h-4" />
-            {lang === 'sv' ? 'Tillbaka till gruvan' : 'Back to Mine'}
+            {lang === 'sv' ? 'Tillbaka' : 'Back'}
           </button>
 
-          <button
-            type="button"
-            onClick={() => startCheckpoint(activeUnit)}
-            className="min-h-[44px] px-4 py-2 rounded-full bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/45 text-amber-200 text-sm font-bold inline-flex items-center gap-1.5"
-          >
-            <FastForward className="w-4 h-4" />
-            {lang === 'sv' ? 'Jag kan detta → Kontrollpunkt' : 'I know this → Checkpoint'}
-          </button>
-        </div>
-
-        <div className="p-6 sm:p-8 rounded-[28px] workbench-surface border border-sky-400/25 flex flex-col gap-6">
-          <div>
-            <span className="text-xs font-extrabold uppercase tracking-widest text-sky-300 inline-flex items-center gap-1.5">
-              <BookOpen className="w-4 h-4" />
-              {activeUnit.title[lang]}
-            </span>
-            <h2 className="font-pixel text-2xl sm:text-3xl font-extrabold text-white mt-1">
-              {activeUnit.lessonTitle[lang]}
-            </h2>
-          </div>
-
-          <div className="flex flex-col gap-3">
-            {activeUnit.lessonSteps.map((s, i) => (
-              <p
-                key={i}
-                className="text-base text-slate-200 leading-relaxed flex items-start gap-2.5"
-              >
-                <span className="text-emerald-400 font-bold">•</span>
-                <span>{s[lang]}</span>
-              </p>
-            ))}
-          </div>
-
-          {/* Worked Example Card */}
-          <div className="p-5 rounded-2xl bg-[#070d1d]/90 border border-emerald-400/35 flex flex-col gap-3">
-            <span className="text-xs font-bold uppercase tracking-wider text-emerald-300">
-              {lang === 'sv' ? 'Exempel' : 'Worked Example'}
-            </span>
-            <div className="font-pixel text-2xl sm:text-3xl font-extrabold text-white">
-              {activeUnit.workedExample.equation}
-            </div>
-            <div className="flex flex-col gap-1.5 pt-2 border-t border-slate-800">
-              {activeUnit.workedExample.steps.map((st, i) => (
-                <p key={i} className="text-sm sm:text-base text-slate-200">
-                  {st[lang]}
-                </p>
-              ))}
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-end gap-3 pt-2">
-            <button
-              type="button"
-              onClick={() => startPractice(activeUnit)}
-              className="voxel-btn min-h-[48px] px-7 py-3 rounded-full bg-gradient-to-r from-emerald-400 to-teal-400 text-slate-950 font-pixel font-extrabold text-base inline-flex items-center gap-2"
-            >
-              {lang === 'sv' ? 'Starta övning (4 nya tal)' : 'Start Practice (4 Fresh Qs)'}
-              <ArrowRight className="w-5 h-5" />
-            </button>
+          <div className="px-4 py-2 rounded-full bg-slate-900 border border-slate-700 font-mono text-sm font-bold text-amber-300">
+            {lang === 'sv' ? 'djupast:' : 'deepest:'}{' '}
+            {pathState.deepestLevel > 0 ? pathState.deepestLevel : '–'}
           </div>
         </div>
-      </div>
-    );
-  }
 
-  // --- CHECKPOINT FAILED ---
-  if (stage === 'checkpoint-failed') {
-    return (
-      <div className="max-w-xl mx-auto mt-6 p-8 rounded-[28px] workbench-surface border border-amber-400/40 text-center flex flex-col items-center gap-5 animate-slide-up">
-        <XCircle className="w-14 h-14 text-amber-400" />
-        <h2 className="font-pixel text-2xl sm:text-3xl font-extrabold text-white">
-          {lang === 'sv'
-            ? 'Nästan! Kontrollpunkten kräver 3 av 3 rätt.'
-            : 'Close! The Checkpoint requires 3/3 right.'}
-        </h2>
-        <p className="text-base text-slate-300">
-          {lang === 'sv'
-            ? `Rätt lösning var: ${problem.solutionSteps.sv}`
-            : `The right solution was: ${problem.solutionSteps.en}`}
-        </p>
-        <div className="flex flex-wrap justify-center gap-3 mt-2">
-          <button
-            type="button"
-            onClick={() => startPractice(activeUnit)}
-            className="voxel-btn min-h-[48px] px-6 py-3 rounded-full bg-sky-400 text-slate-950 font-extrabold text-base"
-          >
-            {lang === 'sv' ? 'Öva med ledtrådar' : 'Practice with Hints'}
-          </button>
-          <button
-            type="button"
-            onClick={() => startCheckpoint(activeUnit)}
-            className="voxel-btn min-h-[48px] px-6 py-3 rounded-full bg-amber-400 text-slate-950 font-extrabold text-base"
-          >
-            {lang === 'sv' ? 'Testa kontrollpunkt igen' : 'Retry Checkpoint'}
-          </button>
-        </div>
-      </div>
-    );
-  }
-
-  // --- UNIT COMPLETE ---
-  if (stage === 'unit-complete' && rewardSummary) {
-    const nextUnit = MINE_UNITS.find((u) => u.id === activeUnit.id + 1);
-    return (
-      <div className="max-w-xl mx-auto mt-6 p-8 rounded-[28px] workbench-surface border border-emerald-400/45 text-center flex flex-col items-center gap-5 animate-slide-up">
-        <Trophy className="w-14 h-14 text-amber-300" />
-        <h2 className="font-pixel text-3xl font-extrabold text-white">
-          {lang === 'sv'
-            ? `Nivå ${activeUnit.id} bemästrad!`
-            : `Unit ${activeUnit.id} Mastered!`}
-        </h2>
-        <p className="text-base text-slate-300">
-          {rewardSummary.wasFirst
-            ? lang === 'sv'
-              ? '3 av 3 rätt utan ledtrådar! Grymt jobbat!'
-              : '3 out of 3 right with zero hints! Awesome work!'
-            : lang === 'sv'
-            ? 'Snyggt repeterat! Du har redan bemästrat den här nivån.'
-            : 'Great review! You already mastered this unit.'}
-        </p>
-
-        {rewardSummary.wasFirst && (
-          <div className="flex flex-wrap justify-center gap-3">
-            <span className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 font-pixel text-lg font-bold">
-              <Gem className="w-5 h-5" /> +{rewardSummary.emeralds}
-            </span>
-            <span className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-cyan-500/20 border border-cyan-400/50 text-cyan-200 font-pixel text-lg font-bold">
-              <Diamond className="w-4 h-4 fill-cyan-300" /> +{rewardSummary.diamonds}
-            </span>
-          </div>
-        )}
-
-        <div className="flex flex-wrap justify-center gap-3 mt-2">
-          {nextUnit ? (
-            <button
-              type="button"
-              onClick={() => openUnitLesson(nextUnit)}
-              className="voxel-btn min-h-[48px] px-7 py-3 rounded-full bg-gradient-to-r from-emerald-400 to-teal-400 text-slate-950 font-pixel font-extrabold text-base inline-flex items-center gap-2"
-            >
-              {lang === 'sv'
-                ? `Nästa: Nivå ${nextUnit.id}`
-                : `Next: Unit ${nextUnit.id}`}
-              <ArrowRight className="w-5 h-5" />
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={startDeepMine}
-              className="voxel-btn min-h-[48px] px-7 py-3 rounded-full bg-gradient-to-r from-amber-400 to-orange-400 text-slate-950 font-pixel font-extrabold text-base inline-flex items-center gap-2"
-            >
-              <Mountain className="w-5 h-5" />
-              {lang === 'sv' ? 'Gå ner i Djupgruvan!' : 'Enter the Deep Mine!'}
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={() => setStage('map')}
-            className="min-h-[48px] px-5 py-3 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-bold text-sm"
-          >
-            {lang === 'sv' ? 'Gruvkartan' : 'Mine Map'}
-          </button>
-        </div>
-      </div>
-    );
-  }
-
-  // --- PRACTICE, CHECKPOINT, OR DEEP MINE RUNNER ---
-  if (stage === 'practice' || stage === 'checkpoint' || stage === 'deep-mine') {
-    const isCheckpoint = stage === 'checkpoint';
-    const isDeep = stage === 'deep-mine';
-    const totalInStage = isCheckpoint ? 3 : 4;
-
-    return (
-      <div className="max-w-2xl mx-auto flex flex-col gap-5 pb-24 animate-slide-up">
-        {/* Top Bar */}
-        <div className="flex items-center justify-between gap-3 px-3 py-2 rounded-2xl quest-card border border-slate-700/70">
-          <button
-            type="button"
-            onClick={() => setStage('map')}
-            className="min-h-[44px] px-3 rounded-xl inline-flex items-center gap-1.5 text-sm sm:text-base font-bold text-slate-200 hover:text-white"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            {lang === 'sv' ? 'Avbryt' : 'Exit'}
-          </button>
-
-          <span
-            className={`text-xs sm:text-sm font-extrabold uppercase tracking-wider px-3 py-1 rounded-full border ${
-              isCheckpoint
-                ? 'bg-amber-500/20 border-amber-400/50 text-amber-300'
-                : isDeep
-                ? 'bg-violet-500/20 border-violet-400/50 text-violet-200'
-                : 'bg-sky-500/15 border-sky-400/40 text-sky-300'
-            }`}
-          >
-            {isCheckpoint
-              ? lang === 'sv'
-                ? `Kontrollpunkt ${stepNum + 1}/3 • Inga ledtrådar`
-                : `Checkpoint ${stepNum + 1}/3 • No Hints`
-              : isDeep
-              ? lang === 'sv'
-                ? `Djupgruvan • ${depth * 10}m (Rekord: ${mineProgress.bestDepth}m)`
-                : `Deep Mine • ${depth * 10}m (Best: ${mineProgress.bestDepth}m)`
-              : lang === 'sv'
-              ? `Övning ${stepNum + 1}/${totalInStage}`
-              : `Practice ${stepNum + 1}/${totalInStage}`}
-          </span>
-        </div>
-
-        {/* Equation Card — TYPE THE ANSWER (no tapping until green!) */}
-        <form
-          onSubmit={handleCheck}
-          className="relative p-6 sm:p-8 rounded-[28px] workbench-surface border border-slate-700/80 flex flex-col items-center gap-6"
-        >
-          <CelebrationBurst triggerKey={burstKey} />
-
-          <div className="flex flex-col items-center gap-2 text-center">
-            <span className="text-sm font-bold text-slate-400">
-              {lang === 'sv' ? 'Räkna ut vad x är:' : 'Solve for x:'}
-            </span>
-            {problem.equationLines.map((line, i) => (
-              <div
-                key={i}
-                className="font-pixel text-3xl sm:text-5xl font-extrabold text-white tracking-wide"
-              >
-                {line}
-              </div>
-            ))}
-          </div>
-
-          {/* Numeric Answer Input */}
-          <div className="flex items-center gap-3 w-full max-w-xs">
-            <span className="font-pixel text-2xl sm:text-3xl font-bold text-sky-300 shrink-0">
-              x =
-            </span>
-            <input
-              ref={inputRef}
-              type="number"
-              inputMode="numeric"
-              autoFocus
-              disabled={status === 'correct'}
-              value={typed}
-              onChange={(e) => {
-                setTyped(e.target.value);
-                if (status === 'wrong') setStatus('idle');
-              }}
-              placeholder="?"
-              aria-label={lang === 'sv' ? 'Skriv värdet för x' : 'Type value for x'}
-              className="w-full min-h-[56px] px-4 py-3 rounded-2xl bg-slate-950 border-2 border-slate-700 focus:border-sky-400 outline-none font-pixel text-3xl text-center text-white"
-            />
-          </div>
-
-          {/* Hint button ONLY in Practice & Deep Mine (NEVER in Checkpoint!) */}
-          {!isCheckpoint && status !== 'correct' && (
-            <button
-              type="button"
-              onClick={() => setShowHint((h) => !h)}
-              className="min-h-[44px] px-4 py-2 rounded-full bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-300 text-sm font-bold inline-flex items-center gap-1.5"
-            >
-              <Lightbulb className="w-4 h-4" />
-              {showHint
-                ? lang === 'sv'
-                  ? 'Dölj ledtråd'
-                  : 'Hide Hint'
-                : lang === 'sv'
-                ? 'Visa ledtråd'
-                : 'Show Hint'}
-            </button>
-          )}
-
-          {showHint && !isCheckpoint && (
-            <div className="w-full p-4 rounded-2xl bg-amber-500/10 border border-amber-400/40 text-amber-100 text-sm sm:text-base flex items-start gap-3">
-              <Lightbulb className="w-5 h-5 text-amber-300 shrink-0 mt-0.5" />
-              <p>{problem.hint[lang]}</p>
-            </div>
-          )}
-
-          {status === 'wrong' && !isCheckpoint && (
-            <div className="w-full p-4 rounded-2xl bg-rose-500/12 border border-rose-400/45 text-rose-100 text-sm sm:text-base flex items-center gap-3">
-              <XCircle className="w-5 h-5 text-rose-400 shrink-0" />
-              <p>
-                {lang === 'sv'
-                  ? 'Inte riktigt — kolla uträkningen och testa igen!'
-                  : 'Not quite — double-check your steps and try again!'}
-              </p>
-            </div>
-          )}
-
-          {status === 'correct' && (
-            <div className="w-full p-4 rounded-2xl bg-emerald-500/15 border border-emerald-400/50 text-emerald-100 text-sm sm:text-base flex items-start gap-3">
-              <CheckCircle2 className="w-6 h-6 text-emerald-400 shrink-0 mt-0.5" />
-              <div>
-                <div className="font-bold text-emerald-300">
-                  {lang === 'sv' ? 'Helt rätt!' : 'Spot on!'}
-                </div>
-                <p className="mt-0.5 font-mono">{problem.solutionSteps[lang]}</p>
-              </div>
-            </div>
-          )}
-
-          {/* Fixed Bottom Action Bar */}
-          <div className="fixed bottom-0 left-0 right-0 z-30 backdrop-blur-xl bg-[#070d1d]/92 border-t border-slate-800/90 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-            <div className="max-w-2xl mx-auto flex items-center justify-end gap-3">
-              {status === 'correct' ? (
-                <button
-                  type="button"
-                  onClick={handleAdvance}
-                  className="voxel-btn min-h-[48px] px-7 py-3 rounded-full bg-gradient-to-r from-emerald-400 to-teal-400 text-slate-950 font-pixel font-extrabold text-base inline-flex items-center gap-2"
-                >
-                  <Sparkles className="w-4 h-4" />
-                  {isDeep
-                    ? lang === 'sv'
-                      ? 'Gräv djupare (+10m)'
-                      : 'Dig Deeper (+10m)'
-                    : lang === 'sv'
-                    ? 'Nästa'
-                    : 'Next'}
-                </button>
-              ) : (
-                <button
-                  type="submit"
-                  disabled={typed.trim() === ''}
-                  className="voxel-btn min-h-[48px] px-8 py-3 rounded-full bg-gradient-to-r from-sky-400 to-indigo-400 disabled:opacity-40 text-slate-950 font-pixel font-extrabold text-base"
-                >
-                  {lang === 'sv' ? 'Kontrollera' : 'Check Answer'}
-                </button>
-              )}
-            </div>
-          </div>
-        </form>
-      </div>
-    );
-  }
-
-  // --- MINE MAP (7 UNITS + DEEP MINE) ---
-  return (
-    <div className="max-w-3xl mx-auto flex flex-col gap-6 animate-slide-up">
-      <div className="flex items-center justify-between gap-3">
-        <button
-          type="button"
-          onClick={onExit}
-          className="min-h-[44px] px-3 rounded-xl inline-flex items-center gap-1.5 text-sm sm:text-base font-bold text-slate-200 hover:text-white"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          {lang === 'sv' ? 'Tillbaka' : 'Back'}
-        </button>
-
-        <span className="text-sm font-bold text-emerald-300">
-          {mineProgress.masteredUnits.length} / {MINE_UNITS.length}{' '}
-          {lang === 'sv' ? 'nivåer klara' : 'units mastered'}
-        </span>
-      </div>
-
-      {/* Header */}
-      <div className="p-6 rounded-[28px] workbench-surface border border-sky-400/25 flex items-start gap-4">
-        <div className="w-14 h-14 rounded-2xl bg-sky-500/20 border border-sky-400/40 text-sky-300 flex items-center justify-center shrink-0">
-          <Pickaxe className="w-7 h-7" />
-        </div>
-        <div>
-          <h1 className="font-pixel text-2xl sm:text-3xl font-extrabold text-white">
-            {lang === 'sv' ? 'Ekvationsgruvan (7 nivåer)' : 'Equation Mine (7 Units)'}
-          </h1>
-          <p className="text-sm sm:text-base text-slate-300 mt-1 leading-relaxed">
-            {lang === 'sv'
-              ? 'Skriv in svaret själv — inget gissande! Varje nivå har en lektion, nya övningstal och en kontrollpunkt utan ledtrådar. Kan du redan nivån? Hoppa direkt till kontrollpunkten!'
-              : 'Type your own answer — no tapping until green! Each unit has a lesson, fresh practice problems, and a no-hint checkpoint. Already know it? Skip straight to the checkpoint!'}
-          </p>
-        </div>
-      </div>
-
-      {/* 7 Progressive Units */}
-      <div className="flex flex-col gap-3">
-        {MINE_UNITS.map((unit) => {
-          const mastered = mineProgress.masteredUnits.includes(unit.id);
-          return (
-            <div
-              key={unit.id}
-              className={`p-5 rounded-3xl quest-card border transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
-                mastered ? 'border-emerald-400/50' : 'border-slate-800'
-              }`}
-            >
-              <div className="flex items-center gap-3.5 min-w-0">
-                <span
-                  className={`w-10 h-10 rounded-xl font-pixel font-extrabold text-base flex items-center justify-center shrink-0 ${
-                    mastered
-                      ? 'bg-emerald-400 text-slate-950'
-                      : 'bg-slate-800 text-sky-300 border border-slate-700'
-                  }`}
-                >
-                  {mastered ? '✓' : unit.id}
-                </span>
-                <div className="min-w-0">
-                  <div className="font-pixel text-base sm:text-lg font-bold text-white">
-                    {unit.title[lang]}
-                  </div>
-                  <div className="text-sm font-mono text-sky-300 mt-0.5">
-                    {unit.example}
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => openUnitLesson(unit)}
-                  className="voxel-btn min-h-[44px] px-4 py-2 rounded-full bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-sm inline-flex items-center gap-1.5"
-                >
-                  <Play className="w-4 h-4 fill-current" />
-                  {lang === 'sv' ? 'Lektion' : 'Learn'}
-                </button>
-
-                {!mastered && (
-                  <button
-                    type="button"
-                    onClick={() => startCheckpoint(unit)}
-                    className="voxel-btn min-h-[44px] px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-600 text-amber-300 font-bold text-sm inline-flex items-center gap-1.5"
-                  >
-                    <ShieldCheck className="w-4 h-4" />
-                    {lang === 'sv' ? 'Jag kan detta' : 'I know this'}
-                  </button>
-                )}
-              </div>
-            </div>
-          );
-        })}
-      </div>
-
-      {/* Endless Deep Mine (Unlocked after Unit 7!) */}
-      <div
-        className={`p-6 rounded-[28px] border-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
-          allSevenMastered
-            ? 'bg-gradient-to-r from-violet-950/90 via-slate-900 to-amber-950/60 border-amber-400/60'
-            : 'bg-slate-900/60 border-slate-800 opacity-80'
-        }`}
-      >
-        <div className="flex items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-amber-500/20 border border-amber-400/40 text-amber-300 flex items-center justify-center shrink-0">
-            {allSevenMastered ? (
-              <Mountain className="w-6 h-6" />
-            ) : (
-              <Lock className="w-6 h-6 text-slate-400" />
-            )}
+        <div className="p-5 sm:p-6 rounded-3xl workbench-surface border border-amber-400/35 flex items-center gap-4">
+          <div className="w-12 h-12 rounded-2xl bg-amber-500/20 border border-amber-400/50 text-amber-300 flex items-center justify-center shrink-0">
+            <Pickaxe className="w-6 h-6" />
           </div>
           <div>
-            <h2 className="font-pixel text-xl font-extrabold text-white">
+            <h1 className="font-pixel text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+              {lang === 'sv' ? 'EKVATIONSGRUVAN' : 'EQUATION MINE'}
+            </h1>
+            <p className="text-sm sm:text-base text-slate-300 mt-0.5">
               {lang === 'sv'
-                ? 'Djupgruvan (Oändligt läge)'
-                : 'Deep Mine (Endless Mode)'}
-            </h2>
-            <p className="text-sm text-slate-300 mt-0.5">
-              {allSevenMastered
-                ? lang === 'sv'
-                  ? `Större tal, två sidor och två okända! Ditt djuprekord: ${mineProgress.bestDepth}m`
-                  : `Bigger numbers, both sides, and two unknowns! Your deepest record: ${mineProgress.bestDepth}m`
-                : lang === 'sv'
-                ? 'Klara kontrollpunkten på alla 7 nivåer för att låsa upp den oändliga Djupgruvan!'
-                : 'Pass the checkpoint on all 7 units to unlock the endless Deep Mine!'}
+                ? 'Från x + 7 = 19 till två obekanta. Skriv svaret på knappsatsen — inget lyser grönt innan Kontrollera.'
+                : 'From x + 7 = 19 to two unknowns. Type your answer on the keypad — nothing turns green before Check.'}
             </p>
           </div>
         </div>
 
-        {allSevenMastered && (
+        {/* Clean 7-unit + Deep Mine list */}
+        <div className="rounded-3xl quest-card border border-slate-800 divide-y divide-slate-800/90 overflow-hidden">
+          {MINE_UNITS.map((unit) => {
+            const done = pathState.completedUnits.includes(unit.id);
+            const unlocked = unit.id <= highestUnlockedUnit;
+            const isCurrent = unlocked && !done;
+
+            return (
+              <div
+                key={unit.id}
+                className={`px-4 sm:px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+                  isCurrent ? 'bg-amber-500/8' : ''
+                } ${!unlocked ? 'opacity-60' : ''}`}
+              >
+                <div className="flex items-center gap-3.5 min-w-0">
+                  <div
+                    className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 font-pixel font-extrabold text-sm ${
+                      done
+                        ? 'bg-emerald-500 text-slate-950'
+                        : isCurrent
+                        ? 'bg-amber-400 text-slate-950'
+                        : 'bg-slate-800 text-slate-500'
+                    }`}
+                  >
+                    {done ? (
+                      <CheckCircle2 className="w-5 h-5" />
+                    ) : unlocked ? (
+                      <Play className="w-4 h-4 fill-current" />
+                    ) : (
+                      <Lock className="w-4 h-4" />
+                    )}
+                  </div>
+
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-pixel text-base sm:text-lg font-extrabold text-white">
+                        {unit.id}. {unit.title[lang]}
+                      </span>
+                      <span className="text-xs font-mono px-2 py-0.5 rounded-md bg-slate-900 border border-slate-700 text-sky-300">
+                        {unit.example}
+                      </span>
+                    </div>
+                    <div className="text-xs sm:text-sm text-slate-400 mt-0.5">
+                      {unit.visualLabel[lang]}
+                      {!done && unlocked && (
+                        <span className="ml-2 text-emerald-300 font-bold">
+                          • +{unit.emeraldReward} 💎/💚
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                {unlocked && (
+                  <div className="flex items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => openLesson(unit.id)}
+                      className={`voxel-btn min-h-[44px] px-4 py-2 rounded-xl font-pixel font-extrabold text-sm inline-flex items-center gap-1.5 ${
+                        isCurrent
+                          ? 'bg-amber-400 hover:bg-amber-300 text-slate-950'
+                          : 'bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white'
+                      }`}
+                    >
+                      {done
+                        ? lang === 'sv'
+                          ? 'Lektion'
+                          : 'Lesson'
+                        : lang === 'sv'
+                        ? 'Starta'
+                        : 'Start'}
+                    </button>
+
+                    {done ? (
+                      <button
+                        type="button"
+                        onClick={() => openPractice(unit.id)}
+                        className="voxel-btn min-h-[44px] px-4 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/50 text-emerald-200 font-bold text-sm"
+                      >
+                        {lang === 'sv' ? 'Öva' : 'Practice'}
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => openCheckpoint(unit.id)}
+                        className="voxel-btn min-h-[44px] px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-sky-200 font-bold text-sm inline-flex items-center gap-1.5"
+                      >
+                        <FastForward className="w-4 h-4" />
+                        {lang === 'sv' ? 'Jag kan detta' : 'I know this'}
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+
+          {/* Deep Mine Row */}
+          <div
+            className={`px-4 sm:px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+              allUnitsDone ? 'bg-cyan-500/10' : 'opacity-60'
+            }`}
+          >
+            <div className="flex items-center gap-3.5">
+              <div
+                className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
+                  allUnitsDone
+                    ? 'bg-cyan-400 text-slate-950'
+                    : 'bg-slate-800 text-slate-500'
+                }`}
+              >
+                {allUnitsDone ? (
+                  <Pickaxe className="w-5 h-5" />
+                ) : (
+                  <Lock className="w-4 h-4" />
+                )}
+              </div>
+              <div>
+                <div className="font-pixel text-base sm:text-lg font-extrabold text-white">
+                  ⛏ {lang === 'sv' ? 'Djupgruvan' : 'Deep Mine'}
+                </div>
+                <div className="text-xs sm:text-sm text-slate-400">
+                  {allUnitsDone
+                    ? lang === 'sv'
+                      ? 'Blandade tal från alla 7 nivåer. Var 5:e rätt tar dig 1 nivå djupare!'
+                      : 'Mixed questions from all 7 units. Every 5 correct goes 1 level deeper!'
+                    : lang === 'sv'
+                    ? 'Klara nivå 1–7 för att låsa upp Djupgruvan.'
+                    : 'Pass units 1–7 to unlock the Deep Mine.'}
+                </div>
+              </div>
+            </div>
+
+            {allUnitsDone && (
+              <button
+                type="button"
+                onClick={openDeepMine}
+                className="voxel-btn min-h-[44px] px-5 py-2 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-pixel font-extrabold text-sm inline-flex items-center gap-1.5 shrink-0"
+              >
+                <Pickaxe className="w-4 h-4" />
+                {lang === 'sv' ? 'Gräv djupare' : 'Enter Deep Mine'}
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // =========================================================
+  // VIEW 2: HANDS-ON INTERACTIVE LESSON (2 to 4 screens)
+  // =========================================================
+  if (mode === 'lesson') {
+    const screens = activeUnit.lessonScreens;
+    const screen = screens[lessonIdx] ?? screens[0];
+    const isLastScreen = lessonIdx + 1 >= screens.length;
+
+    return (
+      <div className="max-w-2xl mx-auto flex flex-col gap-5 animate-slide-up pb-28">
+        <div className="flex items-center justify-between gap-2">
           <button
             type="button"
-            onClick={startDeepMine}
-            className="voxel-btn min-h-[48px] px-6 py-3 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-950 font-pixel font-extrabold text-base inline-flex items-center gap-2 shrink-0"
+            onClick={() => {
+              playTap();
+              setMode('map');
+            }}
+            className="min-h-[44px] px-3 py-2 -ml-3 rounded-xl inline-flex items-center gap-2 text-slate-300 hover:text-white hover:bg-slate-800/60 text-sm font-bold"
           >
-            <Pickaxe className="w-5 h-5" />
-            {lang === 'sv' ? 'Gräv nu!' : 'Enter Deep Mine'}
+            <ArrowLeft className="w-4 h-4" />
+            {lang === 'sv' ? 'Gruvkarta' : 'Mine Map'}
           </button>
+
+          <span className="text-xs sm:text-sm font-bold text-amber-300">
+            {lang === 'sv' ? 'Lektion' : 'Lesson'} {lessonIdx + 1}/
+            {screens.length} • {activeUnit.id}. {activeUnit.title[lang]}
+          </span>
+        </div>
+
+        <div className="p-5 sm:p-7 rounded-3xl workbench-surface border border-slate-700/80 flex flex-col gap-5">
+          <div className="text-center">
+            <h2 className="font-pixel text-xl sm:text-2xl font-extrabold text-white">
+              {screen.title[lang]}
+            </h2>
+            <p className="text-base text-slate-200 mt-1.5 leading-relaxed">
+              {screen.prompt[lang]}
+            </p>
+          </div>
+
+          <div className="text-center font-pixel text-2xl sm:text-3xl font-extrabold text-amber-300">
+            {lessonSolved ? screen.afterEquationDisplay : screen.equationDisplay}
+          </div>
+
+          <LessonVisualCard screen={screen} solved={lessonSolved} lang={lang} />
+
+          {!lessonSolved ? (
+            <div className="flex flex-col gap-2.5">
+              {screen.choices.map((ch) => (
+                <button
+                  key={ch.id}
+                  type="button"
+                  onClick={() => {
+                    if (ch.isCorrect) {
+                      playSuccess();
+                      setLessonSolved(true);
+                      setLessonWrongMsg(null);
+                    } else {
+                      playTryAgain();
+                      setLessonWrongMsg(ch.wrongHint[lang]);
+                    }
+                  }}
+                  className="voxel-btn min-h-[52px] w-full px-4 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-left text-base font-bold text-white"
+                >
+                  {ch.label[lang]}
+                </button>
+              ))}
+
+              {lessonWrongMsg && (
+                <div className="p-3.5 rounded-2xl bg-amber-500/15 border border-amber-400/50 text-amber-100 text-sm sm:text-base font-medium">
+                  {lessonWrongMsg}
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="p-4 rounded-2xl bg-emerald-500/15 border border-emerald-400/50 text-emerald-100 text-base font-bold text-center">
+              ✓ {screen.afterNote[lang]}
+            </div>
+          )}
+        </div>
+
+        {/* Fixed bottom action bar so iPad users never have to scroll for Next */}
+        <div className="fixed bottom-0 left-0 right-0 z-30 backdrop-blur-xl bg-[#070d1d]/95 border-t border-slate-800 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+          <div className="max-w-2xl mx-auto flex items-center justify-between gap-3">
+            <button
+              type="button"
+              onClick={() => openCheckpoint(activeUnitId)}
+              className="min-h-[44px] px-3 py-2 rounded-xl text-xs sm:text-sm font-bold text-sky-300 hover:text-sky-200 inline-flex items-center gap-1"
+            >
+              <FastForward className="w-4 h-4" />
+              {lang === 'sv' ? 'Jag kan detta' : 'I know this'}
+            </button>
+
+            <button
+              type="button"
+              disabled={!lessonSolved}
+              onClick={() => {
+                playTap();
+                if (!isLastScreen) {
+                  setLessonIdx((i) => i + 1);
+                  setLessonSolved(false);
+                  setLessonWrongMsg(null);
+                } else {
+                  openPractice(activeUnitId);
+                }
+              }}
+              className="voxel-btn min-h-[48px] px-6 py-2.5 rounded-full bg-emerald-400 hover:bg-emerald-300 disabled:opacity-40 text-slate-950 font-pixel font-extrabold text-base inline-flex items-center gap-2"
+            >
+              {isLastScreen
+                ? lang === 'sv'
+                  ? 'Starta övning (6 rätt)'
+                  : 'Start Practice (6 correct)'
+                : lang === 'sv'
+                ? 'Nästa'
+                : 'Next'}
+              <ArrowRight className="w-5 h-5" />
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // =========================================================
+  // VIEW 3: UNIT CHECKPOINT RESULT (Pass or Fail)
+  // =========================================================
+  if (mode === 'unit-result' && resultSummary) {
+    const nextUnit = MINE_UNITS.find((u) => u.id === resultSummary.unitId + 1);
+
+    return (
+      <div className="max-w-xl mx-auto p-6 sm:p-8 rounded-3xl workbench-surface border border-slate-700 text-center flex flex-col items-center gap-5 animate-slide-up">
+        {resultSummary.passed ? (
+          <Trophy className="w-16 h-16 text-amber-400" />
+        ) : (
+          <ShieldCheck className="w-16 h-16 text-sky-400" />
         )}
+
+        <h2 className="font-pixel text-2xl sm:text-3xl font-extrabold text-white">
+          {resultSummary.passed
+            ? lang === 'sv'
+              ? `Nivå ${resultSummary.unitId} klarad!`
+              : `Unit ${resultSummary.unitId} Passed!`
+            : lang === 'sv'
+            ? 'Inte riktigt än!'
+            : 'Almost there!'}
+        </h2>
+
+        <p className="text-base text-slate-300">
+          {lang === 'sv'
+            ? `Du fick ${resultSummary.score} av ${CHECKPOINT_TOTAL} rätt (${CHECKPOINT_PASS} krävs för att låsa upp nästa nivå).`
+            : `You scored ${resultSummary.score} of ${CHECKPOINT_TOTAL} (${CHECKPOINT_PASS} needed to unlock the next unit).`}
+        </p>
+
+        {resultSummary.passed && resultSummary.firstTime ? (
+          <div className="flex items-center justify-center gap-3">
+            <span className="px-4 py-2 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 font-pixel font-extrabold inline-flex items-center gap-1.5">
+              <Gem className="w-4 h-4" /> +{resultSummary.emeralds}
+            </span>
+            <span className="px-4 py-2 rounded-full bg-cyan-500/20 border border-cyan-400/50 text-cyan-200 font-pixel font-extrabold inline-flex items-center gap-1.5">
+              <Diamond className="w-4 h-4" /> +{resultSummary.diamonds}
+            </span>
+          </div>
+        ) : resultSummary.passed ? (
+          <p className="text-sm text-slate-400">
+            {lang === 'sv'
+              ? 'Du har redan hämtat belöningen för denna nivå.'
+              : 'You already earned the reward for this unit.'}
+          </p>
+        ) : null}
+
+        <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+          {resultSummary.passed ? (
+            <>
+              <button
+                type="button"
+                onClick={() => setMode('map')}
+                className="min-h-[48px] px-5 py-2.5 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-bold text-sm"
+              >
+                {lang === 'sv' ? 'Gruvkarta' : 'Mine Map'}
+              </button>
+              {nextUnit ? (
+                <button
+                  type="button"
+                  onClick={() => openLesson(nextUnit.id)}
+                  className="voxel-btn min-h-[48px] px-6 py-2.5 rounded-full bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-pixel font-extrabold text-base inline-flex items-center gap-2"
+                >
+                  {lang === 'sv'
+                    ? `Nästa: ${nextUnit.id}. ${nextUnit.title.sv}`
+                    : `Next: ${nextUnit.id}. ${nextUnit.title.en}`}
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={openDeepMine}
+                  className="voxel-btn min-h-[48px] px-6 py-2.5 rounded-full bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-pixel font-extrabold text-base inline-flex items-center gap-2"
+                >
+                  <Pickaxe className="w-4 h-4" />
+                  {lang === 'sv' ? 'Öppna Djupgruvan!' : 'Enter Deep Mine!'}
+                </button>
+              )}
+            </>
+          ) : (
+            <>
+              <button
+                type="button"
+                onClick={() => openPractice(resultSummary.unitId)}
+                className="voxel-btn min-h-[48px] px-5 py-2.5 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-950 font-pixel font-extrabold text-sm"
+              >
+                {lang === 'sv' ? 'Öva mer först' : 'More practice'}
+              </button>
+              <button
+                type="button"
+                onClick={() => openCheckpoint(resultSummary.unitId)}
+                className="voxel-btn min-h-[48px] px-5 py-2.5 rounded-full bg-sky-400 hover:bg-sky-300 text-slate-950 font-pixel font-extrabold text-sm inline-flex items-center gap-1.5"
+              >
+                <RotateCcw className="w-4 h-4" />
+                {lang === 'sv'
+                  ? 'Nytt prov (nya tal)'
+                  : 'New try (fresh numbers)'}
+              </button>
+            </>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  // =========================================================
+  // VIEW 4: PRACTICE (6 right) / CHECKPOINT (5 Qs, no hints) / DEEP MINE
+  // =========================================================
+  const stageBadge =
+    mode === 'practice'
+      ? lang === 'sv'
+        ? `Övning ${practiceDone}/${PRACTICE_TARGET}`
+        : `Practice ${practiceDone}/${PRACTICE_TARGET}`
+      : mode === 'checkpoint'
+      ? lang === 'sv'
+        ? `Prov ${cpIdx + 1}/${CHECKPOINT_TOTAL} • Inga ledtrådar`
+        : `Checkpoint ${cpIdx + 1}/${CHECKPOINT_TOTAL} • No hints`
+      : lang === 'sv'
+      ? `Djupgruvan Nivå ${deepLevel} (${deepProgress}/${DEEP_MINE_STEP})`
+      : `Deep Mine Level ${deepLevel} (${deepProgress}/${DEEP_MINE_STEP})`;
+
+  const fmtDisplay = (val: string) =>
+    val === '' ? '?' : val.replace('-', '−');
+
+  return (
+    <div className="max-w-2xl mx-auto flex flex-col gap-4 animate-slide-up pb-28">
+      {/* Top Bar */}
+      <div className="flex items-center justify-between gap-2">
+        <button
+          type="button"
+          onClick={() => {
+            playTap();
+            setMode('map');
+          }}
+          className="min-h-[44px] px-3 py-2 -ml-3 rounded-xl inline-flex items-center gap-2 text-slate-300 hover:text-white hover:bg-slate-800/60 text-sm font-bold"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          {lang === 'sv' ? 'Gruvkarta' : 'Mine Map'}
+        </button>
+
+        <span
+          className={`px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold border ${
+            mode === 'checkpoint'
+              ? 'bg-rose-500/15 border-rose-400/40 text-rose-200'
+              : mode === 'deep'
+              ? 'bg-cyan-500/15 border-cyan-400/40 text-cyan-200'
+              : 'bg-amber-500/15 border-amber-400/40 text-amber-200'
+          }`}
+        >
+          {stageBadge}
+        </span>
+      </div>
+
+      {deepRewardBanner && (
+        <div className="p-3.5 rounded-2xl bg-cyan-500/20 border border-cyan-400/50 text-cyan-100 text-sm sm:text-base font-bold flex items-center justify-center gap-2">
+          <Sparkles className="w-5 h-5 text-cyan-300" />
+          {lang === 'sv'
+            ? `Nytt djuprekord: Nivå ${deepRewardBanner.level}! +${deepRewardBanner.emeralds} 💚 +${deepRewardBanner.diamonds} 💎`
+            : `New Deepest Level: ${deepRewardBanner.level}! +${deepRewardBanner.emeralds} 💚 +${deepRewardBanner.diamonds} 💎`}
+        </div>
+      )}
+
+      {/* Problem & Answer Card (works cleanly on iPad upright & landscape!) */}
+      <div className="p-5 sm:p-6 rounded-3xl workbench-surface border border-slate-700/80 flex flex-col gap-5">
+        {problem.story && (
+          <p className="text-base sm:text-lg text-amber-100 bg-amber-500/10 border border-amber-400/35 rounded-2xl p-4 leading-relaxed text-center">
+            {problem.story[lang]}
+          </p>
+        )}
+
+        {/* Equation display */}
+        <div className="flex flex-col items-center gap-1 py-1">
+          {problem.equationLines.map((line, i) => (
+            <div
+              key={i}
+              className="font-pixel text-2xl sm:text-4xl font-extrabold text-white tracking-wide text-center"
+            >
+              {line}
+            </div>
+          ))}
+        </div>
+
+        {/* Typed Answer Box(es) — neutral before Check, NO pre-Check green! */}
+        <div className="flex items-center justify-center gap-4">
+          <button
+            type="button"
+            disabled={stepStatus !== 'idle'}
+            onClick={() => setActiveField('x')}
+            className={`min-w-[130px] min-h-[56px] px-4 py-2 rounded-2xl border-2 font-pixel text-2xl font-extrabold flex items-center justify-center gap-2 transition-colors ${
+              stepStatus === 'correct'
+                ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200'
+                : activeField === 'x'
+                ? 'bg-slate-900 border-sky-400 text-white'
+                : 'bg-slate-900/70 border-slate-700 text-slate-300'
+            }`}
+          >
+            <span className="text-amber-300">x =</span>
+            <span>{fmtDisplay(inputX)}</span>
+          </button>
+
+          {problem.twoUnknowns && (
+            <button
+              type="button"
+              disabled={stepStatus !== 'idle'}
+              onClick={() => setActiveField('y')}
+              className={`min-w-[130px] min-h-[56px] px-4 py-2 rounded-2xl border-2 font-pixel text-2xl font-extrabold flex items-center justify-center gap-2 transition-colors ${
+                stepStatus === 'correct'
+                  ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200'
+                  : activeField === 'y'
+                  ? 'bg-slate-900 border-sky-400 text-white'
+                  : 'bg-slate-900/70 border-slate-700 text-slate-300'
+              }`}
+            >
+              <span className="text-cyan-300">y =</span>
+              <span>{fmtDisplay(inputY)}</span>
+            </button>
+          )}
+        </div>
+
+        {/* Feedback Ladder (Only after Check!) */}
+        {stepStatus === 'correct' && (
+          <div className="p-3.5 rounded-2xl bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 text-base font-bold text-center flex items-center justify-center gap-2">
+            <CheckCircle2 className="w-5 h-5" />
+            {lang === 'sv' ? 'Rätt!' : 'Correct!'}
+          </div>
+        )}
+
+        {stepStatus === 'cp-wrong' && (
+          <div className="p-3.5 rounded-2xl bg-rose-500/15 border border-rose-400/50 text-rose-100 text-sm sm:text-base font-medium text-center flex flex-col gap-1">
+            <div className="font-bold flex items-center justify-center gap-1.5 text-rose-200">
+              <XCircle className="w-5 h-5" />
+              {lang === 'sv' ? 'Inte rätt på denna fråga.' : 'Not quite on this one.'}
+            </div>
+            {sideFeedback && <div className="font-mono text-sm">{sideFeedback}</div>}
+          </div>
+        )}
+
+        {stepStatus === 'idle' && sideFeedback && (
+          <div className="p-4 rounded-2xl bg-amber-500/15 border border-amber-400/50 text-amber-100 text-sm sm:text-base flex flex-col gap-2">
+            <div className="font-mono font-bold text-amber-200">
+              {sideFeedback}
+            </div>
+            {wrongCount >= 2 && (
+              <div className="pt-2 border-t border-amber-400/30 text-sky-200 font-medium">
+                {problem.firstStepHint[lang]}
+              </div>
+            )}
+          </div>
+        )}
+
+        {stepStatus === 'shown-solution' && (
+          <div className="p-4 rounded-2xl bg-sky-500/15 border border-sky-400/50 text-sky-100 text-sm sm:text-base flex flex-col gap-2">
+            <div className="font-bold text-sky-200">
+              {lang === 'sv'
+                ? 'Lösning (denna räknas inte — du får ett nytt tal!):'
+                : 'Solution (this one doesn’t count — you’ll get a new question!):'}
+            </div>
+            <div className="font-mono font-bold text-white">
+              {problem.fullSolution[lang]}
+            </div>
+            <div className="text-xs text-slate-300">
+              {lang === 'sv' ? 'Svar:' : 'Answer:'} x ={' '}
+              {formatMineNumber(problem.answerX)}
+              {problem.twoUnknowns && problem.answerY !== undefined
+                ? `, y = ${formatMineNumber(problem.answerY)}`
+                : ''}
+            </div>
+          </div>
+        )}
+
+        {/* In-App Number Pad */}
+        <MineNumberPad
+          onDigit={handleDigit}
+          onToggleMinus={handleToggleMinus}
+          onBackspace={handleBackspace}
+          disabled={stepStatus !== 'idle'}
+          lang={lang}
+        />
+      </div>
+
+      {/* Fixed Bottom Check / Next Bar */}
+      <div className="fixed bottom-0 left-0 right-0 z-30 backdrop-blur-xl bg-[#070d1d]/95 border-t border-slate-800 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <div className="max-w-2xl mx-auto flex items-center justify-end gap-3">
+          {stepStatus === 'idle' ? (
+            <button
+              type="button"
+              disabled={!canCheck}
+              onClick={handleCheck}
+              className="voxel-btn w-full sm:w-auto min-h-[48px] px-8 py-2.5 rounded-full bg-amber-400 hover:bg-amber-300 disabled:opacity-40 text-slate-950 font-pixel font-extrabold text-base"
+            >
+              {lang === 'sv' ? 'Kontrollera' : 'Check'}
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={handleNextQuestion}
+              className="voxel-btn w-full sm:w-auto min-h-[48px] px-8 py-2.5 rounded-full bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-pixel font-extrabold text-base inline-flex items-center justify-center gap-2"
+            >
+              {stepStatus === 'shown-solution'
+                ? lang === 'sv'
+                  ? 'Nytt tal'
+                  : 'New question'
+                : lang === 'sv'
+                ? 'Nästa'
+                : 'Next'}
+              <ArrowRight className="w-5 h-5" />
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );
