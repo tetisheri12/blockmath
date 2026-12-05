@@ -233,6 +233,21 @@ export interface CodeLogicStep {
   correctChoiceId: string;
 }
 
+export interface NumberLineStep {
+  id: string;
+  type: 'number-line';
+  title: BiText;
+  prompt: BiText;
+  hint: BiText;
+  insight: BiText;
+  codingTip?: BiText;
+  min: number;
+  max: number;
+  startValue: number;
+  targetValue: number;
+  unit: string; // e.g. "°C" or "Y"
+}
+
 export type LessonStep =
   | GridBuilderStep
   | ChestFractionStep
@@ -245,7 +260,8 @@ export type LessonStep =
   | SpeedrunDecimalStep
   | PatternLoopStep
   | CodeBotStep
-  | CodeLogicStep;
+  | CodeLogicStep
+  | NumberLineStep;
 
 export interface Quest {
   id: string;
@@ -263,7 +279,11 @@ export interface Quest {
     | 'repeat'
     | 'bot'
     | 'terminal'
-    | 'cpu';
+    | 'cpu'
+    | 'thermometer'
+    | 'table'
+    | 'cube'
+    | 'skull';
   title: BiText;
   subtitle: BiText;
   lgrTag: BiText;

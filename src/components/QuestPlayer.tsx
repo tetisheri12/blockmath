@@ -38,6 +38,7 @@ import { SpeedrunDecimalWidget } from './widgets/SpeedrunDecimalWidget';
 import { PatternLoopWidget } from './widgets/PatternLoopWidget';
 import { CodeBotWidget, simulateCodeBot } from './widgets/CodeBotWidget';
 import { CodeLogicWidget } from './widgets/CodeLogicWidget';
+import { NumberLineWidget } from './widgets/NumberLineWidget';
 
 interface Props {
   quest: Quest;
@@ -104,6 +105,7 @@ export const QuestPlayer: React.FC<Props> = ({
   const [loopStep, setLoopStep] = useState<number>(1);
   const [botProgram, setBotProgram] = useState<BotCommand[]>([]);
   const [codeChoice, setCodeChoice] = useState<string | null>(null);
+  const [numberLineVal, setNumberLineVal] = useState<number>(0);
 
   const step = quest.steps[stepIdx];
 
@@ -149,6 +151,8 @@ export const QuestPlayer: React.FC<Props> = ({
       setBotProgram([]);
     } else if (s.type === 'code-logic') {
       setCodeChoice(null);
+    } else if (s.type === 'number-line') {
+      setNumberLineVal(s.startValue);
     }
   };
 
@@ -297,6 +301,14 @@ export const QuestPlayer: React.FC<Props> = ({
         : sv
         ? 'Inte riktigt — läs koden rad för rad och kolla snabbregeln ovanför!'
         : 'Not quite — read the code line by line and check the Learn First box above!';
+    } else if (step.type === 'number-line') {
+      return numberLineVal < step.targetValue
+        ? sv
+          ? `Du är på ${numberLineVal}${step.unit}, vilket är för lågt (för långt åt vänster). Gå åt höger mot plus!`
+          : `You’re at ${numberLineVal}${step.unit}, which is too low (too far left). Move right toward positive!`
+        : sv
+        ? `Du är på ${numberLineVal > 0 ? `+${numberLineVal}` : numberLineVal}${step.unit}, vilket är för högt (för långt åt höger). Gå åt vänster mot minus!`
+        : `You’re at ${numberLineVal > 0 ? `+${numberLineVal}` : numberLineVal}${step.unit}, which is too high (too far right). Move left toward negative!`;
     }
     return UI_TEXT.tryAgain[lang];
   };
@@ -370,6 +382,8 @@ export const QuestPlayer: React.FC<Props> = ({
       ok = sim.reachedTarget;
     } else if (step.type === 'code-logic') {
       ok = codeChoice === step.correctChoiceId;
+    } else if (step.type === 'number-line') {
+      ok = numberLineVal === step.targetValue;
     }
 
     setStatus(ok ? 'correct' : 'wrong');
@@ -792,6 +806,19 @@ export const QuestPlayer: React.FC<Props> = ({
                 selectedId={codeChoice}
                 onSelect={(id) => {
                   setCodeChoice(id);
+                  if (status === 'wrong') setStatus('idle');
+                }}
+                disabled={status === 'correct'}
+              />
+            )}
+
+            {step.type === 'number-line' && (
+              <NumberLineWidget
+                step={step}
+                lang={lang}
+                value={numberLineVal}
+                onChange={(next) => {
+                  setNumberLineVal(next);
                   if (status === 'wrong') setStatus('idle');
                 }}
                 disabled={status === 'correct'}

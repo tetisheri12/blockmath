@@ -1,7 +1,7 @@
 import { BiText } from '../types';
 
 export interface RealmLore {
-  id: 'overworld' | 'market' | 'citadel' | 'codelab' | 'grade6';
+  id: 'overworld' | 'market' | 'citadel' | 'codelab' | 'grade6' | 'chapter2';
   name: BiText;
   tagline: BiText;
   loreStory: BiText;
@@ -91,6 +91,22 @@ export const REALM_LORE: RealmLore[] = [
     accent: 'amber',
     badgeColor: 'text-amber-300 bg-amber-500/20 border-amber-400/50',
     questIds: ['grade6-algebra', 'grade6-percent-scale', 'grade6-angles-procode'],
+  },
+  {
+    id: 'chapter2',
+    name: { sv: 'Kapitel 2: Den Skenande Loopen', en: 'Chapter 2: The Runaway Loop' },
+    tagline: {
+      sv: 'Alla väktare samlas för att stoppa Glitchens oändliga while(true)-loop!',
+      en: 'All Guardians unite to stop The Glitch’s infinite while(true) loop!',
+    },
+    loreStory: {
+      sv: 'Kip, Luna, Ek och Byte behöver din hjälp med negativa tal, tabeller, median, volym och enheter — innan du möter själva Glitchen i slutstriden!',
+      en: 'Kip, Luna, Oak, and Byte need your help with negative numbers, data tables, median, volume, and units — before you face The Glitch itself in the final boss battle!',
+    },
+    guardian: { sv: 'Slutboss: THE GLITCH (while true)', en: 'Final Boss: THE GLITCH (while true)' },
+    accent: 'rose',
+    badgeColor: 'text-rose-300 bg-rose-500/20 border-rose-400/50',
+    questIds: ['frost-negatives', 'data-vault', 'master-measurements', 'boss-runaway-loop'],
   },
 ];
 

@@ -2097,4 +2097,580 @@ export const QUESTS: Quest[] = [
       },
     ],
   },
+  // ==================== CHAPTER 2: THE RUNAWAY LOOP ====================
+  {
+    id: 'frost-negatives',
+    theme: 'sky',
+    icon: 'thermometer',
+    title: { sv: 'Kap 2: Iskristallerna (Negativa tal)', en: 'Ch 2: Frost Caverns (Negative Numbers)' },
+    subtitle: {
+      sv: 'Väktaren Kip behöver hjälp i isgrottan! Styr termometern under noll på tallinjen.',
+      en: 'Guardian Kip needs help in the Frost Caverns! Master temperatures below zero on the number line.',
+    },
+    lgrTag: { sv: 'Negativa tal • Kap 2', en: 'Negative Numbers • Ch 2' },
+    codingBridge: { sv: 'Heltal under 0 & koordinater', en: 'Signed integers & Y-depth' },
+    vocab: [
+      { sv: 'Negativa tal', en: 'Negative numbers' },
+      { sv: 'Tallinje', en: 'Number line' },
+      { sv: 'Skillnad', en: 'Difference' },
+    ],
+    emeraldReward: 90,
+    steps: [
+      {
+        id: 'fn-1',
+        type: 'number-line',
+        title: { sv: 'Kips frusna termometer', en: 'Kip’s Frozen Thermometer' },
+        prompt: {
+          sv: 'Väktaren Kip ropar: "Glitchen frös vår generator! Temperaturen är +3°C och faller med 7 grader. Var hamnar vi?"',
+          en: 'Guardian Kip calls out: "The Glitch froze our generator! It’s +3°C and drops by 7 degrees. Where do we land?"',
+        },
+        hint: {
+          sv: 'Börja på +3. Gå 3 steg ner till 0, och sedan 4 steg till under noll → -4°C!',
+          en: 'Start at +3. Go 3 steps down to 0, then 4 more steps below zero → -4°C!',
+        },
+        insight: {
+          sv: '3 - 7 = -4°C! När du subtraherar mer än du har, passerar du 0 in i de negativa talen.',
+          en: '3 - 7 = -4°C! Whenever you subtract more than you have, you cross 0 into negative numbers.',
+        },
+        min: -12,
+        max: 12,
+        startValue: 3,
+        targetValue: -4,
+        unit: '°C',
+      },
+      {
+        id: 'fn-2',
+        type: 'number-line',
+        title: { sv: 'Tänd facklorna! (+9 grader)', en: 'Light the Torches! (+9 degrees)' },
+        prompt: {
+          sv: 'Nu är det -6°C i grottan. Du placerar ut lava-facklor så temperaturen stiger med 9 grader. Ställ in nya temperaturen!',
+          en: 'Now it’s -6°C in the cavern. You place lava torches and the temperature rises by 9 degrees. Set the new temperature!',
+        },
+        hint: {
+          sv: 'Från -6 upp till 0 är 6 steg. Du har 3 steg kvar att gå åt höger → +3°C!',
+          en: 'From -6 up to 0 is 6 steps. You have 3 steps left to go right → +3°C!',
+        },
+        insight: {
+          sv: '-6 + 9 = +3°C! Att dela upp hoppet vid 0 gör negativa tal superenkla att räkna i huvudet.',
+          en: '-6 + 9 = +3°C! Splitting the jump at 0 makes negative number mental math super easy.',
+        },
+        min: -12,
+        max: 12,
+        startValue: -6,
+        targetValue: 3,
+        unit: '°C',
+      },
+      {
+        id: 'fn-3',
+        type: 'number-line',
+        title: { sv: 'Djupare ner i gruvan (Y-djup)', en: 'Deeper Underground (Y-Depth)' },
+        prompt: {
+          sv: 'I Minecraft går gruvor under Y = 0! Du står på Y = -3 och gräver 8 block rakt ner. Vilken Y-nivå hamnar du på?',
+          en: 'In Minecraft, deep caves go below Y = 0! You stand at Y = -3 and dig 8 blocks straight down. What Y-level do you reach?',
+        },
+        hint: {
+          sv: 'Börja på -3 och gå 8 steg längre åt vänster (minus): -3 - 8 = ?',
+          en: 'Start at -3 and move 8 steps further left (more negative): -3 - 8 = ?',
+        },
+        insight: {
+          sv: '-3 - 8 = -11! Två steg åt minus-hållet lägger ihop djupet: 3 + 8 = 11 block under noll.',
+          en: '-3 - 8 = -11! Moving further negative adds the depths together: 3 + 8 = 11 blocks below zero.',
+        },
+        codingTip: {
+          sv: 'I spelkod kan Y-koordinater och temperaturer vara negativa heltal (signed integers) ända ner till -64 i Minecraft!',
+          en: 'In game code, Y-coordinates and temperatures are signed integers — going all the way down to Y = -64 in Minecraft!',
+        },
+        min: -12,
+        max: 12,
+        startValue: -3,
+        targetValue: -11,
+        unit: '',
+      },
+      {
+        id: 'fn-4',
+        type: 'code-logic',
+        title: { sv: 'Vilken grotta är kallast?', en: 'Which Cavern Is Coldest?' },
+        prompt: {
+          sv: 'Kips sensor visar fyra temperaturer: -9°C, -2°C, +1°C och -12°C. Vilken temperatur är ALLRA KALLAST (minsta talet)?',
+          en: 'Kip’s sensor shows four readings: -9°C, -2°C, +1°C, and -12°C. Which temperature is the COLDEST (smallest number)?',
+        },
+        hint: {
+          sv: 'Ju längre åt vänster på tallinjen (längre under 0), desto mindre och kallare är talet!',
+          en: 'The further left on the number line (further below 0), the smaller and colder the number!',
+        },
+        insight: {
+          sv: '-12°C är mindre än -9°C och -2°C! Kom ihåg: -12 < -9 < -2 < +1.',
+          en: '-12°C is smaller than -9°C and -2°C! Remember: -12 < -9 < -2 < +1.',
+        },
+        conceptCard: {
+          title: { sv: 'Jämföra negativa tal', en: 'Comparing Negative Numbers' },
+          bullets: [
+            { sv: 'På tallinjen ligger mindre tal alltid längre till vänster.', en: 'On a number line, smaller numbers are always further left.' },
+            { sv: '-10 är kallare (mindre) än -2!', en: '-10 is colder (smaller) than -2!' },
+          ],
+        },
+        codeLines: [
+          'Cave A:  -9°C',
+          'Cave B:  -2°C',
+          'Cave C:  +1°C',
+          'Cave D: -12°C',
+        ],
+        questionLabel: { sv: 'Vilken grotta är kallast?', en: 'Which cave is coldest?' },
+        choices: [
+          { id: 'A', label: { sv: 'Cave A (-9°C)', en: 'Cave A (-9°C)' } },
+          { id: 'B', label: { sv: 'Cave B (-2°C)', en: 'Cave B (-2°C)' } },
+          { id: 'C', label: { sv: 'Cave C (+1°C)', en: 'Cave C (+1°C)' } },
+          { id: 'D', label: { sv: 'Cave D (-12°C)', en: 'Cave D (-12°C)' } },
+        ],
+        correctChoiceId: 'D',
+      },
+    ],
+  },
+  {
+    id: 'data-vault',
+    theme: 'indigo',
+    icon: 'table',
+    title: { sv: 'Kap 2: Datakammaren (Tabeller & Median)', en: 'Ch 2: Data Vault (Tables, Median & Mode)' },
+    subtitle: {
+      sv: 'Handlaren Luna behöver hjälp att läsa handelstabeller och hitta median & typvärde!',
+      en: 'Merchant Luna needs help reading village trade tables and finding median & mode!',
+    },
+    lgrTag: { sv: 'Statistik & Tabeller • Kap 2', en: 'Stats & Tables • Ch 2' },
+    codingBridge: { sv: 'Tabeller, sortering & dataanalys', en: 'Data tables & sorting' },
+    vocab: [
+      { sv: 'Tabell', en: 'Table' },
+      { sv: 'Typvärde', en: 'Mode' },
+      { sv: 'Sortera', en: 'Sort' },
+    ],
+    emeraldReward: 95,
+    steps: [
+      {
+        id: 'dv-1',
+        type: 'code-logic',
+        title: { sv: 'Läs Lunas handelstabell', en: 'Read Luna’s Trade Table' },
+        prompt: {
+          sv: 'Luna visar veckans smaragdförsäljning i tabellen. Hur många FLER smaragder tjänade hon på Lördag än på Tisdag?',
+          en: 'Luna shows this week’s emerald sales in the table. How many MORE emeralds did she earn on Saturday than on Tuesday?',
+        },
+        hint: {
+          sv: 'Läs av Lördag (42) och Tisdag (18) i tabellen. Räkna 42 - 18!',
+          en: 'Read Saturday (42) and Tuesday (18) from the table. Calculate 42 - 18!',
+        },
+        insight: {
+          sv: '42 - 18 = 24 smaragder mer! Att läsa av rätt rad i en tabell och hitta skillnaden är en nyckelkompetens i statistik.',
+          en: '42 - 18 = 24 more emeralds! Reading the right row and finding the difference is a core data skill.',
+        },
+        codeLines: [
+          'Day       | Emeralds',
+          '----------|---------',
+          'Mon / Mån |   25',
+          'Tue / Tis |   18',
+          'Thu / Tor |   31',
+          'Sat / Lör |   42',
+        ],
+        questionLabel: { sv: 'Skillnad mellan Lördag och Tisdag:', en: 'Difference between Saturday and Tuesday:' },
+        choices: [
+          { id: '20', label: { sv: '20 smaragder', en: '20 emeralds' } },
+          { id: '24', label: { sv: '24 smaragder', en: '24 emeralds' } },
+          { id: '26', label: { sv: '26 smaragder', en: '26 emeralds' } },
+          { id: '60', label: { sv: '60 smaragder', en: '60 emeralds' } },
+        ],
+        correctChoiceId: '24',
+      },
+      {
+        id: 'dv-2',
+        type: 'code-logic',
+        title: { sv: 'Hitta MEDIANEN', en: 'Find the MEDIAN' },
+        prompt: {
+          sv: 'Fem gruvarbetare hittade 12, 4, 9, 15 och 6 diamanter. Vad är MEDIANEN?',
+          en: 'Five miners found 12, 4, 9, 15, and 6 diamonds. What is the MEDIAN?',
+        },
+        hint: {
+          sv: 'Sortera först från minst till störst: 4, 6, 9, 12, 15. Vilket tal står exakt i mitten?',
+          en: 'Sort from smallest to largest first: 4, 6, 9, 12, 15. Which number is right in the middle?',
+        },
+        insight: {
+          sv: 'När vi sorterar 4, 6, 9, 12, 15 står 9 i mitten — så medianen är 9!',
+          en: 'Sorted: 4, 6, 9, 12, 15 — 9 sits right in the middle, so the median is 9!',
+        },
+        conceptCard: {
+          title: { sv: 'Vad är Median?', en: 'What Is Median?' },
+          bullets: [
+            { sv: 'Sortera ALLTID talen från minst till störst först.', en: 'ALWAYS sort the numbers from smallest to largest first.' },
+            { sv: 'Medianen är talet som hamnar precis i mitten!', en: 'The median is the number right in the middle!' },
+          ],
+        },
+        codeLines: [
+          'Diamonds found: [ 12, 4, 9, 15, 6 ]',
+          'Step 1: Sort smallest → largest',
+          'Step 2: Pick the middle value!',
+        ],
+        questionLabel: { sv: 'Vad är medianen?', en: 'What is the median?' },
+        choices: [
+          { id: '6', label: { sv: '6', en: '6' } },
+          { id: '9', label: { sv: '9', en: '9' } },
+          { id: '12', label: { sv: '12', en: '12' } },
+          { id: '15', label: { sv: '15', en: '15' } },
+        ],
+        correctChoiceId: '9',
+      },
+      {
+        id: 'dv-3',
+        type: 'code-logic',
+        title: { sv: 'Hitta TYPVÄRDET (Mode)', en: 'Find the MODE' },
+        prompt: {
+          sv: 'Här är antalet pilar i 7 kistor: 8, 5, 12, 5, 9, 5, 12. Vad är TYPVÄRDET?',
+          en: 'Here are the arrows in 7 chests: 8, 5, 12, 5, 9, 5, 12. What is the MODE?',
+        },
+        hint: {
+          sv: 'Räkna vilket tal som finns flest gånger i listan!',
+          en: 'Count which number shows up the most times in the list!',
+        },
+        insight: {
+          sv: 'Talet 5 dyker upp hela 3 gånger (12 bara 2 gånger), så typvärdet är 5!',
+          en: '5 appears 3 times (while 12 appears twice), so the mode is 5!',
+        },
+        conceptCard: {
+          title: { sv: 'Vad är Typvärde (Mode)?', en: 'What Is Mode?' },
+          bullets: [
+            { sv: 'Typvärdet är det vanligaste värdet — det som förekommer FLEST gånger!', en: 'Mode is the most common value — the one that appears MOST often!' },
+          ],
+        },
+        codeLines: [
+          'Arrows: [ 8, 5, 12, 5, 9, 5, 12 ]',
+        ],
+        questionLabel: { sv: 'Vad är typvärdet?', en: 'What is the mode?' },
+        choices: [
+          { id: '5', label: { sv: '5', en: '5' } },
+          { id: '8', label: { sv: '8', en: '8' } },
+          { id: '9', label: { sv: '9', en: '9' } },
+          { id: '12', label: { sv: '12', en: '12' } },
+        ],
+        correctChoiceId: '5',
+      },
+      {
+        id: 'dv-4',
+        type: 'code-logic',
+        title: { sv: 'Jämför Medelvärde vs Median', en: 'Mean vs. Median' },
+        prompt: {
+          sv: 'Fyra dagar hittade du 2, 2, 3, 3 smaragder — men dag 5 hittade du en jätteskatt med 40! Vad blir MEDIANEN av [2, 2, 3, 3, 40]?',
+          en: 'Four days you found 2, 2, 3, 3 emeralds — then on day 5 you hit a jackpot of 40! What is the MEDIAN of [2, 2, 3, 3, 40]?',
+        },
+        hint: {
+          sv: 'Talen är redan sorterade: 2, 2, 3, 3, 40. Vilket tal står i mitten?',
+          en: 'The list is already sorted: 2, 2, 3, 3, 40. Which number is in the middle?',
+        },
+        insight: {
+          sv: 'Medianen är 3 (medan medelvärdet blir 10 på grund av 40!). Medianen påverkas inte av enstaka extremvärden!',
+          en: 'The median is 3 (even though the mean jumps to 10 because of 40!). Median ignores extreme outliers!',
+        },
+        codeLines: [
+          'Hauls: [ 2, 2, 3, 3, 40 ]',
+          'Mean (medelvärde) = 50 / 5 = 10',
+          'Median = ?',
+        ],
+        questionLabel: { sv: 'Vad är medianen?', en: 'What is the median?' },
+        choices: [
+          { id: '2', label: { sv: '2', en: '2' } },
+          { id: '3', label: { sv: '3', en: '3' } },
+          { id: '10', label: { sv: '10', en: '10' } },
+          { id: '40', label: { sv: '40', en: '40' } },
+        ],
+        correctChoiceId: '3',
+      },
+    ],
+  },
+  {
+    id: 'master-measurements',
+    theme: 'emerald',
+    icon: 'cube',
+    title: { sv: 'Kap 2: Byggmästarens Mått (Volym & Enheter)', en: 'Ch 2: Master Measurements (Volume & Units)' },
+    subtitle: {
+      sv: 'Byggmästare Ek ska laga fyrens kupol! Räkna 3D-volym, omvandla enheter, tid och avrundning.',
+      en: 'Master Builder Oak is repairing the Beacon Dome! Master 3D volume, unit conversion, time & rounding.',
+    },
+    lgrTag: { sv: 'Volym & Enheter • Kap 2', en: 'Volume & Units • Ch 2' },
+    codingBridge: { sv: '3D-volym & tidsenheter', en: '3D volumes & time units' },
+    vocab: [
+      { sv: 'Volym (l × b × h)', en: 'Volume (l × w × h)' },
+      { sv: 'Enhetsomvandling', en: 'Unit conversion' },
+      { sv: 'Avrundning', en: 'Rounding' },
+    ],
+    emeraldReward: 100,
+    steps: [
+      {
+        id: 'mm-1',
+        type: 'code-logic',
+        title: { sv: '3D-Volym av ett smaragdblock', en: '3D Volume of an Emerald Vault' },
+        prompt: {
+          sv: 'Byggmästare Ek bygger en solid kuboid som är 4 block lång, 3 block bred och 2 block hög. Hur många block går det åt (VOLYMEN)?',
+          en: 'Master Builder Oak builds a solid vault 4 blocks long, 3 blocks wide, and 2 blocks tall. How many blocks total (VOLUME)?',
+        },
+        hint: {
+          sv: 'Ett lager (botten) har 4 × 3 = 12 block. Två lager på höjden blir 12 × 2!',
+          en: 'One floor layer has 4 × 3 = 12 blocks. Two layers high is 12 × 2!',
+        },
+        insight: {
+          sv: '4 × 3 × 2 = 24 kubikblock! Volym är helt enkelt Area (längd × bredd) gånger höjden.',
+          en: '4 × 3 × 2 = 24 cubic blocks! Volume is simply floor Area (length × width) times height.',
+        },
+        conceptCard: {
+          title: { sv: '3D-Volymformeln', en: '3D Volume Formula' },
+          bullets: [
+            { sv: 'Volym = längd × bredd × höjd', en: 'Volume = length × width × height' },
+          ],
+        },
+        codeLines: [
+          'length = 4 blocks',
+          'width  = 3 blocks',
+          'height = 2 blocks',
+          'volume = length * width * height',
+        ],
+        questionLabel: { sv: 'Vad blir volymen?', en: 'What is the volume?' },
+        choices: [
+          { id: '9', label: { sv: '9 block', en: '9 blocks' } },
+          { id: '14', label: { sv: '14 block', en: '14 blocks' } },
+          { id: '24', label: { sv: '24 block', en: '24 blocks' } },
+          { id: '32', label: { sv: '32 block', en: '32 blocks' } },
+        ],
+        correctChoiceId: '24',
+      },
+      {
+        id: 'mm-2',
+        type: 'code-logic',
+        title: { sv: 'Omvandla kilometer till meter', en: 'Convert Kilometers to Meters' },
+        prompt: {
+          sv: 'Tågrälsen mellan Övervärlden och Citadellet är 2,5 km lång. Hur många METER (m) räls behöver Ek?',
+          en: 'The rail track between Overworld and Citadel is 2.5 km long. How many METERS (m) of rail does Oak need?',
+        },
+        hint: {
+          sv: '1 km = 1000 m. Så 2 km = 2000 m och 0,5 km = 500 m!',
+          en: '1 km = 1000 m. So 2 km = 2000 m and 0.5 km = 500 m!',
+        },
+        insight: {
+          sv: '2,5 × 1000 = 2500 meter! "Kilo" betyder alltid tusen (1 km = 1000 m, 1 kg = 1000 g).',
+          en: '2.5 × 1000 = 2500 meters! "Kilo" always means one thousand (1 km = 1000 m, 1 kg = 1000 g).',
+        },
+        conceptCard: {
+          title: { sv: 'Viktiga enheter', en: 'Key Metric Units' },
+          bullets: [
+            { sv: '1 km = 1000 m  •  1 m = 100 cm', en: '1 km = 1000 m  •  1 m = 100 cm' },
+            { sv: '1 kg = 1000 g  •  1 timme = 60 min', en: '1 kg = 1000 g  •  1 hour = 60 min' },
+          ],
+        },
+        codeLines: [
+          'trackKm = 2.5 km',
+          '1 km = 1000 m',
+          'trackMeters = ?',
+        ],
+        questionLabel: { sv: 'Hur många meter är 2,5 km?', en: 'How many meters is 2.5 km?' },
+        choices: [
+          { id: '250', label: { sv: '250 m', en: '250 m' } },
+          { id: '2050', label: { sv: '2050 m', en: '2050 m' } },
+          { id: '2500', label: { sv: '2500 m', en: '2500 m' } },
+          { id: '25000', label: { sv: '25000 m', en: '25000 m' } },
+        ],
+        correctChoiceId: '2500',
+      },
+      {
+        id: 'mm-3',
+        type: 'code-logic',
+        title: { sv: 'Tidräkning: Timmar & Minuter', en: 'Time Math: Hours & Minutes' },
+        prompt: {
+          sv: 'Att laga kupolen tar 2 timmar och 35 minuter. Hur många MINUTER är det totalt?',
+          en: 'Repairing the dome takes 2 hours and 35 minutes. How many MINUTES is that in total?',
+        },
+        hint: {
+          sv: '2 timmar = 2 × 60 = 120 minuter. Lägg till 35 minuter!',
+          en: '2 hours = 2 × 60 = 120 minutes. Add 35 minutes!',
+        },
+        insight: {
+          sv: '120 + 35 = 155 minuter! Timmar går i 60-steg (inte 100-steg!).',
+          en: '120 + 35 = 155 minutes! Hours count in 60s (not 100s!).',
+        },
+        codeLines: [
+          'hours = 2',
+          'extraMinutes = 35',
+          'totalMinutes = hours * 60 + extraMinutes',
+        ],
+        questionLabel: { sv: 'Hur många minuter totalt?', en: 'Total minutes?' },
+        choices: [
+          { id: '135', label: { sv: '135 min', en: '135 min' } },
+          { id: '155', label: { sv: '155 min', en: '155 min' } },
+          { id: '165', label: { sv: '165 min', en: '165 min' } },
+          { id: '235', label: { sv: '235 min', en: '235 min' } },
+        ],
+        correctChoiceId: '155',
+      },
+      {
+        id: 'mm-4',
+        type: 'code-logic',
+        title: { sv: 'Avrunda till närmaste hundratal', en: 'Round to Nearest Hundred' },
+        prompt: {
+          sv: 'Ek beställer 468 stenblock, men stenbrottet säljer bara hela hundratal. Vad blir 468 avrundat till närmaste hundratal (100)?',
+          en: 'Oak needs 468 stone blocks, and the quarry sells in hundreds. What is 468 rounded to the nearest hundred (100)?',
+        },
+        hint: {
+          sv: 'Kolla tiotalssiffran (6). Eftersom 6 är 5 eller mer avrundar vi UPPÅT!',
+          en: 'Check the tens digit (6). Since 6 is 5 or more, round UP!',
+        },
+        insight: {
+          sv: '468 ligger närmare 500 än 400 — så svaret är 500!',
+          en: '468 is closer to 500 than 400 — so it rounds to 500!',
+        },
+        codeLines: [
+          'blocks = 468',
+          'roundToNearest(blocks, 100) → ?',
+        ],
+        questionLabel: { sv: '468 avrundat till närmaste hundratal:', en: '468 rounded to nearest hundred:' },
+        choices: [
+          { id: '400', label: { sv: '400', en: '400' } },
+          { id: '460', label: { sv: '460', en: '460' } },
+          { id: '470', label: { sv: '470', en: '470' } },
+          { id: '500', label: { sv: '500', en: '500' } },
+        ],
+        correctChoiceId: '500',
+      },
+    ],
+  },
+  {
+    id: 'boss-runaway-loop',
+    theme: 'rose',
+    icon: 'skull',
+    title: { sv: 'FINALBOSS: Den Skenande Loopen!', en: 'FINAL BOSS: The Runaway Loop!' },
+    subtitle: {
+      sv: 'Alla väktare samlas! Besegra Glitchen genom att knäcka 4 sköldar av matte och kod!',
+      en: 'All Guardians unite! Defeat The Glitch by shattering 4 shields of math and code!',
+    },
+    lgrTag: { sv: 'Slutboss • Kap 2', en: 'Final Boss • Ch 2' },
+    codingBridge: { sv: 'Stoppa oändliga loopar (while)', en: 'Fixing infinite loops' },
+    vocab: [
+      { sv: 'Oändlig loop', en: 'Infinite loop' },
+      { sv: 'Stoppvillkor', en: 'Stop condition' },
+      { sv: 'Slutboss', en: 'Final Boss' },
+    ],
+    emeraldReward: 150,
+    steps: [
+      {
+        id: 'boss-1',
+        type: 'number-line',
+        title: { sv: 'Sköld 1: Kyl ner Glitch-kärnan!', en: 'Shield 1: Cool the Glitch Core!' },
+        prompt: {
+          sv: 'THE GLITCH vrålar! Kärnan är på +6°C. Kip ropar: "Sänk den med exakt 11 grader för att frysa första skölden!"',
+          en: 'THE GLITCH roars! Its core is at +6°C. Kip shouts: "Drop it by exactly 11 degrees to shatter Shield 1!"',
+        },
+        hint: {
+          sv: '6 - 11: Gå 6 steg ner till 0, och 5 steg till under noll → -5°C!',
+          en: '6 - 11: Go 6 steps down to 0, then 5 more below zero → -5°C!',
+        },
+        insight: {
+          sv: 'BOOM! 6 - 11 = -5°C! Sköld 1 är krossad!',
+          en: 'BOOM! 6 - 11 = -5°C! Shield 1 shattered!',
+        },
+        min: -12,
+        max: 12,
+        startValue: 6,
+        targetValue: -5,
+        unit: '°C',
+      },
+      {
+        id: 'boss-2',
+        type: 'code-logic',
+        title: { sv: 'Sköld 2: Obsidian-barriären', en: 'Shield 2: Obsidian Volume Barrier' },
+        prompt: {
+          sv: 'Byggmästare Ek skannar barriären: den är 5 block lång, 3 block bred och 4 block hög. Hur många block måste sprängas?',
+          en: 'Master Builder Oak scans the barrier: 5 blocks long, 3 blocks wide, and 4 blocks tall. How many blocks must be blasted?',
+        },
+        hint: {
+          sv: 'Räkna volymen: 5 × 3 = 15, sedan 15 × 4!',
+          en: 'Calculate volume: 5 × 3 = 15, then 15 × 4!',
+        },
+        insight: {
+          sv: '5 × 3 × 4 = 60 block! Sköld 2 sprängdes i bitar!',
+          en: '5 × 3 × 4 = 60 blocks! Shield 2 blasted apart!',
+        },
+        codeLines: [
+          'shieldLength = 5',
+          'shieldWidth  = 3',
+          'shieldHeight = 4',
+          'totalBlocks  = 5 * 3 * 4',
+        ],
+        questionLabel: { sv: 'Hur många block i Sköld 2?', en: 'How many blocks in Shield 2?' },
+        choices: [
+          { id: '12', label: { sv: '12 block', en: '12 blocks' } },
+          { id: '35', label: { sv: '35 block', en: '35 blocks' } },
+          { id: '60', label: { sv: '60 block', en: '60 blocks' } },
+          { id: '75', label: { sv: '75 block', en: '75 blocks' } },
+        ],
+        correctChoiceId: '60',
+      },
+      {
+        id: 'boss-3',
+        type: 'code-bot',
+        title: { sv: 'Sköld 3: Kodroboten Byte till knappen!', en: 'Shield 3: Pilot Byte to the Kill-Switch!' },
+        prompt: {
+          sv: 'Väktaren Byte gör sig redo! Styr kodroboten runt Glitch-lavan fram till avstängningsdiamanten med max 4 block!',
+          en: 'Guardian Byte is ready! Pilot the Code Agent around the Glitch lava to the kill-switch diamond in 4 blocks or less!',
+        },
+        hint: {
+          sv: 'Testa: repeat(2): move(), turnRight(), repeat(3): move()!',
+          en: 'Try: repeat(2): move(), turnRight(), repeat(3): move()!',
+        },
+        insight: {
+          sv: 'Sköld 3 nere! Nu är bara själva den oändliga loopen kvar!',
+          en: 'Shield 3 is down! Only the Runaway Loop itself remains!',
+        },
+        rows: 4,
+        cols: 4,
+        startPos: [0, 0],
+        startDir: 0,
+        targetPos: [3, 2],
+        lava: [
+          [1, 0],
+          [1, 1],
+          [2, 1],
+          [0, 3],
+        ],
+        allowedCommands: ['FWD', 'FWD_2', 'FWD_3', 'RIGHT', 'LEFT'],
+        maxBlocks: 4,
+      },
+      {
+        id: 'boss-4',
+        type: 'code-logic',
+        title: { sv: 'SISTA SLAGET: Stoppa while (true)!', en: 'FINAL STRIKE: Stop while (true)!' },
+        prompt: {
+          sv: 'Glitchen snurrar för evigt med `while (true)`! Vilken rad kod lägger till ett STOPPVILLKOR så loopen stannar när alla 16 kristaller är tända?',
+          en: 'The Glitch spins forever with `while (true)`! Which line adds a STOP CONDITION so the loop stops once all 16 crystals are lit?',
+        },
+        hint: {
+          sv: 'Vi vill stoppa loopen (break) NÄR crystals >= 16!',
+          en: 'We want to break out of the loop WHEN crystals >= 16!',
+        },
+        insight: {
+          sv: 'SEGER!! `if (crystals >= 16) break;` stoppade den skenande loopen! Du och Professor Voxel har räddat hela Voxelvärlden!',
+          en: 'VICTORY!! `if (crystals >= 16) break;` stopped the Runaway Loop! You and Professor Voxel saved the entire Voxelverse!',
+        },
+        conceptCard: {
+          title: { sv: 'Hur man stoppar en oändlig loop', en: 'Stopping an Infinite Loop' },
+          bullets: [
+            { sv: 'while (true) körs för evigt tills datorn träffar kommandot break;.', en: 'while (true) runs forever until the computer hits the break; command.' },
+          ],
+        },
+        codeLines: [
+          'while (true) {',
+          '  spinGlitchStorm();',
+          '  // ADD STOP CONDITION HERE',
+          '}',
+        ],
+        questionLabel: { sv: 'Vilken rad stoppar Glitchen?', en: 'Which line stops The Glitch?' },
+        choices: [
+          { id: 'fix', label: { sv: 'if (crystals >= 16) break;', en: 'if (crystals >= 16) break;' } },
+          { id: 'more', label: { sv: 'crystals = 0;', en: 'crystals = 0;' } },
+          { id: 'spin', label: { sv: 'spinGlitchStorm();', en: 'spinGlitchStorm();' } },
+          { id: 'never', label: { sv: 'if (false) break;', en: 'if (false) break;' } },
+        ],
+        correctChoiceId: 'fix',
+      },
+    ],
+  },
 ];

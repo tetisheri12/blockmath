@@ -19,11 +19,14 @@ import {
   Play,
   Repeat,
   Scale,
+  Skull,
   Sparkles,
   Store,
   Swords,
+  Table2,
   Target,
   Terminal,
+  Thermometer,
   Trophy,
   Zap,
 } from 'lucide-react';
@@ -163,6 +166,21 @@ const REALMS = [
     },
     questIds: ['grade6-algebra', 'grade6-percent-scale', 'grade6-angles-procode'],
   },
+  {
+    id: 'chapter2',
+    short: { sv: '6. Kap 2: Slutboss!', en: '6. Ch 2: Final Boss!' },
+    title: { sv: 'Kapitel 2: Den Skenande Loopen', en: 'Chapter 2: The Runaway Loop' },
+    desc: {
+      sv: 'Negativa tal, tabeller, median/typvärde, 3D-volym, enheter & Slutbossen mot Glitchen!',
+      en: 'Negative numbers, tables, median/mode, 3D volume, units & Final Boss against The Glitch!',
+    },
+    questIds: [
+      'frost-negatives',
+      'data-vault',
+      'master-measurements',
+      'boss-runaway-loop',
+    ],
+  },
 ];
 
 const QuestIcon: React.FC<{ icon: Quest['icon'] }> = ({ icon }) => {
@@ -178,6 +196,10 @@ const QuestIcon: React.FC<{ icon: Quest['icon'] }> = ({ icon }) => {
   if (icon === 'bot') return <Bot className="w-5 h-5" />;
   if (icon === 'cpu') return <Cpu className="w-5 h-5" />;
   if (icon === 'terminal') return <Terminal className="w-5 h-5" />;
+  if (icon === 'thermometer') return <Thermometer className="w-5 h-5" />;
+  if (icon === 'table') return <Table2 className="w-5 h-5" />;
+  if (icon === 'cube') return <Box className="w-5 h-5" />;
+  if (icon === 'skull') return <Skull className="w-5 h-5" />;
   return <Scale className="w-5 h-5" />;
 };
 
@@ -446,7 +468,7 @@ export const QuestHub: React.FC<Props> = ({
               onClick={onSwitchToMap}
               className="text-xs font-bold text-sky-300 hover:text-sky-200 inline-flex items-center gap-1"
             >
-              {lang === 'sv' ? 'Alla 5 riken' : 'All 5 Realms'}
+              {lang === 'sv' ? 'Alla 6 riken' : 'All 6 Realms'}
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
