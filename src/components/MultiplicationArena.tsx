@@ -540,7 +540,7 @@ export const MultiplicationArena: React.FC<Props> = ({
               clearTimers();
               setView('lobby');
             }}
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-300 hover:text-white"
+            className="min-h-[44px] px-3 rounded-xl inline-flex items-center gap-1.5 text-sm sm:text-base font-bold text-slate-200 hover:text-white hover:bg-slate-800/60"
           >
             <ArrowLeft className="w-4 h-4" />
             {lang === 'sv' ? 'Avsluta' : 'Quit'}
@@ -590,10 +590,88 @@ export const MultiplicationArena: React.FC<Props> = ({
             </span>
           </div>
 
-          {/* Visual Minecraft Block Array Hint */}
+          {/* Answer Input: Multiple Choice OR Type (stays in fixed position — never pushed by hint!) */}
+          {inputStyle === 'choices' ? (
+            <div className="grid grid-cols-2 gap-3 w-full max-w-md">
+              {question.choices.map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  onClick={() => submitAnswer(c)}
+                  className={`voxel-btn min-h-[60px] py-4 rounded-2xl border-2 font-pixel text-2xl font-bold transition-all ${
+                    feedback === 'correct' && c === question.answer
+                      ? 'bg-emerald-500 border-emerald-200 text-slate-950 shadow-block-emerald'
+                      : 'bg-slate-800 hover:bg-slate-700 border-slate-600 text-white shadow-block-sm'
+                  }`}
+                >
+                  {c}
+                </button>
+              ))}
+            </div>
+          ) : (
+            <form
+              onSubmit={handleTypeSubmit}
+              className="flex items-center gap-3 w-full max-w-xs"
+            >
+              <input
+                ref={inputRef}
+                type="number"
+                inputMode="numeric"
+                autoFocus
+                value={typed}
+                onChange={(e) => {
+                  setTyped(e.target.value);
+                  if (feedback === 'wrong') setFeedback('idle');
+                }}
+                placeholder="?"
+                className="w-full min-h-[52px] px-4 py-3 rounded-xl bg-slate-950 border-2 border-slate-700 focus:border-amber-400 outline-none font-pixel text-2xl text-center text-white"
+              />
+              <button
+                type="submit"
+                className="voxel-btn min-h-[52px] px-5 py-3 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold shadow-block-emerald"
+              >
+                OK
+              </button>
+            </form>
+          )}
+
+          {/* Feedback + Hint Row */}
+          <div className="flex flex-wrap items-center justify-between gap-2 w-full pt-2 border-t border-slate-800">
+            <button
+              type="button"
+              onClick={() => setShowVisualHint((v) => !v)}
+              className="min-h-[44px] px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 text-sm font-bold inline-flex items-center gap-1.5"
+            >
+              <Lightbulb className="w-4 h-4" />
+              {showVisualHint
+                ? lang === 'sv'
+                  ? 'Dölj block'
+                  : 'Hide Blocks'
+                : lang === 'sv'
+                ? 'Visa block-knep'
+                : 'Show Block Visual'}
+            </button>
+
+            {feedback === 'correct' && (
+              <span className="inline-flex items-center gap-1.5 text-emerald-400 font-bold text-sm sm:text-base">
+                <CheckCircle2 className="w-5 h-5" />
+                {lang === 'sv' ? 'Helt rätt!' : 'Spot on!'}
+              </span>
+            )}
+            {feedback === 'wrong' && (
+              <span className="inline-flex items-center gap-1.5 text-rose-300 font-bold text-sm sm:text-base">
+                <XCircle className="w-5 h-5" />
+                {lang === 'sv'
+                  ? 'Testa igen! Kolla blocken nedan.'
+                  : 'Try again! Check the blocks below.'}
+              </span>
+            )}
+          </div>
+
+          {/* Visual Minecraft Block Array Hint — placed BELOW buttons so buttons NEVER shift! */}
           {showVisualHint && (
             <div className="w-full p-4 rounded-2xl bg-slate-950/80 border border-amber-400/40 flex flex-col items-center gap-3">
-              <div className="text-xs font-bold text-amber-300 text-center">
+              <div className="text-sm font-bold text-amber-200 text-center">
                 {showSplitTrick
                   ? lang === 'sv'
                     ? `Smart knep: (${splitA} × ${question.b}) + (${restA} × ${question.b}) = ${splitA * question.b} + ${restA * question.b}`
@@ -623,84 +701,6 @@ export const MultiplicationArena: React.FC<Props> = ({
               </div>
             </div>
           )}
-
-          {/* Answer Input: Multiple Choice OR Type */}
-          {inputStyle === 'choices' ? (
-            <div className="grid grid-cols-2 gap-3 w-full max-w-md">
-              {question.choices.map((c) => (
-                <button
-                  key={c}
-                  type="button"
-                  onClick={() => submitAnswer(c)}
-                  className={`voxel-btn py-4 rounded-2xl border-2 font-pixel text-2xl font-bold transition-all ${
-                    feedback === 'correct' && c === question.answer
-                      ? 'bg-emerald-600 border-emerald-200 text-white shadow-block-emerald'
-                      : 'bg-slate-800 hover:bg-slate-700 border-slate-600 text-white shadow-block-sm'
-                  }`}
-                >
-                  {c}
-                </button>
-              ))}
-            </div>
-          ) : (
-            <form
-              onSubmit={handleTypeSubmit}
-              className="flex items-center gap-3 w-full max-w-xs"
-            >
-              <input
-                ref={inputRef}
-                type="number"
-                inputMode="numeric"
-                autoFocus
-                value={typed}
-                onChange={(e) => {
-                  setTyped(e.target.value);
-                  if (feedback === 'wrong') setFeedback('idle');
-                }}
-                placeholder="?"
-                className="w-full px-4 py-3 rounded-xl bg-slate-950 border-2 border-slate-700 focus:border-amber-400 outline-none font-pixel text-2xl text-center text-white"
-              />
-              <button
-                type="submit"
-                className="voxel-btn px-5 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold shadow-block-emerald"
-              >
-                OK
-              </button>
-            </form>
-          )}
-
-          {/* Feedback + Hint Row */}
-          <div className="flex items-center justify-between w-full pt-2 border-t border-slate-800">
-            <button
-              type="button"
-              onClick={() => setShowVisualHint((v) => !v)}
-              className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 text-xs font-bold inline-flex items-center gap-1.5"
-            >
-              <Lightbulb className="w-4 h-4" />
-              {showVisualHint
-                ? lang === 'sv'
-                  ? 'Dölj block'
-                  : 'Hide Blocks'
-                : lang === 'sv'
-                ? 'Visa block-knep'
-                : 'Show Block Visual'}
-            </button>
-
-            {feedback === 'correct' && (
-              <span className="inline-flex items-center gap-1.5 text-emerald-400 font-bold text-sm">
-                <CheckCircle2 className="w-5 h-5" />
-                {lang === 'sv' ? 'Helt rätt!' : 'Spot on!'}
-              </span>
-            )}
-            {feedback === 'wrong' && (
-              <span className="inline-flex items-center gap-1.5 text-rose-400 font-bold text-sm">
-                <XCircle className="w-5 h-5" />
-                {lang === 'sv'
-                  ? 'Testa igen! Kolla blocken ovan.'
-                  : 'Try again! Check the blocks above.'}
-              </span>
-            )}
-          </div>
         </div>
       </div>
     );
@@ -713,7 +713,7 @@ export const MultiplicationArena: React.FC<Props> = ({
         <button
           type="button"
           onClick={onExit}
-          className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-300 hover:text-white"
+          className="min-h-[44px] px-3 rounded-xl inline-flex items-center gap-1.5 text-sm sm:text-base font-bold text-slate-200 hover:text-white hover:bg-slate-800/60"
         >
           <ArrowLeft className="w-4 h-4" />
           {lang === 'sv' ? 'Tillbaka till kartan' : 'Back to Quest Map'}
@@ -722,7 +722,7 @@ export const MultiplicationArena: React.FC<Props> = ({
         <button
           type="button"
           onClick={() => setView('map')}
-          className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-emerald-300 text-xs font-bold inline-flex items-center gap-1.5"
+          className="min-h-[44px] px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-emerald-300 text-sm font-bold inline-flex items-center gap-1.5"
         >
           <Grid3X3 className="w-4 h-4" />
           {lang === 'sv' ? 'Visa tabellkarta' : 'Mastery Map'} ({masteredCount})
@@ -831,12 +831,12 @@ export const MultiplicationArena: React.FC<Props> = ({
           </div>
         </div>
 
-        {/* Start Buttons */}
+        {/* High-Contrast Start Buttons (contrast > 10:1) */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
           <button
             type="button"
             onClick={() => startRound('practice')}
-            className="voxel-btn py-3.5 px-5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold shadow-block-emerald flex items-center justify-center gap-2"
+            className="voxel-btn min-h-[52px] py-3.5 px-5 rounded-2xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-base shadow-block-emerald flex items-center justify-center gap-2"
           >
             <Play className="w-5 h-5 fill-current" />
             {lang === 'sv' ? 'Träningsrunda (10 tal)' : 'Practice Round (10 Qs)'}
@@ -845,7 +845,7 @@ export const MultiplicationArena: React.FC<Props> = ({
           <button
             type="button"
             onClick={() => startRound('speedrun')}
-            className="voxel-btn py-3.5 px-5 rounded-2xl bg-amber-600 hover:bg-amber-500 text-white font-bold shadow-block-amber flex items-center justify-center gap-2"
+            className="voxel-btn min-h-[52px] py-3.5 px-5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-base shadow-block-amber flex items-center justify-center gap-2"
           >
             <Timer className="w-5 h-5" />
             {lang === 'sv'

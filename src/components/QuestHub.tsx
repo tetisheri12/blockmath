@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   ArrowRight,
   Bot,
@@ -197,6 +197,18 @@ export const QuestHub: React.FC<Props> = ({
   const [selectedRealm, setSelectedRealm] = useState<string>(
     placement?.level === 3 ? 'grade6' : 'overworld'
   );
+  const realmQuestsRef = useRef<HTMLElement>(null);
+
+  const handleSelectRealm = (id: string) => {
+    const next = id === 'all' ? 'overworld' : id;
+    setSelectedRealm(next);
+    window.setTimeout(() => {
+      realmQuestsRef.current?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'nearest',
+      });
+    }, 60);
+  };
 
   // Build active path quests (from Level Test or default starter path)
   const pathIds = placement?.pathQuestIds ?? [
@@ -324,10 +336,17 @@ export const QuestHub: React.FC<Props> = ({
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
-            <div className="flex items-center gap-3 text-xs font-bold text-emerald-300">
-              <span className="inline-flex items-center gap-1">
-                <Gem className="w-4 h-4" /> +{nextQuest.emeraldReward}
-              </span>
+            <div className="flex items-center gap-3 text-sm font-bold text-emerald-300">
+              {completedIds.includes(nextQuest.id) ? (
+                <span className="inline-flex items-center gap-1 text-emerald-300">
+                  <CheckCircle2 className="w-4 h-4" />
+                  {UI_TEXT.completed[lang]}
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1">
+                  <Gem className="w-4 h-4" /> +{nextQuest.emeraldReward}
+                </span>
+              )}
               <span className="text-slate-500">•</span>
               <span className="text-sky-300 inline-flex items-center gap-1">
                 <Code2 className="w-4 h-4" /> {nextQuest.codingBridge[lang]}
@@ -499,14 +518,12 @@ export const QuestHub: React.FC<Props> = ({
       <WorldMapExplorer
         lang={lang}
         selectedRealm={selectedRealm}
-        onSelectRealm={(id) =>
-          setSelectedRealm(id === 'all' ? 'overworld' : id)
-        }
+        onSelectRealm={handleSelectRealm}
         completedIds={completedIds}
         onOpenCinema={onOpenCinema}
       />
 
-      {/* Horizontal Scrollable Realm Switcher (1 Realm Shown at a Time = Zero Box Overload!) */}
+      {/* Horizontal Scrollable Realm Switcher (44px+ touch targets) */}
       <div className="flex items-center gap-2 overflow-x-auto pb-1 -mx-1 px-1">
         {REALMS.map((realm) => {
           const active = activeRealmObj.id === realm.id;
@@ -514,11 +531,11 @@ export const QuestHub: React.FC<Props> = ({
             <button
               key={realm.id}
               type="button"
-              onClick={() => setSelectedRealm(realm.id)}
-              className={`px-4 py-2 rounded-full text-xs font-bold border whitespace-nowrap inline-flex items-center gap-1.5 transition-all ${
+              onClick={() => handleSelectRealm(realm.id)}
+              className={`min-h-[44px] px-4 py-2 rounded-full text-sm font-bold border whitespace-nowrap inline-flex items-center gap-1.5 transition-all ${
                 active
                   ? 'bg-white text-slate-950 border-white shadow-sm'
-                  : 'bg-slate-900/80 text-slate-300 border-slate-700/80 hover:border-slate-500'
+                  : 'bg-slate-900/80 text-slate-200 border-slate-700/80 hover:border-slate-500'
               }`}
             >
               <MapPin className="w-3.5 h-3.5" />
@@ -528,13 +545,13 @@ export const QuestHub: React.FC<Props> = ({
         })}
       </div>
 
-      {/* Selected Realm Quests (Only 3–4 clean cards at a time!) */}
-      <section className="flex flex-col gap-4">
+      {/* Selected Realm Quests (scrolls smoothly into view on realm pick!) */}
+      <section ref={realmQuestsRef} className="flex flex-col gap-4 scroll-mt-20">
         <div>
           <h2 className="font-pixel text-xl sm:text-2xl font-bold text-white">
             {activeRealmObj.title[lang]}
           </h2>
-          <p className="text-sm text-slate-400 mt-0.5">
+          <p className="text-sm sm:text-base text-slate-300 mt-0.5">
             {activeRealmObj.desc[lang]}
           </p>
         </div>
@@ -569,25 +586,31 @@ export const QuestHub: React.FC<Props> = ({
                   </div>
 
                   <div>
-                    <h3 className="font-pixel text-base font-bold text-white leading-snug">
+                    <h3 className="font-pixel text-lg font-bold text-white leading-snug">
                       {quest.title[lang]}
                     </h3>
-                    <p className="mt-1 text-xs sm:text-sm text-slate-400 leading-relaxed">
+                    <p className="mt-1 text-sm sm:text-base text-slate-300 leading-relaxed">
                       {quest.subtitle[lang]}
                     </p>
                   </div>
                 </div>
 
                 <div className="flex items-center justify-between pt-3 border-t border-slate-800/80">
-                  <span className="text-xs font-bold text-emerald-300 inline-flex items-center gap-1">
-                    <Gem className="w-3.5 h-3.5" /> +{quest.emeraldReward}
-                  </span>
+                  {isDone ? (
+                    <span className="text-xs font-bold text-slate-400">
+                      {lang === 'sv' ? 'Redan klar' : 'Already earned'}
+                    </span>
+                  ) : (
+                    <span className="text-sm font-bold text-emerald-300 inline-flex items-center gap-1">
+                      <Gem className="w-4 h-4" /> +{quest.emeraldReward}
+                    </span>
+                  )}
                   <button
                     type="button"
                     onClick={() => onSelectQuest(quest)}
-                    className={`voxel-btn px-4 py-2 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5 ${acc.btn}`}
+                    className={`voxel-btn min-h-[44px] px-5 py-2 rounded-full text-sm font-extrabold inline-flex items-center gap-1.5 ${acc.btn}`}
                   >
-                    <Play className="w-3.5 h-3.5 fill-current" />
+                    <Play className="w-4 h-4 fill-current" />
                     {isDone
                       ? UI_TEXT.replayQuest[lang]
                       : UI_TEXT.startQuest[lang]}

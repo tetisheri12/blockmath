@@ -84,6 +84,7 @@ export const DiamondStore: React.FC<Props> = ({
     'powers'
   );
   const [readingLoreId, setReadingLoreId] = useState<LoreScrollId | null>(null);
+  const [confirmBuyId, setConfirmBuyId] = useState<string | null>(null);
   const [burstKey, setBurstKey] = useState(0);
   const [celebrating, setCelebrating] = useState(false);
 
@@ -101,12 +102,14 @@ export const DiamondStore: React.FC<Props> = ({
 
   const handleBuy = (item: StoreItem) => {
     if (diamonds < item.price) return;
+    setConfirmBuyId(null);
     onBuy(item);
     playCelebrate();
     triggerHype();
   };
 
   const handleEquip = (item: StoreItem) => {
+    setConfirmBuyId(null);
     onEquip(item);
     playCoin();
     triggerHype();
@@ -114,6 +117,7 @@ export const DiamondStore: React.FC<Props> = ({
 
   const handleBuyPower = (power: EmeraldPower) => {
     if (emeralds < power.price) return;
+    setConfirmBuyId(null);
     onBuyPower(power);
     playCelebrate();
     triggerHype();
@@ -121,6 +125,7 @@ export const DiamondStore: React.FC<Props> = ({
 
   const handleBuyLore = (scroll: SecretLoreScroll) => {
     if (emeralds < scroll.price) return;
+    setConfirmBuyId(null);
     onBuyLore(scroll);
     setReadingLoreId(scroll.id);
     playCelebrate();
@@ -136,12 +141,12 @@ export const DiamondStore: React.FC<Props> = ({
 
   return (
     <div className="max-w-5xl mx-auto flex flex-col gap-6 animate-slide-up">
-      {/* Top Bar: Back + Dual Store Switcher + Balances */}
+      {/* Top Bar: Back + Dual Store Switcher (44px+ touch targets) */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <button
           type="button"
           onClick={onExit}
-          className="inline-flex items-center gap-1.5 text-sm font-bold text-slate-300 hover:text-white transition-colors"
+          className="min-h-[44px] px-3 rounded-xl inline-flex items-center gap-1.5 text-sm sm:text-base font-bold text-slate-200 hover:text-white hover:bg-slate-800/60 transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
           {lang === 'sv' ? 'Tillbaka' : 'Back'}
@@ -151,26 +156,32 @@ export const DiamondStore: React.FC<Props> = ({
         <div className="flex items-center p-1 rounded-full bg-slate-900/90 border border-slate-700/80">
           <button
             type="button"
-            onClick={() => setSection('diamonds')}
-            className={`px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 transition-all ${
+            onClick={() => {
+              setSection('diamonds');
+              setConfirmBuyId(null);
+            }}
+            className={`min-h-[40px] px-4 py-1.5 rounded-full text-sm font-bold inline-flex items-center gap-1.5 transition-all ${
               section === 'diamonds'
                 ? 'bg-gradient-to-r from-cyan-400 to-sky-400 text-slate-950 shadow-sm'
-                : 'text-slate-400 hover:text-white'
+                : 'text-slate-300 hover:text-white'
             }`}
           >
-            <Diamond className="w-3.5 h-3.5 fill-current" />
+            <Diamond className="w-4 h-4 fill-current" />
             {lang === 'sv' ? 'Diamantbutik' : 'Diamond Wardrobe'} ({diamonds})
           </button>
           <button
             type="button"
-            onClick={() => setSection('emeralds')}
-            className={`px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 transition-all ${
+            onClick={() => {
+              setSection('emeralds');
+              setConfirmBuyId(null);
+            }}
+            className={`min-h-[40px] px-4 py-1.5 rounded-full text-sm font-bold inline-flex items-center gap-1.5 transition-all ${
               section === 'emeralds'
                 ? 'bg-gradient-to-r from-emerald-400 to-teal-400 text-slate-950 shadow-sm'
-                : 'text-slate-400 hover:text-white'
+                : 'text-slate-300 hover:text-white'
             }`}
           >
-            <Gem className="w-3.5 h-3.5" />
+            <Gem className="w-4 h-4" />
             {lang === 'sv' ? 'Smaragdvalvet' : 'Emerald Powers'} ({emeralds})
           </button>
         </div>
@@ -316,9 +327,9 @@ export const DiamondStore: React.FC<Props> = ({
                         </div>
                       </div>
 
-                      <div className="pt-2 border-t border-slate-800/80 flex justify-end">
+                      <div className="pt-2 border-t border-slate-800/80 flex justify-end gap-2">
                         {equipped ? (
-                          <span className="px-4 py-2 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-xs font-extrabold inline-flex items-center gap-1.5">
+                          <span className="min-h-[44px] px-4 py-2 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-sm font-extrabold inline-flex items-center gap-1.5">
                             <Check className="w-4 h-4" />
                             {lang === 'sv' ? 'Utrustad' : 'Equipped'}
                           </span>
@@ -326,23 +337,42 @@ export const DiamondStore: React.FC<Props> = ({
                           <button
                             type="button"
                             onClick={() => handleEquip(item)}
-                            className="voxel-btn px-5 py-2 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white text-xs font-extrabold"
+                            className="voxel-btn min-h-[44px] px-5 py-2 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white text-sm font-extrabold"
                           >
                             {lang === 'sv' ? 'Använd' : 'Equip'}
                           </button>
                         ) : canAfford ? (
-                          <button
-                            type="button"
-                            onClick={() => handleBuy(item)}
-                            className="voxel-btn px-5 py-2 rounded-full bg-gradient-to-r from-cyan-400 to-emerald-400 text-slate-950 text-xs font-extrabold inline-flex items-center gap-1.5"
-                          >
-                            <Diamond className="w-3.5 h-3.5 fill-slate-950" />
-                            {lang === 'sv'
-                              ? `Köp (${item.price})`
-                              : `Buy (${item.price})`}
-                          </button>
+                          confirmBuyId === item.id ? (
+                            <div className="flex items-center gap-2">
+                              <button
+                                type="button"
+                                onClick={() => setConfirmBuyId(null)}
+                                className="min-h-[44px] px-3.5 py-2 rounded-full bg-slate-800 text-slate-300 text-xs font-bold"
+                              >
+                                {lang === 'sv' ? 'Avbryt' : 'Cancel'}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleBuy(item)}
+                                className="voxel-btn min-h-[44px] px-4 py-2 rounded-full bg-amber-400 text-slate-950 text-sm font-extrabold"
+                              >
+                                {lang === 'sv' ? 'Köp nu?' : 'Buy this?'}
+                              </button>
+                            </div>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => setConfirmBuyId(item.id)}
+                              className="voxel-btn min-h-[44px] px-5 py-2 rounded-full bg-gradient-to-r from-cyan-400 to-emerald-400 text-slate-950 text-sm font-extrabold inline-flex items-center gap-1.5"
+                            >
+                              <Diamond className="w-3.5 h-3.5 fill-slate-950" />
+                              {lang === 'sv'
+                                ? `Köp (${item.price})`
+                                : `Buy (${item.price})`}
+                            </button>
+                          )
                         ) : (
-                          <span className="px-4 py-2 rounded-full bg-slate-900 border border-slate-800 text-slate-500 text-xs font-bold inline-flex items-center gap-1.5">
+                          <span className="min-h-[44px] px-4 py-2 rounded-full bg-slate-900 border border-slate-800 text-slate-400 text-sm font-bold inline-flex items-center gap-1.5">
                             <Lock className="w-3.5 h-3.5" />
                             {item.price} 💎
                           </span>
@@ -427,20 +457,39 @@ export const DiamondStore: React.FC<Props> = ({
                           </span>
 
                           {owned ? (
-                            <span className="px-4 py-1.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-xs font-extrabold inline-flex items-center gap-1">
+                            <span className="min-h-[44px] px-4 py-1.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-sm font-extrabold inline-flex items-center gap-1">
                               <Check className="w-4 h-4" />
                               {lang === 'sv' ? 'Aktiv!' : 'Active!'}
                             </span>
                           ) : canAfford ? (
-                            <button
-                              type="button"
-                              onClick={() => handleBuyPower(power)}
-                              className="voxel-btn px-5 py-2 rounded-full bg-gradient-to-r from-emerald-400 to-teal-400 text-slate-950 text-xs font-extrabold"
-                            >
-                              {lang === 'sv' ? 'Lås upp kraft' : 'Unlock Power'}
-                            </button>
+                            confirmBuyId === power.id ? (
+                              <div className="flex items-center gap-2">
+                                <button
+                                  type="button"
+                                  onClick={() => setConfirmBuyId(null)}
+                                  className="min-h-[44px] px-3 py-2 rounded-full bg-slate-800 text-slate-300 text-xs font-bold"
+                                >
+                                  {lang === 'sv' ? 'Avbryt' : 'Cancel'}
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleBuyPower(power)}
+                                  className="voxel-btn min-h-[44px] px-4 py-2 rounded-full bg-amber-400 text-slate-950 text-sm font-extrabold"
+                                >
+                                  {lang === 'sv' ? 'Köp nu?' : 'Buy this?'}
+                                </button>
+                              </div>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => setConfirmBuyId(power.id)}
+                                className="voxel-btn min-h-[44px] px-5 py-2 rounded-full bg-gradient-to-r from-emerald-400 to-teal-400 text-slate-950 text-sm font-extrabold"
+                              >
+                                {lang === 'sv' ? 'Lås upp kraft' : 'Unlock Power'}
+                              </button>
+                            )
                           ) : (
-                            <span className="px-3.5 py-1.5 rounded-full bg-slate-900 border border-slate-800 text-slate-500 text-xs font-bold inline-flex items-center gap-1">
+                            <span className="min-h-[44px] px-3.5 py-1.5 rounded-full bg-slate-900 border border-slate-800 text-slate-400 text-sm font-bold inline-flex items-center gap-1">
                               <Lock className="w-3.5 h-3.5" />
                               {power.price} 💚
                             </span>
@@ -498,16 +547,35 @@ export const DiamondStore: React.FC<Props> = ({
                                 : 'Read Scroll'}
                             </button>
                           ) : canAfford ? (
-                            <button
-                              type="button"
-                              onClick={() => handleBuyLore(scroll)}
-                              className="voxel-btn px-4 py-2 rounded-full bg-gradient-to-r from-emerald-400 to-teal-400 text-slate-950 text-xs font-extrabold inline-flex items-center gap-1.5"
-                            >
-                              <Gem className="w-3.5 h-3.5" />
-                              {lang === 'sv'
-                                ? `Lås upp (${scroll.price})`
-                                : `Unlock (${scroll.price})`}
-                            </button>
+                            confirmBuyId === scroll.id ? (
+                              <div className="flex items-center gap-2">
+                                <button
+                                  type="button"
+                                  onClick={() => setConfirmBuyId(null)}
+                                  className="min-h-[44px] px-3 py-2 rounded-full bg-slate-800 text-slate-300 text-xs font-bold"
+                                >
+                                  {lang === 'sv' ? 'Avbryt' : 'Cancel'}
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleBuyLore(scroll)}
+                                  className="voxel-btn min-h-[44px] px-4 py-2 rounded-full bg-amber-400 text-slate-950 text-sm font-extrabold"
+                                >
+                                  {lang === 'sv' ? 'Lås upp nu?' : 'Unlock now?'}
+                                </button>
+                              </div>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => setConfirmBuyId(scroll.id)}
+                                className="voxel-btn min-h-[44px] px-4 py-2 rounded-full bg-gradient-to-r from-emerald-400 to-teal-400 text-slate-950 text-sm font-extrabold inline-flex items-center gap-1.5"
+                              >
+                                <Gem className="w-3.5 h-3.5" />
+                                {lang === 'sv'
+                                  ? `Lås upp (${scroll.price})`
+                                  : `Unlock (${scroll.price})`}
+                              </button>
+                            )
                           ) : (
                             <span className="px-3.5 py-1.5 rounded-full bg-slate-900 border border-slate-800 text-slate-500 text-xs font-bold inline-flex items-center gap-1">
                               <Lock className="w-3.5 h-3.5" />

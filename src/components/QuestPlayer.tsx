@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import {
   ArrowLeft,
+  BookOpen,
   CheckCircle2,
   Code2,
   Gem,
@@ -42,10 +43,12 @@ interface Props {
   quest: Quest;
   lang: Lang;
   loadout: MentorLoadout;
+  initialStepIdx?: number;
   hasSuperWings?: boolean;
   alreadyCompleted?: boolean;
   hasEmeraldMagnet?: boolean;
   hasDiamondTurbo?: boolean;
+  onStepChange?: (stepIdx: number) => void;
   onExit: () => void;
   onComplete: (
     questId: string,
@@ -58,15 +61,20 @@ export const QuestPlayer: React.FC<Props> = ({
   quest,
   lang,
   loadout,
+  initialStepIdx = 0,
   hasSuperWings = false,
   alreadyCompleted = false,
   hasEmeraldMagnet = false,
   hasDiamondTurbo = false,
+  onStepChange,
   onExit,
   onComplete,
 }) => {
-  const [stepIdx, setStepIdx] = useState(0);
+  const safeInit = Math.min(Math.max(0, initialStepIdx), quest.steps.length - 1);
+  const [stepIdx, setStepIdx] = useState(safeInit);
   const [status, setStatus] = useState<'idle' | 'wrong' | 'correct'>('idle');
+  const [wrongCount, setWrongCount] = useState(0);
+  const [wrongMsg, setWrongMsg] = useState('');
   const [showHint, setShowHint] = useState(false);
   const [finished, setFinished] = useState(false);
   const [burstKey, setBurstKey] = useState(0);
@@ -102,6 +110,8 @@ export const QuestPlayer: React.FC<Props> = ({
   const resetStepState = (index: number) => {
     const s = quest.steps[index];
     setStatus('idle');
+    setWrongCount(0);
+    setWrongMsg('');
     setShowHint(false);
     setBurstKey(0);
     setShaking(false);
@@ -144,8 +154,152 @@ export const QuestPlayer: React.FC<Props> = ({
 
   useEffect(() => {
     resetStepState(stepIdx);
+    onStepChange?.(stepIdx);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stepIdx, quest.id]);
+
+  const buildDiagnosticMessage = (): string => {
+    const sv = lang === 'sv';
+    if (step.type === 'grid-builder') {
+      const { area, perimeter, connected } = computeGridMetrics(gridCells);
+      if (area === 0) {
+        return sv
+          ? 'Du har inte placerat några block än — klicka på rutorna!'
+          : 'You haven’t placed any blocks yet — tap the grid squares!';
+      }
+      if (step.requireConnected && !connected) {
+        return sv
+          ? 'Dina block sitter inte ihop! Alla block måste nudda varandra kant mot kant.'
+          : 'Your blocks aren’t connected! All blocks must touch edge-to-edge.';
+      }
+      if (step.targetArea !== undefined && area !== step.targetArea) {
+        return sv
+          ? `Du har ${area} block, men du behöver exakt ${step.targetArea} block.`
+          : `You have ${area} blocks, but you need exactly ${step.targetArea} blocks.`;
+      }
+      if (
+        step.targetPerimeter !== undefined &&
+        perimeter !== step.targetPerimeter
+      ) {
+        return sv
+          ? `Din omkrets är ${perimeter}, men du behöver ${step.targetPerimeter} staketbitar!`
+          : `Your perimeter is ${perimeter}, but you need ${step.targetPerimeter} fence edges!`;
+      }
+    } else if (step.type === 'chest-fraction') {
+      const filled = chestSlots.size;
+      return filled < step.targetFilled
+        ? sv
+          ? `Du har fyllt ${filled} av ${step.totalSlots} platser — för få för ${step.fractionLabel}! Lägg till fler.`
+          : `You filled ${filled} of ${step.totalSlots} slots — too few for ${step.fractionLabel}! Add more.`
+        : sv
+        ? `Du har fyllt ${filled} av ${step.totalSlots} platser — för många för ${step.fractionLabel}! Ta bort några.`
+        : `You filled ${filled} of ${step.totalSlots} slots — too many for ${step.fractionLabel}! Remove some.`;
+    } else if (step.type === 'coord-explorer') {
+      return sv
+        ? `Du är på (${coordPos[0]}, ${coordPos[1]}), men målet är (${step.targetPos[0]}, ${step.targetPos[1]}). Kom ihåg: X går åt höger först, sedan Y uppåt!`
+        : `You’re at (${coordPos[0]}, ${coordPos[1]}), and the target is (${step.targetPos[0]}, ${step.targetPos[1]}). Remember: X goes right first, then Y goes up!`;
+    } else if (step.type === 'balance-scale') {
+      const leftVal = step.leftX * scaleGuess + step.leftConst;
+      return leftVal < step.rightConst
+        ? sv
+          ? `Med x = ${scaleGuess} väger vänster sida ${leftVal}, vilket är lättare än ${step.rightConst}. Prova ett större x!`
+          : `With x = ${scaleGuess}, the left side is ${leftVal}, which is lighter than ${step.rightConst}. Try a bigger x!`
+        : sv
+        ? `Med x = ${scaleGuess} väger vänster sida ${leftVal}, vilket är tyngre än ${step.rightConst}. Prova ett mindre x!`
+        : `With x = ${scaleGuess}, the left side is ${leftVal}, which is heavier than ${step.rightConst}. Try a smaller x!`;
+    } else if (step.type === 'redstone-binary') {
+      if (step.mode === 'binary') {
+        const weights = step.bitWeights ?? [8, 4, 2, 1];
+        const total = weights.reduce(
+          (acc, w, i) => acc + (redstoneBits[i] ? w : 0),
+          0
+        );
+        return sv
+          ? `Dina lampor ger tillsammans ${total}, men du behöver ${step.targetNumber}!`
+          : `Your lamps add up to ${total}, but you need ${step.targetNumber}!`;
+      }
+      return sv
+        ? 'Dörren är fortfarande stängd — testa en annan kombination av spak A och spak B!'
+        : 'The door is still closed — try a different combination of lever A and lever B!';
+    } else if (step.type === 'stack-math') {
+      const total = stackCount * step.stackSize + stackRem;
+      if (total !== step.totalTarget) {
+        return sv
+          ? `Dina stackar ger totalt ${total}, men du behöver exakt ${step.totalTarget}!`
+          : `Your stacks total ${total}, but you need exactly ${step.totalTarget}!`;
+      }
+      return sv
+        ? `Totalen stämmer, men resten måste vara mindre än ${step.stackSize}!`
+        : `Total matches, but the remainder must be less than ${step.stackSize}!`;
+    } else if (step.type === 'symmetry-angle') {
+      if (step.mode === 'angle') {
+        return sv
+          ? `Din vinkel är ${aimAngle}°, men målet är ${step.targetAngle}°!`
+          : `Your angle is ${aimAngle}°, and the target is ${step.targetAngle}°!`;
+      }
+      return sv
+        ? 'Jämför rad för rad — någon ruta på höger sida speglar inte vänster sida exakt ännu.'
+        : 'Check row by row — some tiles on the right don’t mirror the left side yet.';
+    } else if (step.type === 'loot-probability') {
+      if (step.mode === 'loot-chance') {
+        return sv
+          ? `Du har ${probValue}/${step.totalSlots} diamanter — justera tills chansen matchar ${step.targetLabel}!`
+          : `You set ${probValue}/${step.totalSlots} diamonds — adjust until it matches ${step.targetLabel}!`;
+      }
+      return sv
+        ? `Medelvärdet är inte ${probValue}. Lägg ihop de 4 staplarna och dela summan med 4!`
+        : `The average isn’t ${probValue}. Add all 4 bar numbers together and divide by 4!`;
+    } else if (step.type === 'speedrun-decimal') {
+      if (step.mode === 'potion-decimal') {
+        return sv
+          ? `Du mätte upp ${speedPrimary},${speedSecondary} L, men målet är ${step.targetWhole},${step.targetTenths} L!`
+          : `You measured ${speedPrimary}.${speedSecondary} L, but the target is ${step.targetWhole}.${step.targetTenths} L!`;
+      }
+      const dist = (step.speed ?? 8) * speedPrimary;
+      return sv
+        ? `På ${speedPrimary}s åker du ${dist} block, men målet är ${step.targetDistance} block!`
+        : `In ${speedPrimary}s you travel ${dist} blocks, but the target is ${step.targetDistance} blocks!`;
+    } else if (step.type === 'pattern-loop') {
+      if (step.mode === 'loop-rule') {
+        const gen = (step.targetSequence ?? []).map(
+          (_, i) => loopStart + i * loopStep
+        );
+        return sv
+          ? `Din loop ger ${gen.join(', ')}. Jämför startvärde och steg med ${(step.targetSequence ?? []).join(', ')}!`
+          : `Your loop outputs ${gen.join(', ')}. Compare start and step with ${(step.targetSequence ?? []).join(', ')}!`;
+      }
+      return patternChoice === null
+        ? sv
+          ? 'Välj ett av talen först!'
+          : 'Tap one of the number choices first!'
+        : sv
+        ? `${patternChoice} stämmer inte riktigt med mönstret — kolla hur mycket talen ökar mellan varje steg!`
+        : `${patternChoice} doesn’t fit the pattern — check how much the numbers jump each step!`;
+    } else if (step.type === 'code-bot') {
+      if (botProgram.length === 0) {
+        return sv
+          ? 'Lägg till kodblock i ditt program först!'
+          : 'Add some code blocks to your program first!';
+      }
+      const sim = simulateCodeBot(step, botProgram);
+      return sim.crashed
+        ? sv
+          ? 'Aj! Roboten gick in i lavan eller kanten. Tryck på "Kör kod" för att se var det gick fel!'
+          : 'Oops! The Agent hit lava or the wall. Tap "Run Code" to watch where it went wrong!'
+        : sv
+        ? 'Roboten nådde inte fram till diamanten än. Tryck på "Kör kod" för att se var den stannar!'
+        : 'The Agent didn’t reach the diamond yet. Tap "Run Code" to see where it stops!';
+    } else if (step.type === 'code-logic') {
+      return codeChoice === null
+        ? sv
+          ? 'Välj ett av svarsalternativen först!'
+          : 'Tap one of the answer choices first!'
+        : sv
+        ? 'Inte riktigt — läs koden rad för rad och kolla snabbregeln ovanför!'
+        : 'Not quite — read the code line by line and check the Learn First box above!';
+    }
+    return UI_TEXT.tryAgain[lang];
+  };
 
   const checkAnswer = () => {
     let ok = false;
@@ -224,6 +378,10 @@ export const QuestPlayer: React.FC<Props> = ({
       setShaking(false);
       playCorrect();
     } else {
+      const nextWrong = wrongCount + 1;
+      setWrongCount(nextWrong);
+      setWrongMsg(buildDiagnosticMessage());
+      if (nextWrong >= 2) setShowHint(true);
       setShaking(true);
       window.setTimeout(() => setShaking(false), 380);
       playWrong();
@@ -252,7 +410,7 @@ export const QuestPlayer: React.FC<Props> = ({
 
   if (finished) {
     return (
-      <div className="max-w-xl mx-auto mt-8 p-8 rounded-[28px] workbench-surface border border-emerald-400/40 text-center flex flex-col items-center gap-5">
+      <div className="max-w-xl mx-auto mt-6 p-8 rounded-[28px] workbench-surface border border-emerald-400/40 text-center flex flex-col items-center gap-5">
         <ProfessorVoxelAvatar
           mood="celebrate"
           size="lg"
@@ -266,7 +424,7 @@ export const QuestPlayer: React.FC<Props> = ({
         <h2 className="font-pixel text-3xl font-extrabold text-white">
           {UI_TEXT.questCompleteTitle[lang]}
         </h2>
-        <p className="text-slate-300 max-w-md">
+        <p className="text-slate-300 text-base max-w-md">
           {alreadyCompleted
             ? lang === 'sv'
               ? 'Bra övat! Du har redan klarat detta uppdrag — testa ett nytt uppdrag för fler smaragder och diamanter!'
@@ -287,7 +445,7 @@ export const QuestPlayer: React.FC<Props> = ({
         <button
           type="button"
           onClick={onExit}
-          className="voxel-btn mt-2 px-7 py-3 rounded-full bg-gradient-to-r from-emerald-400 to-teal-400 text-slate-950 font-extrabold shadow-[0_6px_20px_rgba(16,185,129,0.35)]"
+          className="voxel-btn mt-2 min-h-[48px] px-7 py-3 rounded-full bg-gradient-to-r from-emerald-400 to-teal-400 text-slate-950 font-extrabold text-base shadow-[0_6px_20px_rgba(16,185,129,0.35)]"
         >
           {UI_TEXT.backToHub[lang]}
         </button>
@@ -302,14 +460,19 @@ export const QuestPlayer: React.FC<Props> = ({
       ? 'thinking'
       : 'happy';
 
+  // Filter out redundant identical word chips like "Area ↔ Area"
+  const meaningfulVocab = quest.vocab.filter(
+    (v) => v.sv.trim().toLowerCase() !== v.en.trim().toLowerCase()
+  );
+
   return (
-    <div className="max-w-6xl mx-auto flex flex-col gap-5">
-      {/* Top Quest Navigation & Step Progress */}
-      <div className="flex flex-wrap items-center justify-between gap-4 px-4 py-3 rounded-2xl quest-card border border-slate-700/70">
+    <div className="max-w-6xl mx-auto flex flex-col gap-5 pb-24">
+      {/* Top Quest Navigation & Step Progress (44px+ touch targets) */}
+      <div className="flex flex-wrap items-center justify-between gap-3 px-3 sm:px-4 py-2 rounded-2xl quest-card border border-slate-700/70">
         <button
           type="button"
           onClick={onExit}
-          className="inline-flex items-center gap-1.5 text-sm font-bold text-slate-300 hover:text-white transition-colors"
+          className="min-h-[44px] px-3 rounded-xl inline-flex items-center gap-2 text-sm sm:text-base font-bold text-slate-200 hover:text-white hover:bg-slate-800/60 transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
           {UI_TEXT.backToHub[lang]}
@@ -330,7 +493,7 @@ export const QuestPlayer: React.FC<Props> = ({
           ))}
         </div>
 
-        <span className="text-xs font-mono font-bold px-3 py-1 rounded-full bg-slate-800/90 text-sky-300 border border-slate-700">
+        <span className="text-xs sm:text-sm font-mono font-bold px-3 py-1.5 rounded-full bg-slate-800/90 text-sky-300 border border-slate-700">
           {UI_TEXT.stepOf[lang]} {stepIdx + 1}/{quest.steps.length}
         </span>
       </div>
@@ -338,7 +501,7 @@ export const QuestPlayer: React.FC<Props> = ({
       {/* AI Quests Split-Screen Simulation Layout */}
       <div
         key={step.id}
-        className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start animate-slide-up"
+        className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start animate-slide-up"
       >
         {/* LEFT COLUMN (5 cols): Professor Voxel Narrative & Briefing Panel */}
         <aside className="lg:col-span-5 flex flex-col gap-4">
@@ -352,26 +515,26 @@ export const QuestPlayer: React.FC<Props> = ({
                 hasSuperWings={hasSuperWings}
               />
               <div>
-                <div className="text-[11px] font-bold uppercase tracking-widest text-sky-300">
+                <div className="text-xs font-bold uppercase tracking-wider text-sky-300">
                   Professor Voxel • {quest.lgrTag[lang]}
                 </div>
-                <h2 className="font-pixel text-lg sm:text-2xl font-bold text-white leading-tight mt-0.5">
+                <h2 className="font-pixel text-xl sm:text-2xl font-bold text-white leading-tight mt-0.5">
                   {step.title[lang]}
                 </h2>
               </div>
             </div>
 
-            {/* Mission Prompt (Clean borderless typography — no nested box!) */}
-            <p className="text-slate-200 text-sm sm:text-base leading-relaxed">
+            {/* Mission Prompt (~16px readable text) */}
+            <p className="text-slate-100 text-base leading-relaxed">
               {step.prompt[lang]}
             </p>
 
-            {/* Bilingual Math Vocab Chips + Hint Toggle on one clean row */}
-            <div className="flex flex-wrap items-center gap-1.5">
-              {quest.vocab.map((v) => (
+            {/* Meaningful Bilingual Vocab Chips + 44px Hint Button */}
+            <div className="flex flex-wrap items-center gap-2">
+              {meaningfulVocab.map((v) => (
                 <span
                   key={v.en}
-                  className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-900/90 text-slate-300 border border-slate-800"
+                  className="text-xs font-semibold px-3 py-1.5 rounded-full bg-slate-900/90 text-slate-200 border border-slate-800"
                 >
                   {v.sv} <span className="text-emerald-400">↔</span> {v.en}
                 </span>
@@ -379,38 +542,54 @@ export const QuestPlayer: React.FC<Props> = ({
               <button
                 type="button"
                 onClick={() => setShowHint((h) => !h)}
-                className="px-3 py-1 rounded-full bg-amber-500/10 hover:bg-amber-500/20 border border-amber-400/35 text-amber-300 text-[11px] font-bold inline-flex items-center gap-1 transition-colors"
+                className="min-h-[44px] px-4 py-2 rounded-full bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-300 text-sm font-bold inline-flex items-center gap-1.5 transition-colors"
               >
-                <Lightbulb className="w-3.5 h-3.5" />
+                <Lightbulb className="w-4 h-4" />
                 {showHint ? UI_TEXT.hideHint[lang] : UI_TEXT.showHint[lang]}
               </button>
             </div>
 
+            {/* Hint Box (auto-opens after 2 wrong tries) */}
             {showHint && (
-              <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-400/40 text-amber-200 text-sm flex items-start gap-3">
+              <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-400/40 text-amber-100 text-sm sm:text-base flex items-start gap-3">
                 <Lightbulb className="w-5 h-5 text-amber-300 shrink-0 mt-0.5" />
                 <p>{step.hint[lang]}</p>
               </div>
             )}
 
-            {/* Wrong Feedback */}
+            {/* Specific Diagnostic Wrong Feedback */}
             {status === 'wrong' && (
-              <div className="p-4 rounded-2xl bg-rose-500/10 border border-rose-400/40 text-rose-200 text-sm flex items-center gap-3">
-                <XCircle className="w-5 h-5 text-rose-400 shrink-0" />
-                <p>{UI_TEXT.tryAgain[lang]}</p>
+              <div className="p-4 rounded-2xl bg-rose-500/12 border border-rose-400/45 text-rose-100 text-sm sm:text-base flex items-start gap-3">
+                <XCircle className="w-5 h-5 text-rose-400 shrink-0 mt-0.5" />
+                <p>{wrongMsg || UI_TEXT.tryAgain[lang]}</p>
               </div>
             )}
 
-            {/* Correct Feedback + Brilliant/AI-Quests Insight */}
+            {/* Worked Example Walkthrough after 4 misses */}
+            {status === 'wrong' && wrongCount >= 4 && (
+              <div className="p-4 rounded-2xl bg-violet-500/15 border border-violet-400/45 text-violet-100 text-sm sm:text-base flex items-start gap-3">
+                <BookOpen className="w-5 h-5 text-violet-300 shrink-0 mt-0.5" />
+                <div>
+                  <div className="font-bold text-violet-200 mb-1">
+                    {lang === 'sv'
+                      ? 'Professor Voxels genomgång:'
+                      : 'Professor Voxel’s Worked Guide:'}
+                  </div>
+                  <p>{step.insight[lang]}</p>
+                </div>
+              </div>
+            )}
+
+            {/* Correct Feedback + Insight */}
             {status === 'correct' && (
               <div className="flex flex-col gap-3">
-                <div className="p-4 rounded-2xl bg-emerald-500/15 border border-emerald-400/50 text-emerald-200 flex items-start gap-3">
+                <div className="p-4 rounded-2xl bg-emerald-500/15 border border-emerald-400/50 text-emerald-100 flex items-start gap-3">
                   <CheckCircle2 className="w-6 h-6 text-emerald-400 shrink-0 mt-0.5" />
-                  <div>
+                  <div className="text-sm sm:text-base">
                     <div className="font-bold text-emerald-300">
                       {UI_TEXT.correct[lang]}
                     </div>
-                    <div className="mt-1 text-sm text-slate-200 leading-relaxed">
+                    <div className="mt-1 text-slate-100 leading-relaxed">
                       <span className="font-semibold text-emerald-300">
                         {UI_TEXT.whyItWorks[lang]}:{' '}
                       </span>
@@ -420,7 +599,7 @@ export const QuestPlayer: React.FC<Props> = ({
                 </div>
 
                 {step.codingTip && (
-                  <div className="p-4 rounded-2xl bg-sky-500/10 border border-sky-400/40 text-sky-200 text-sm flex items-start gap-3">
+                  <div className="p-4 rounded-2xl bg-sky-500/10 border border-sky-400/40 text-sky-100 text-sm sm:text-base flex items-start gap-3">
                     <Code2 className="w-5 h-5 text-sky-400 shrink-0 mt-0.5" />
                     <div>
                       <span className="font-bold text-sky-300">
@@ -437,29 +616,14 @@ export const QuestPlayer: React.FC<Props> = ({
 
         {/* RIGHT COLUMN (7 cols): Interactive Simulation Workbench */}
         <section
-          className={`relative lg:col-span-7 p-6 sm:p-8 rounded-[28px] workbench-surface border border-slate-700/70 flex flex-col gap-6 ${
+          className={`relative lg:col-span-7 p-5 sm:p-7 rounded-[28px] workbench-surface border border-slate-700/70 flex flex-col gap-4 ${
             shaking ? 'animate-shake' : ''
           }`}
         >
           <CelebrationBurst triggerKey={burstKey} />
-          <div className="flex items-center justify-between border-b border-slate-800/80 pb-3">
-            <span className="text-xs font-bold uppercase tracking-widest text-slate-400">
-              {lang === 'sv' ? 'Interaktiv labb-bänk' : 'Interactive Workbench'}
-            </span>
-            {status !== 'correct' && (
-              <button
-                type="button"
-                onClick={() => resetStepState(stepIdx)}
-                className="px-3 py-1.5 rounded-full bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs font-bold inline-flex items-center gap-1.5"
-              >
-                <RotateCcw className="w-3.5 h-3.5" />
-                {UI_TEXT.reset[lang]}
-              </button>
-            )}
-          </div>
 
           {/* Active Widget Stage */}
-          <div className="py-4 px-2 sm:px-4 rounded-2xl bg-[#070d1d]/70 border border-slate-800/90 flex justify-center min-h-[290px] items-center">
+          <div className="py-3 px-2 sm:px-4 rounded-2xl bg-[#070d1d]/70 border border-slate-800/90 flex justify-center min-h-[260px] items-center">
             {step.type === 'grid-builder' && (
               <GridBuilderWidget
                 step={step}
@@ -634,31 +798,49 @@ export const QuestPlayer: React.FC<Props> = ({
               />
             )}
           </div>
-
-          {/* Primary Action Footer */}
-          <div className="flex items-center justify-end gap-3 pt-1">
-            {status === 'correct' ? (
-              <button
-                type="button"
-                onClick={handleNext}
-                className="voxel-btn px-7 py-3 rounded-full bg-gradient-to-r from-emerald-400 to-teal-400 text-slate-950 font-extrabold shadow-[0_6px_22px_rgba(16,185,129,0.35)] inline-flex items-center gap-2"
-              >
-                <Sparkles className="w-4 h-4" />
-                {stepIdx < quest.steps.length - 1
-                  ? UI_TEXT.nextStep[lang]
-                  : UI_TEXT.finishQuest[lang]}
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={checkAnswer}
-                className="voxel-btn px-7 py-3 rounded-full bg-gradient-to-r from-sky-400 to-indigo-400 text-slate-950 font-extrabold shadow-[0_6px_22px_rgba(56,189,248,0.35)]"
-              >
-                {UI_TEXT.checkAnswer[lang]}
-              </button>
-            )}
-          </div>
         </section>
+      </div>
+
+      {/* FIXED BOTTOM ACTION BAR — Check & Next ALWAYS visible on upright & landscape iPad! */}
+      <div className="fixed bottom-0 left-0 right-0 z-30 backdrop-blur-xl bg-[#070d1d]/92 border-t border-slate-800/90 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <div className="max-w-6xl mx-auto flex items-center justify-between gap-3">
+          {status !== 'correct' ? (
+            <button
+              type="button"
+              onClick={() => resetStepState(stepIdx)}
+              className="min-h-[48px] px-4 rounded-full bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 text-sm font-bold inline-flex items-center gap-2"
+            >
+              <RotateCcw className="w-4 h-4" />
+              {UI_TEXT.reset[lang]}
+            </button>
+          ) : (
+            <div className="flex items-center gap-2 text-emerald-300 font-bold text-sm sm:text-base">
+              <CheckCircle2 className="w-5 h-5 shrink-0" />
+              <span className="truncate">{UI_TEXT.correct[lang]}</span>
+            </div>
+          )}
+
+          {status === 'correct' ? (
+            <button
+              type="button"
+              onClick={handleNext}
+              className="voxel-btn min-h-[48px] px-7 py-3 rounded-full bg-gradient-to-r from-emerald-400 to-teal-400 text-slate-950 font-pixel font-extrabold text-base shadow-[0_6px_22px_rgba(16,185,129,0.35)] inline-flex items-center gap-2 shrink-0"
+            >
+              <Sparkles className="w-4 h-4" />
+              {stepIdx < quest.steps.length - 1
+                ? UI_TEXT.nextStep[lang]
+                : UI_TEXT.finishQuest[lang]}
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={checkAnswer}
+              className="voxel-btn min-h-[48px] px-8 py-3 rounded-full bg-gradient-to-r from-sky-400 to-indigo-400 text-slate-950 font-pixel font-extrabold text-base shadow-[0_6px_22px_rgba(56,189,248,0.35)] shrink-0"
+            >
+              {UI_TEXT.checkAnswer[lang]}
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );

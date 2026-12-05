@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import { isSoundMuted, playTap, setSoundMuted } from './utils/sounds';
 import { Lang, Quest } from './types';
-import { UI_TEXT } from './data/quests';
+import { QUESTS, UI_TEXT } from './data/quests';
 import {
   DEFAULT_LOADOUT,
   EmeraldPower,
@@ -35,6 +35,7 @@ import { PlacementResult } from './data/levelTest';
 
 interface ProgressState {
   playerName: string;
+  hasOnboarded: boolean;
   emeralds: number;
   diamonds: number;
   streak: number;
@@ -46,9 +47,42 @@ interface ProgressState {
   placement: PlacementResult | null;
 }
 
+interface ActiveSession {
+  questId: string;
+  stepIdx: number;
+}
+
 const STORAGE_KEY = 'blockmath-progress-v1';
 const LANG_KEY = 'blockmath-lang-v1';
+const SESSION_KEY = 'blockmath-session-v1';
 const DEFAULT_OWNED = ['hat-crystal', 'outfit-explorer', 'aura-none'];
+
+function loadSession(): ActiveSession | null {
+  try {
+    const raw = localStorage.getItem(SESSION_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed.questId === 'string') {
+        return {
+          questId: parsed.questId,
+          stepIdx: Number(parsed.stepIdx) || 0,
+        };
+      }
+    }
+  } catch {
+    // ignore
+  }
+  return null;
+}
+
+function saveSession(session: ActiveSession | null) {
+  try {
+    if (session) localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+    else localStorage.removeItem(SESSION_KEY);
+  } catch {
+    // ignore
+  }
+}
 
 function loadLang(): Lang {
   try {
@@ -65,8 +99,14 @@ function loadProgress(): ProgressState {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
+      const returning =
+        Boolean(parsed.hasOnboarded) ||
+        Boolean(parsed.playerName) ||
+        (parsed.completedIds?.length ?? 0) > 0 ||
+        Boolean(parsed.placement);
       return {
         playerName: parsed.playerName ?? '',
+        hasOnboarded: returning,
         emeralds: parsed.emeralds ?? 0,
         diamonds: parsed.diamonds ?? 40,
         streak: parsed.streak ?? 1,
@@ -83,6 +123,7 @@ function loadProgress(): ProgressState {
   }
   return {
     playerName: '',
+    hasOnboarded: false,
     emeralds: 0,
     diamonds: 40,
     streak: 1,
@@ -101,15 +142,24 @@ type OverlayScreen = 'none' | 'cinema' | 'leveltest';
 export function App() {
   const [lang, setLang] = useState<Lang>(loadLang);
   const [muted, setMuted] = useState<boolean>(isSoundMuted);
-  const [showWelcome, setShowWelcome] = useState(true);
-  const [activeQuest, setActiveQuest] = useState<Quest | null>(null);
+  const [progress, setProgress] = useState<ProgressState>(loadProgress);
+  const [initialSession] = useState<ActiveSession | null>(loadSession);
+  const [showWelcome, setShowWelcome] = useState<boolean>(
+    () => !loadProgress().hasOnboarded && !loadSession()
+  );
+  const [activeQuest, setActiveQuest] = useState<Quest | null>(() => {
+    if (!initialSession) return null;
+    return QUESTS.find((q) => q.id === initialSession.questId) ?? null;
+  });
+  const [activeStepIdx, setActiveStepIdx] = useState<number>(
+    () => initialSession?.stepIdx ?? 0
+  );
   const [activeTab, setActiveTab] = useState<MainTab>('play');
   const [storeSection, setStoreSection] = useState<'diamonds' | 'emeralds'>(
     'diamonds'
   );
   const [storeNavTick, setStoreNavTick] = useState(0);
   const [overlay, setOverlay] = useState<OverlayScreen>('none');
-  const [progress, setProgress] = useState<ProgressState>(loadProgress);
 
   useEffect(() => {
     try {
@@ -216,10 +266,17 @@ export function App() {
     });
   };
 
+  const startQuest = (quest: Quest) => {
+    setActiveQuest(quest);
+    setActiveStepIdx(0);
+    saveSession({ questId: quest.id, stepIdx: 0 });
+  };
+
   const goHome = (tab: MainTab = 'play', skipConfirm = false) => {
     if (!skipConfirm && !confirmLeaveQuestIfNeeded()) return;
     setShowWelcome(false);
     setActiveQuest(null);
+    saveSession(null);
     setOverlay('none');
     setActiveTab(tab);
   };
@@ -230,6 +287,7 @@ export function App() {
     setStoreNavTick((t) => t + 1);
     setShowWelcome(false);
     setActiveQuest(null);
+    saveSession(null);
     setOverlay('none');
     setActiveTab('store');
   };
@@ -310,16 +368,16 @@ export function App() {
             </nav>
           )}
 
-          {/* Right HUD: Compact Diamonds + Emeralds + Sound + Lang */}
+          {/* Right HUD: 44px+ Touch Targets for Diamonds, Emeralds, Sound, Lang */}
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button
               type="button"
               key={`dia-${progress.diamonds}`}
               onClick={() => openStoreSection('diamonds')}
-              className="voxel-btn animate-pop flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-full bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-cyan-200 font-bold text-xs sm:text-sm"
+              className="voxel-btn animate-pop min-h-[44px] flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-cyan-200 font-bold text-sm"
               title={lang === 'sv' ? 'Diamantbutiken' : 'Diamond Store'}
             >
-              <Diamond className="w-3.5 h-3.5 fill-cyan-300 text-cyan-200 shrink-0" />
+              <Diamond className="w-4 h-4 fill-cyan-300 text-cyan-200 shrink-0" />
               <span className="font-pixel">{progress.diamonds}</span>
             </button>
 
@@ -327,22 +385,22 @@ export function App() {
               type="button"
               key={`em-${progress.emeralds}`}
               onClick={() => openStoreSection('emeralds')}
-              className="voxel-btn animate-pop flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/35 text-emerald-300 font-bold text-xs sm:text-sm"
+              className="voxel-btn animate-pop min-h-[44px] flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/35 text-emerald-300 font-bold text-sm"
               title={
                 lang === 'sv'
                   ? 'Smaragdvalvet (Superkrafter & Lore)'
                   : 'Emerald Vault (Powers & Lore)'
               }
             >
-              <Gem className="w-3.5 h-3.5 shrink-0" />
+              <Gem className="w-4 h-4 shrink-0" />
               <span className="font-pixel">{progress.emeralds}</span>
             </button>
 
             <div
-              className="hidden xl:flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-amber-500/10 border border-amber-400/25 text-amber-300 font-bold text-xs"
+              className="hidden xl:flex items-center gap-1 min-h-[44px] px-3 py-1.5 rounded-full bg-amber-500/10 border border-amber-400/25 text-amber-300 font-bold text-sm"
               title={UI_TEXT.streak[lang]}
             >
-              <Flame className="w-3.5 h-3.5" />
+              <Flame className="w-4 h-4" />
               <span className="font-pixel">{progress.streak}</span>
             </div>
 
@@ -354,7 +412,7 @@ export function App() {
                 setSoundMuted(next);
                 if (!next) playTap();
               }}
-              className="w-8 h-8 rounded-full bg-slate-900 border border-slate-700 text-slate-300 hover:text-white flex items-center justify-center shrink-0"
+              className="min-w-[44px] min-h-[44px] rounded-full bg-slate-900 border border-slate-700 text-slate-300 hover:text-white flex items-center justify-center shrink-0"
               title={muted ? 'Unmute sounds' : 'Mute sounds'}
               aria-label={muted ? 'Unmute sounds' : 'Mute sounds'}
             >
@@ -368,10 +426,10 @@ export function App() {
             <button
               type="button"
               onClick={() => setLang((l) => (l === 'sv' ? 'en' : 'sv'))}
-              className="px-2.5 py-1.5 rounded-full bg-slate-900 border border-slate-700 text-xs font-bold text-slate-200 hover:text-white inline-flex items-center gap-1 shrink-0"
+              className="min-h-[44px] min-w-[44px] px-3 py-1.5 rounded-full bg-slate-900 border border-slate-700 text-sm font-bold text-slate-200 hover:text-white inline-flex items-center justify-center gap-1 shrink-0"
               title="Switch language"
             >
-              <Globe className="w-3.5 h-3.5 text-sky-400 hidden sm:block" />
+              <Globe className="w-4 h-4 text-sky-400 hidden sm:block" />
               {lang.toUpperCase()}
             </button>
           </div>
@@ -391,16 +449,28 @@ export function App() {
             playerName={progress.playerName}
             loadout={progress.loadout}
             onStart={(name) => {
-              setProgress((prev) => ({ ...prev, playerName: name }));
+              setProgress((prev) => ({
+                ...prev,
+                playerName: name,
+                hasOnboarded: true,
+              }));
               setShowWelcome(false);
             }}
             onWatchStory={(name) => {
-              setProgress((prev) => ({ ...prev, playerName: name }));
+              setProgress((prev) => ({
+                ...prev,
+                playerName: name,
+                hasOnboarded: true,
+              }));
               setShowWelcome(false);
               setOverlay('cinema');
             }}
             onTakeLevelTest={(name) => {
-              setProgress((prev) => ({ ...prev, playerName: name }));
+              setProgress((prev) => ({
+                ...prev,
+                playerName: name,
+                hasOnboarded: true,
+              }));
               setShowWelcome(false);
               setOverlay('leveltest');
             }}
@@ -431,12 +501,23 @@ export function App() {
             quest={activeQuest}
             lang={lang}
             loadout={progress.loadout}
+            initialStepIdx={activeStepIdx}
             hasSuperWings={hasSuperWings}
             alreadyCompleted={progress.completedIds.includes(activeQuest.id)}
             hasEmeraldMagnet={hasEmeraldMagnet}
             hasDiamondTurbo={hasDiamondTurbo}
-            onExit={() => setActiveQuest(null)}
-            onComplete={handleQuestComplete}
+            onStepChange={(idx) => {
+              setActiveStepIdx(idx);
+              saveSession({ questId: activeQuest.id, stepIdx: idx });
+            }}
+            onExit={() => {
+              saveSession(null);
+              setActiveQuest(null);
+            }}
+            onComplete={(id, em, dia) => {
+              saveSession(null);
+              handleQuestComplete(id, em, dia);
+            }}
           />
         ) : activeTab === 'store' ? (
           <DiamondStore
@@ -478,7 +559,7 @@ export function App() {
             completedIds={progress.completedIds}
             loadout={progress.loadout}
             placement={progress.placement}
-            onSelectQuest={setActiveQuest}
+            onSelectQuest={startQuest}
             onOpenMultArena={() => setActiveTab('mult')}
             onOpenStore={() => openStoreSection('diamonds')}
             onOpenCinema={() => setOverlay('cinema')}

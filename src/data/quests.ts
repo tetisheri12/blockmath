@@ -172,8 +172,8 @@ export const QUESTS: Quest[] = [
           en: 'Build a connected diamond vault with AREA = 9 and PERIMETER = 16. (Tip: a 3×3 square only has perimeter 12, so stretch the shape out!)',
         },
         hint: {
-          sv: 'Bygg en 2 × 3 rektangel (6 block) och lägg till en svans med 3 block i rad — eller en 2 × 4 rektangel + 1 extra block!',
-          en: 'Build a 2 × 3 rectangle (6 blocks) with a 3-block tail — or a 2 × 4 rectangle (8 blocks) with 1 block sticking out!',
+          sv: 'Bygg en 2 × 3 rektangel (6 block) och lägg till en svans med 3 block i rad — det ger area 9 och omkrets 16!',
+          en: 'Build a 2 × 3 rectangle (6 blocks) and attach a 3-block tail in a row — that gives area 9 and perimeter 16!',
         },
         insight: {
           sv: 'Samma area kan ha helt olika omkrets! Ju fler hörn och kanter som sticker ut, desto större blir omkretsen.',

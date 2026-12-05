@@ -182,7 +182,7 @@ export const LevelTest: React.FC<Props> = ({
         <button
           type="button"
           onClick={onExit}
-          className="inline-flex items-center gap-1.5 text-sm font-bold text-slate-300 hover:text-white"
+          className="min-h-[44px] px-3 rounded-xl inline-flex items-center gap-1.5 text-sm sm:text-base font-bold text-slate-200 hover:text-white hover:bg-slate-800/60"
         >
           <ArrowLeft className="w-4 h-4" />
           {lang === 'sv' ? 'Avbryt' : 'Exit'}
@@ -261,9 +261,9 @@ export const LevelTest: React.FC<Props> = ({
           <button
             type="button"
             onClick={() => recordAndAdvance('skip')}
-            className="px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs font-bold inline-flex items-center gap-1.5 shrink-0"
+            className="min-h-[44px] px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-sm font-bold inline-flex items-center gap-1.5 shrink-0"
           >
-            <HelpCircle className="w-3.5 h-3.5" />
+            <HelpCircle className="w-4 h-4" />
             {lang === 'sv' ? 'Osäker / Hoppa över' : 'Not sure / Skip'}
           </button>
         </div>
