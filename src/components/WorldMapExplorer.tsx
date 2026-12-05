@@ -65,9 +65,30 @@ export const WorldMapExplorer: React.FC<Props> = ({
   const totalDone = completedIds.length;
   const totalQuests = REALM_LORE.reduce((s, r) => s + r.questIds.length, 0);
   const beaconPower = totalDone / Math.max(1, totalQuests);
+  const allRestored = totalDone >= totalQuests;
 
   return (
     <div className="p-5 sm:p-6 rounded-[28px] workbench-surface border border-sky-400/20 flex flex-col gap-5">
+      {/* 16/16 BEACON RESTORED FINALE BANNER */}
+      {allRestored && (
+        <div className="p-5 rounded-2xl bg-gradient-to-r from-emerald-500/25 via-amber-500/20 to-sky-500/25 border-2 border-amber-300/60 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 animate-slide-up">
+          <div>
+            <div className="text-xs font-extrabold uppercase tracking-widest text-amber-300">
+              🏆 {lang === 'sv' ? 'KAPITEL 1 AVKLARAT!' : 'CHAPTER 1 COMPLETE!'}
+            </div>
+            <h3 className="font-pixel text-xl font-extrabold text-white mt-0.5">
+              {lang === 'sv'
+                ? 'Den Stora Smaragdfyren lyser igen — Glitch-stormen är besegrad!'
+                : 'The Great Emerald Beacon Is Restored — The Glitch Storm Is Defeated!'}
+            </h3>
+            <p className="text-sm text-slate-200 mt-1">
+              {lang === 'sv'
+                ? 'Alla 16 kristaller är tända! Håll fyren stark med Dagens Uppdrag varje dag.'
+                : 'All 16 crystals are lit! Keep the Beacon charged with Today’s Daily Mission.'}
+            </p>
+          </div>
+        </div>
+      )}
       {/* Header Row */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">

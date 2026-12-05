@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { BookOpen } from 'lucide-react';
 import { CodeLogicStep, Lang } from '../../types';
 
@@ -17,6 +17,12 @@ export const CodeLogicWidget: React.FC<Props> = ({
   onSelect,
   disabled,
 }) => {
+  // Shuffle choices per step so the 2nd choice isn't predictably right!
+  const shuffledChoices = useMemo(
+    () => [...step.choices].sort(() => Math.random() - 0.5),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [step.id]
+  );
   return (
     <div className="flex flex-col items-center gap-4 select-none w-full max-w-lg">
       {/* Bite-sized Brilliant-style Quick-Learn Card BEFORE the code */}
@@ -74,7 +80,7 @@ export const CodeLogicWidget: React.FC<Props> = ({
 
       {/* Choice Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full">
-        {step.choices.map((c) => {
+        {shuffledChoices.map((c) => {
           const active = selectedId === c.id;
           return (
             <button

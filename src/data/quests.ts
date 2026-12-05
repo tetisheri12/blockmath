@@ -1941,8 +1941,8 @@ export const QUESTS: Quest[] = [
         },
         codeLines: [
           'let baseDamage = 80;',
-          'let tenPercent = baseDamage * 0.10; // 8',
-          'let fivePercent = tenPercent / 2;   // 4',
+          'let tenPercent = baseDamage * 0.10;',
+          'let fivePercent = tenPercent / 2;',
           'let critBonus = tenPercent + fivePercent;',
         ],
         questionLabel: { sv: 'Hur stor blir bonusen (15% av 80)?', en: 'How big is the bonus (15% of 80)?' },

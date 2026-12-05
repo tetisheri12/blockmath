@@ -46,6 +46,8 @@ interface Props {
   onOpenStore: () => void;
   onOpenCinema: () => void;
   onOpenLevelTest: () => void;
+  onOpenDailyMission: () => void;
+  dailyDoneToday: boolean;
   onSwitchToMap: () => void;
 }
 
@@ -191,6 +193,8 @@ export const QuestHub: React.FC<Props> = ({
   onOpenStore,
   onOpenCinema,
   onOpenLevelTest,
+  onOpenDailyMission,
+  dailyDoneToday,
   onSwitchToMap,
 }) => {
   // Default to Realm 1 (or Grade 6 if Level 3!) on the Map tab — NEVER dump 16 boxes at once!
@@ -306,6 +310,39 @@ export const QuestHub: React.FC<Props> = ({
             </button>
           </div>
         </div>
+
+        {/* TODAY'S DAILY MISSION (Endless procedural Lgr22 generator: 5 core + 2 new topics + 1 Boss!) */}
+        <button
+          type="button"
+          onClick={onOpenDailyMission}
+          className="voxel-btn w-full text-left p-5 rounded-[24px] bg-gradient-to-r from-violet-500/20 via-indigo-950/90 to-emerald-950/70 border border-violet-400/45 flex items-center justify-between gap-4"
+        >
+          <div className="flex items-center gap-3.5 min-w-0">
+            <div className="w-12 h-12 rounded-2xl bg-violet-500/25 border border-violet-300/50 text-violet-200 flex items-center justify-center shrink-0">
+              <Zap className="w-6 h-6" />
+            </div>
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="font-pixel text-base sm:text-lg font-extrabold text-white">
+                  {lang === 'sv'
+                    ? 'Dagens Uppdrag (8 nya tal)'
+                    : 'Today’s Mission (8 Fresh Questions)'}
+                </span>
+                {dailyDoneToday && (
+                  <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">
+                    ✓ {lang === 'sv' ? 'Klar idag' : 'Done today'}
+                  </span>
+                )}
+              </div>
+              <p className="text-sm text-slate-300 mt-0.5">
+                {lang === 'sv'
+                  ? 'Negativa tal, median, volym, enheter, avrundning & 1 Boss-problem — nya tal varje gång!'
+                  : 'Negative numbers, median/mode, volume, units, rounding & 1 Boss problem — fresh numbers every run!'}
+              </p>
+            </div>
+          </div>
+          <ChevronRight className="w-6 h-6 text-violet-300 shrink-0" />
+        </button>
 
         {/* ONE HERO CARD: "UP NEXT" MISSION */}
         <div className="p-6 sm:p-8 rounded-[28px] workbench-surface border border-sky-400/30 flex flex-col gap-5">

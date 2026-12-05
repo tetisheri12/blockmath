@@ -158,7 +158,7 @@ export const SymmetryAngleWidget: React.FC<Props> = ({
         </div>
         <div
           className={`px-4 py-2 rounded-xl border font-bold text-sm ${
-            angle === target
+            disabled && angle === target
               ? 'bg-emerald-500/20 border-emerald-400/60 text-emerald-300'
               : 'bg-slate-800 border-slate-700 text-slate-200'
           }`}

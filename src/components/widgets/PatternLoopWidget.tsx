@@ -141,7 +141,7 @@ export const PatternLoopWidget: React.FC<Props> = ({
         })}
       </div>
 
-      {allMatch && (
+      {disabled && allMatch && (
         <div className="text-xs font-bold text-emerald-300">
           {lang === 'sv' ? 'Alla 4 torn matchar!' : 'All 4 towers match!'}
         </div>

@@ -30,8 +30,38 @@ import { DiamondStore } from './components/DiamondStore';
 import { WelcomeScreen } from './components/WelcomeScreen';
 import { StoryCinema } from './components/StoryCinema';
 import { LevelTest } from './components/LevelTest';
+import { DailyMission } from './components/DailyMission';
 import { AmbientSkyMotes } from './components/CelebrationBurst';
 import { PlacementResult } from './data/levelTest';
+
+function getLocalTodayKey(): string {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(
+    d.getDate()
+  ).padStart(2, '0')}`;
+}
+
+function getLocalYesterdayKey(): string {
+  const d = new Date();
+  d.setDate(d.getDate() - 1);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(
+    d.getDate()
+  ).padStart(2, '0')}`;
+}
+
+function computeNextDayStreak(
+  prevStreak: number,
+  lastActiveDate?: string
+): { streak: number; lastActiveDate: string } {
+  const today = getLocalTodayKey();
+  if (lastActiveDate === today) {
+    return { streak: Math.max(1, prevStreak), lastActiveDate: today };
+  }
+  if (lastActiveDate === getLocalYesterdayKey()) {
+    return { streak: prevStreak + 1, lastActiveDate: today };
+  }
+  return { streak: 1, lastActiveDate: today };
+}
 
 interface ProgressState {
   playerName: string;
@@ -39,6 +69,8 @@ interface ProgressState {
   emeralds: number;
   diamonds: number;
   streak: number;
+  lastActiveDate?: string;
+  dailyMissionDate?: string;
   completedIds: string[];
   ownedItems: string[];
   unlockedPowers: PowerId[];
@@ -109,7 +141,9 @@ function loadProgress(): ProgressState {
         hasOnboarded: returning,
         emeralds: parsed.emeralds ?? 0,
         diamonds: parsed.diamonds ?? 40,
-        streak: parsed.streak ?? 1,
+        streak: parsed.streak ?? 0,
+        lastActiveDate: parsed.lastActiveDate,
+        dailyMissionDate: parsed.dailyMissionDate,
         completedIds: parsed.completedIds ?? [],
         ownedItems: parsed.ownedItems ?? DEFAULT_OWNED,
         unlockedPowers: parsed.unlockedPowers ?? [],
@@ -137,7 +171,7 @@ function loadProgress(): ProgressState {
 }
 
 type MainTab = 'play' | 'map' | 'mult' | 'store';
-type OverlayScreen = 'none' | 'cinema' | 'leveltest';
+type OverlayScreen = 'none' | 'cinema' | 'leveltest' | 'daily';
 
 export function App() {
   const [lang, setLang] = useState<Lang>(loadLang);
@@ -194,11 +228,13 @@ export function App() {
     setProgress((prev) => {
       const alreadyDone = prev.completedIds.includes(questId);
       if (alreadyDone) return prev;
+      const dayStreak = computeNextDayStreak(prev.streak, prev.lastActiveDate);
       return {
         ...prev,
         emeralds: prev.emeralds + earnedEmeralds,
         diamonds: prev.diamonds + earnedDiamonds,
-        streak: prev.streak + 1,
+        streak: dayStreak.streak,
+        lastActiveDate: dayStreak.lastActiveDate,
         completedIds: [...prev.completedIds, questId],
       };
     });
@@ -489,6 +525,34 @@ export function App() {
             }}
             onExit={() => goHome('play', true)}
           />
+        ) : overlay === 'daily' ? (
+          <DailyMission
+            lang={lang}
+            level={progress.placement?.level ?? 2}
+            loadout={progress.loadout}
+            hasSuperWings={hasSuperWings}
+            alreadyDoneToday={progress.dailyMissionDate === getLocalTodayKey()}
+            hasEmeraldMagnet={hasEmeraldMagnet}
+            hasDiamondTurbo={hasDiamondTurbo}
+            onComplete={(em, dia) => {
+              const today = getLocalTodayKey();
+              setProgress((prev) => {
+                const dayStreak = computeNextDayStreak(
+                  prev.streak,
+                  prev.lastActiveDate
+                );
+                return {
+                  ...prev,
+                  emeralds: prev.emeralds + em,
+                  diamonds: prev.diamonds + dia,
+                  streak: dayStreak.streak,
+                  lastActiveDate: dayStreak.lastActiveDate,
+                  dailyMissionDate: today,
+                };
+              });
+            }}
+            onExit={() => goHome('play', true)}
+          />
         ) : overlay === 'cinema' ? (
           <StoryCinema
             lang={lang}
@@ -564,6 +628,8 @@ export function App() {
             onOpenStore={() => openStoreSection('diamonds')}
             onOpenCinema={() => setOverlay('cinema')}
             onOpenLevelTest={() => setOverlay('leveltest')}
+            onOpenDailyMission={() => setOverlay('daily')}
+            dailyDoneToday={progress.dailyMissionDate === getLocalTodayKey()}
             onSwitchToMap={() => setActiveTab('map')}
           />
         )}

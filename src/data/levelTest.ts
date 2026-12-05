@@ -203,12 +203,12 @@ export function buildPlacementResult(
   } else {
     level = 3;
     levelTitle = {
-      sv: 'Nivå 3: Mästerkodare (Åk 6 upplåst!)',
-      en: 'Level 3: Master Coder (Grade 6 Unlocked!)',
+      sv: 'Nivå 3: Mästerkodare (Redo för Åk 6!)',
+      en: 'Level 3: Master Coder (Ready for Grade 6!)',
     };
     summary = {
-      sv: 'Grymt jobbat! Du klarade nivåtestet och har låst upp Årskurs 6-utmaningarna — avancerad algebra, procentrabatt, skala, vinkelsumma och funktioner!',
-      en: 'Awesome work! You passed the level test and unlocked Grade 6 Challenges — advanced algebra, % discounts, map scale, triangle angles, and functions!',
+      sv: 'Grymt jobbat! Du är redo för Årskurs 6-utmaningarna — avancerad algebra, procentrabatt, skala, vinkelsumma och funktioner!',
+      en: 'Awesome work! You’re ready for the Grade 6 Challenges — advanced algebra, % discounts, map scale, triangle angles, and functions!',
     };
     defaultProgression = [
       'grade6-algebra',

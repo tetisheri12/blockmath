@@ -107,33 +107,21 @@ export const GridBuilderWidget: React.FC<Props> = ({
       onPointerCancel={() => setDragMode(null)}
       onPointerLeave={() => setDragMode(null)}
     >
-      {/* Live HUD */}
+      {/* Live HUD (neutral styling before Check so tapping until green doesn't spoil!) */}
       <div className="flex flex-wrap items-center justify-center gap-3 w-full">
-        <div
-          className={`flex items-center gap-2 px-4 py-2 rounded-xl border text-sm font-bold ${
-            step.targetArea !== undefined && area === step.targetArea
-              ? 'bg-emerald-500/20 border-emerald-400/60 text-emerald-300'
-              : 'bg-slate-800/90 border-slate-700 text-slate-200'
-          }`}
-        >
+        <div className="flex items-center gap-2 px-4 py-2 rounded-xl border bg-slate-800/90 border-slate-700 text-slate-200 text-sm font-bold">
           <span>{UI_TEXT.areaLabel[lang]}:</span>
-          <span className="font-pixel text-lg">{area}</span>
+          <span className="font-pixel text-lg text-white">{area}</span>
           {step.targetArea !== undefined && (
-            <span className="text-xs opacity-75">/ {step.targetArea}</span>
+            <span className="text-xs text-slate-400">/ {step.targetArea}</span>
           )}
         </div>
 
-        <div
-          className={`flex items-center gap-2 px-4 py-2 rounded-xl border text-sm font-bold ${
-            step.targetPerimeter !== undefined && perimeter === step.targetPerimeter
-              ? 'bg-amber-500/20 border-amber-400/60 text-amber-300'
-              : 'bg-slate-800/90 border-slate-700 text-slate-200'
-          }`}
-        >
+        <div className="flex items-center gap-2 px-4 py-2 rounded-xl border bg-slate-800/90 border-slate-700 text-slate-200 text-sm font-bold">
           <span>{UI_TEXT.perimeterLabel[lang]}:</span>
-          <span className="font-pixel text-lg">{perimeter}</span>
+          <span className="font-pixel text-lg text-white">{perimeter}</span>
           {step.targetPerimeter !== undefined && (
-            <span className="text-xs opacity-75">/ {step.targetPerimeter}</span>
+            <span className="text-xs text-slate-400">/ {step.targetPerimeter}</span>
           )}
         </div>
       </div>

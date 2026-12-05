@@ -44,7 +44,7 @@ export const SpeedrunDecimalWidget: React.FC<Props> = ({
           </div>
           <div
             className={`px-4 py-2 rounded-xl border font-bold text-sm ${
-              isMatch
+              disabled && isMatch
                 ? 'bg-emerald-500/20 border-emerald-400/60 text-emerald-300'
                 : 'bg-slate-800 border-slate-700 text-slate-200'
             }`}
@@ -143,7 +143,7 @@ export const SpeedrunDecimalWidget: React.FC<Props> = ({
       <div className="flex flex-wrap items-center justify-center gap-3">
         <div className="px-4 py-2 rounded-xl bg-slate-800 border border-slate-700 text-slate-200 font-mono text-sm font-bold">
           {speed} b/s × {primary} s ={' '}
-          <span className={isHit ? 'text-emerald-300 text-lg' : 'text-lime-300 text-lg'}>
+          <span className={disabled && isHit ? 'text-emerald-300 text-lg' : 'text-lime-300 text-lg'}>
             {currentDist} {UI_TEXT.blocksLabel[lang]}
           </span>
         </div>

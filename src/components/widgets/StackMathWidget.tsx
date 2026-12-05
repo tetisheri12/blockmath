@@ -46,7 +46,7 @@ export const StackMathWidget: React.FC<Props> = ({
 
         <div
           className={`px-4 py-2 rounded-xl border font-mono text-sm font-bold ${
-            isExact
+            disabled && isExact
               ? 'bg-emerald-500/20 border-emerald-400/60 text-emerald-300'
               : 'bg-slate-800/90 border-slate-700 text-slate-200'
           }`}

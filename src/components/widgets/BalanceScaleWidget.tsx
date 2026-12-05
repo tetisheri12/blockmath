@@ -38,27 +38,12 @@ export const BalanceScaleWidget: React.FC<Props> = ({
         {equationStr}
       </div>
 
-      {/* Balance Status Badge */}
-      <div
-        className={`text-sm font-bold px-4 py-1.5 rounded-full border transition-colors ${
-          isBalanced
-            ? 'bg-emerald-500/20 border-emerald-400/60 text-emerald-300'
-            : 'bg-slate-800 border-slate-700 text-slate-300'
-        }`}
-      >
-        {isBalanced
-          ? UI_TEXT.balanced[lang]
-          : diff < 0
-          ? UI_TEXT.tooLight[lang]
-          : UI_TEXT.tooHeavy[lang]}
-      </div>
-
-      {/* Visual Tilting Scale */}
+      {/* Visual Balance Scale — only glows green once locked/solved (disabled) so tapping until green doesn't spoil! */}
       <div className="relative w-full max-w-md pt-6 pb-4 flex flex-col items-center">
         {/* Beam */}
         <div
           className="w-full flex items-end justify-between px-2 transition-transform duration-300 ease-out"
-          style={{ transform: `rotate(${tiltDeg}deg)` }}
+          style={{ transform: `rotate(${disabled ? 0 : tiltDeg}deg)` }}
         >
           {/* Left Pan */}
           <div className="flex flex-col items-center w-[44%]">
@@ -79,7 +64,7 @@ export const BalanceScaleWidget: React.FC<Props> = ({
             </div>
             <div className="h-2 w-full bg-slate-600 rounded-b-lg" />
             <span className="mt-1.5 text-xs font-mono font-bold text-slate-300">
-              {UI_TEXT.leftSide[lang]}: {leftTotal}
+              {UI_TEXT.leftSide[lang]}: {disabled ? leftTotal : '?'}
             </span>
           </div>
 
@@ -100,9 +85,11 @@ export const BalanceScaleWidget: React.FC<Props> = ({
         {/* Center Beam Bar & Fulcrum */}
         <div
           className={`w-[88%] h-2.5 rounded-full -mt-7 transition-all duration-300 ${
-            isBalanced ? 'bg-emerald-400 shadow-[0_0_12px_rgba(52,211,153,0.7)]' : 'bg-slate-500'
+            disabled && isBalanced
+              ? 'bg-emerald-400 shadow-[0_0_12px_rgba(52,211,153,0.7)]'
+              : 'bg-slate-500'
           }`}
-          style={{ transform: `rotate(${tiltDeg}deg)` }}
+          style={{ transform: `rotate(${disabled ? 0 : tiltDeg}deg)` }}
         />
         <div className="w-0 h-0 border-l-[18px] border-l-transparent border-r-[18px] border-r-transparent border-b-[26px] border-b-slate-600 mt-1" />
         <div className="w-24 h-2.5 rounded-full bg-slate-700" />
