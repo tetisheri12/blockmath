@@ -199,17 +199,19 @@ export const SymmetryAngleWidget: React.FC<Props> = ({
           />
         )}
 
-        {/* Target Block */}
-        <rect
-          x={targetX - 9}
-          y={targetY - 9}
-          width="18"
-          height="18"
-          rx="4"
-          fill="#f59e0b"
-          stroke="#fef3c7"
-          strokeWidth="2"
-        />
+        {/* Target Block only shown once solved so user reads degrees instead of lining up visually */}
+        {disabled && (
+          <rect
+            x={targetX - 9}
+            y={targetY - 9}
+            width="18"
+            height="18"
+            rx="4"
+            fill="#f59e0b"
+            stroke="#fef3c7"
+            strokeWidth="2"
+          />
+        )}
 
         {/* Aim Ray */}
         <line
@@ -217,7 +219,7 @@ export const SymmetryAngleWidget: React.FC<Props> = ({
           y1={cy}
           x2={aimX}
           y2={aimY}
-          stroke={angle === target ? '#34d399' : '#2dd4bf'}
+          stroke={disabled && angle === target ? '#34d399' : '#2dd4bf'}
           strokeWidth="4"
           strokeLinecap="round"
         />
@@ -253,6 +255,7 @@ export const SymmetryAngleWidget: React.FC<Props> = ({
           value={angle}
           disabled={disabled}
           onChange={(e) => onAngleChange(Number(e.target.value))}
+          aria-label={lang === 'sv' ? 'Välj vinkel i grader' : 'Choose angle in degrees'}
           className="w-full accent-teal-400 cursor-pointer"
         />
       </div>

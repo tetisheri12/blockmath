@@ -7,6 +7,7 @@ interface Props {
   step: BalanceScaleStep;
   lang: Lang;
   guess: number;
+  showTilt?: boolean;
   onChange: (next: number) => void;
   disabled?: boolean;
 }
@@ -15,6 +16,7 @@ export const BalanceScaleWidget: React.FC<Props> = ({
   step,
   lang,
   guess,
+  showTilt = false,
   onChange,
   disabled,
 }) => {
@@ -23,8 +25,8 @@ export const BalanceScaleWidget: React.FC<Props> = ({
   const diff = leftTotal - rightTotal;
   const isBalanced = diff === 0;
 
-  // Tilt angle in degrees: negative tilts left down (heavier), positive tilts right down
-  const tiltDeg = Math.max(-14, Math.min(14, -diff * 2.2));
+  // Only reveal beam tilt after Check so sliding until flat cannot spoil the answer!
+  const tiltDeg = showTilt ? Math.max(-14, Math.min(14, -diff * 2.2)) : 0;
 
   const equationStr =
     step.leftConst > 0
@@ -129,6 +131,7 @@ export const BalanceScaleWidget: React.FC<Props> = ({
           max={step.maxGuess}
           value={guess}
           disabled={disabled}
+          aria-label={lang === 'sv' ? 'Välj värde för x' : 'Choose value for x'}
           onChange={(e) => onChange(Number(e.target.value))}
           className="w-full accent-violet-500 cursor-pointer"
         />

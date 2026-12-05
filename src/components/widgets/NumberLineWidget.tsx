@@ -143,6 +143,7 @@ export const NumberLineWidget: React.FC<Props> = ({
           value={value}
           disabled={disabled}
           onChange={(e) => onChange(Number(e.target.value))}
+          aria-label={lang === 'sv' ? 'Välj värde på tallinjen' : 'Choose value on number line'}
           className="w-full accent-sky-400 cursor-pointer"
         />
       </div>

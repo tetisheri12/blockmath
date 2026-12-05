@@ -809,10 +809,10 @@ export const MultiplicationArena: React.FC<Props> = ({
             <button
               type="button"
               onClick={() => setInputStyle('choices')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold ${
+              className={`min-h-[40px] px-4 py-1.5 rounded-lg text-sm font-extrabold ${
                 inputStyle === 'choices'
-                  ? 'bg-sky-600 text-white'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-sky-400 text-slate-950'
+                  : 'text-slate-300 hover:text-white'
               }`}
             >
               {lang === 'sv' ? '4 knappar' : '4 Choices'}
@@ -820,10 +820,10 @@ export const MultiplicationArena: React.FC<Props> = ({
             <button
               type="button"
               onClick={() => setInputStyle('type')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold ${
+              className={`min-h-[40px] px-4 py-1.5 rounded-lg text-sm font-extrabold ${
                 inputStyle === 'type'
-                  ? 'bg-sky-600 text-white'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-sky-400 text-slate-950'
+                  : 'text-slate-300 hover:text-white'
               }`}
             >
               {lang === 'sv' ? 'Skriv svar' : 'Type Answer'}

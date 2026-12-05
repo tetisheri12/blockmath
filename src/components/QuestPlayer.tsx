@@ -78,6 +78,11 @@ export const QuestPlayer: React.FC<Props> = ({
   const [wrongMsg, setWrongMsg] = useState('');
   const [showHint, setShowHint] = useState(false);
   const [finished, setFinished] = useState(false);
+  const [completionSummary, setCompletionSummary] = useState<{
+    wasReplay: boolean;
+    emeralds: number;
+    diamonds: number;
+  } | null>(null);
   const [burstKey, setBurstKey] = useState(0);
   const [shaking, setShaking] = useState(false);
 
@@ -412,17 +417,58 @@ export const QuestPlayer: React.FC<Props> = ({
     ? Math.round(baseDiamonds * 1.25)
     : baseDiamonds;
 
+  const buildWorkedGuide = (): string => {
+    const sv = lang === 'sv';
+    if (step.type === 'balance-scale') {
+      if (step.leftConst > 0) {
+        return sv
+          ? `Steg 1: Ta bort ${step.leftConst} från båda sidor (${step.rightConst} − ${step.leftConst}). Steg 2: Dela svaret med ${step.leftX} för att hitta x!`
+          : `Step 1: Subtract ${step.leftConst} from both sides (${step.rightConst} − ${step.leftConst}). Step 2: Divide that result by ${step.leftX} to find x!`;
+      }
+      return sv
+        ? `Dela höger sida (${step.rightConst}) med antalet lådor (${step.leftX}) för att hitta vad en låda (x) väger!`
+        : `Divide the right side (${step.rightConst}) by the number of boxes (${step.leftX}) to find what one box (x) weighs!`;
+    }
+    if (step.type === 'grid-builder') {
+      return sv
+        ? 'Räkna varje ifylld ruta för Area. Räkna sedan varje gul ytterkant runt figuren för Omkrets. Alla block måste sitta ihop kant mot kant!'
+        : 'Count each filled square for Area. Then count each yellow outer edge around the shape for Perimeter. All blocks must connect edge-to-edge!';
+    }
+    if (step.type === 'chest-fraction') {
+      return sv
+        ? `Titta på antalet platser (${step.totalSlots}) och hur stor del ${step.fractionLabel} är av ${step.totalSlots}. Fyll exakt så många platser!`
+        : `Look at the total slots (${step.totalSlots}) and find ${step.fractionLabel} of ${step.totalSlots}. Fill that exact number of slots!`;
+    }
+    if (step.type === 'stack-math') {
+      return sv
+        ? `Räkna hur många hela gånger ${step.stackSize} får plats i ${step.totalTarget} (fulla stackar). Det som blir kvar är resten!`
+        : `Find how many full times ${step.stackSize} fits into ${step.totalTarget} (full stacks). Whatever is left over is the remainder!`;
+    }
+    if (step.type === 'number-line') {
+      return sv
+        ? `Börja vid ${step.startValue} på tallinjen. Gå åt höger (+) när talet ökar, och åt vänster (−) när det minskar!`
+        : `Start at ${step.startValue} on the number line. Move right (+) when increasing, and left (−) when decreasing!`;
+    }
+    return step.hint[lang];
+  };
+
   const handleNext = () => {
     if (stepIdx < quest.steps.length - 1) {
       setStepIdx((i) => i + 1);
     } else {
+      // Snapshot reward BEFORE parent updates completedIds!
+      setCompletionSummary({
+        wasReplay: alreadyCompleted,
+        emeralds: earnedEmeralds,
+        diamonds: earnedDiamonds,
+      });
       setFinished(true);
       playCelebrate();
       onComplete(quest.id, earnedEmeralds, earnedDiamonds);
     }
   };
 
-  if (finished) {
+  if (finished && completionSummary) {
     return (
       <div className="max-w-xl mx-auto mt-6 p-8 rounded-[28px] workbench-surface border border-emerald-400/40 text-center flex flex-col items-center gap-5">
         <ProfessorVoxelAvatar
@@ -439,20 +485,21 @@ export const QuestPlayer: React.FC<Props> = ({
           {UI_TEXT.questCompleteTitle[lang]}
         </h2>
         <p className="text-slate-300 text-base max-w-md">
-          {alreadyCompleted
+          {completionSummary.wasReplay
             ? lang === 'sv'
               ? 'Bra övat! Du har redan klarat detta uppdrag — testa ett nytt uppdrag för fler smaragder och diamanter!'
               : 'Great practice! You already completed this quest — try a new quest for more emeralds and diamonds!'
             : UI_TEXT.questCompleteDesc[lang]}
         </p>
-        {!alreadyCompleted && (
+        {!completionSummary.wasReplay && (
           <div className="flex flex-wrap items-center justify-center gap-3">
             <div className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 font-pixel text-lg font-bold shadow-[0_0_24px_rgba(16,185,129,0.2)]">
-              <Gem className="w-5 h-5" /> +{earnedEmeralds}{' '}
+              <Gem className="w-5 h-5" /> +{completionSummary.emeralds}{' '}
               {UI_TEXT.emeralds[lang]}
             </div>
             <div className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-cyan-500/20 border border-cyan-400/50 text-cyan-200 font-pixel text-lg font-bold">
-              💎 +{earnedDiamonds} {lang === 'sv' ? 'Diamanter' : 'Diamonds'}
+              💎 +{completionSummary.diamonds}{' '}
+              {lang === 'sv' ? 'Diamanter' : 'Diamonds'}
             </div>
           </div>
         )}
@@ -579,17 +626,17 @@ export const QuestPlayer: React.FC<Props> = ({
               </div>
             )}
 
-            {/* Worked Example Walkthrough after 4 misses */}
+            {/* Worked Method Guide after 4 misses (never reveals "Nice!" or spoils answer) */}
             {status === 'wrong' && wrongCount >= 4 && (
               <div className="p-4 rounded-2xl bg-violet-500/15 border border-violet-400/45 text-violet-100 text-sm sm:text-base flex items-start gap-3">
                 <BookOpen className="w-5 h-5 text-violet-300 shrink-0 mt-0.5" />
                 <div>
                   <div className="font-bold text-violet-200 mb-1">
                     {lang === 'sv'
-                      ? 'Professor Voxels genomgång:'
-                      : 'Professor Voxel’s Worked Guide:'}
+                      ? 'Steg-för-steg-metod:'
+                      : 'Step-by-Step Method:'}
                   </div>
-                  <p>{step.insight[lang]}</p>
+                  <p>{buildWorkedGuide()}</p>
                 </div>
               </div>
             )}
@@ -684,6 +731,7 @@ export const QuestPlayer: React.FC<Props> = ({
                 step={step}
                 lang={lang}
                 guess={scaleGuess}
+                showTilt={status !== 'idle'}
                 onChange={(next) => {
                   setScaleGuess(next);
                   if (status === 'wrong') setStatus('idle');

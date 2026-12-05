@@ -50,6 +50,7 @@ interface Props {
   onOpenCinema: () => void;
   onOpenLevelTest: () => void;
   onOpenDailyMission: () => void;
+  onOpenEquationMine: () => void;
   dailyDoneToday: boolean;
   onSwitchToMap: () => void;
 }
@@ -216,6 +217,7 @@ export const QuestHub: React.FC<Props> = ({
   onOpenCinema,
   onOpenLevelTest,
   onOpenDailyMission,
+  onOpenEquationMine,
   dailyDoneToday,
   onSwitchToMap,
 }) => {
@@ -364,6 +366,37 @@ export const QuestHub: React.FC<Props> = ({
             </div>
           </div>
           <ChevronRight className="w-6 h-6 text-violet-300 shrink-0" />
+        </button>
+
+        {/* EQUATION MINE (7-unit algebra course + endless Deep Mine, typed answers!) */}
+        <button
+          type="button"
+          onClick={onOpenEquationMine}
+          className="voxel-btn w-full min-h-[44px] text-left p-5 rounded-[24px] bg-gradient-to-r from-amber-500/20 via-slate-900/95 to-cyan-950/70 border border-amber-400/45 flex items-center justify-between gap-4"
+        >
+          <div className="flex items-center gap-3.5 min-w-0">
+            <div className="w-12 h-12 rounded-2xl bg-amber-500/25 border border-amber-300/50 text-amber-200 flex items-center justify-center shrink-0">
+              <Pickaxe className="w-6 h-6" />
+            </div>
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="font-pixel text-base sm:text-lg font-extrabold text-white">
+                  {lang === 'sv'
+                    ? 'Ekvationsgruvan (7 nivåer + Djupgruvan)'
+                    : 'Equation Mine (7 Units + Deep Mine)'}
+                </span>
+                <span className="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950">
+                  {lang === 'sv' ? 'NY' : 'NEW'}
+                </span>
+              </div>
+              <p className="text-sm sm:text-base text-slate-300 mt-0.5">
+                {lang === 'sv'
+                  ? 'Från x + 7 = 19 till två obekanta (x och y). Skriv svaret själv — ingen gissning!'
+                  : 'From x + 7 = 19 up to two unknowns (x & y). Type your answers — no tapping until green!'}
+              </p>
+            </div>
+          </div>
+          <ChevronRight className="w-6 h-6 text-amber-300 shrink-0" />
         </button>
 
         {/* ONE HERO CARD: "UP NEXT" MISSION */}

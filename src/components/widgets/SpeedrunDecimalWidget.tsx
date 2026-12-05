@@ -77,7 +77,8 @@ export const SpeedrunDecimalWidget: React.FC<Props> = ({
                   type="button"
                   disabled={disabled || primary <= 0}
                   onClick={() => onChange(Math.max(0, primary - 1), secondary)}
-                  className="voxel-btn w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 border border-slate-600 flex items-center justify-center text-white"
+                  className="voxel-btn w-11 h-11 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 border border-slate-600 flex items-center justify-center text-white"
+                  aria-label={lang === 'sv' ? 'Minska heltal' : 'Decrease wholes'}
                 >
                   <Minus className="w-4 h-4" />
                 </button>
@@ -88,7 +89,8 @@ export const SpeedrunDecimalWidget: React.FC<Props> = ({
                   type="button"
                   disabled={disabled || primary >= 3}
                   onClick={() => onChange(Math.min(3, primary + 1), secondary)}
-                  className="voxel-btn w-8 h-8 rounded-lg bg-lime-600 hover:bg-lime-500 disabled:opacity-40 text-white flex items-center justify-center"
+                  className="voxel-btn w-11 h-11 rounded-lg bg-lime-600 hover:bg-lime-500 disabled:opacity-40 text-white flex items-center justify-center"
+                  aria-label={lang === 'sv' ? 'Öka heltal' : 'Increase wholes'}
                 >
                   <Plus className="w-4 h-4" />
                 </button>
@@ -104,7 +106,8 @@ export const SpeedrunDecimalWidget: React.FC<Props> = ({
                   type="button"
                   disabled={disabled || secondary <= 0}
                   onClick={() => onChange(primary, Math.max(0, secondary - 1))}
-                  className="voxel-btn w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 border border-slate-600 flex items-center justify-center text-white"
+                  className="voxel-btn w-11 h-11 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 border border-slate-600 flex items-center justify-center text-white"
+                  aria-label={lang === 'sv' ? 'Minska heltal' : 'Decrease wholes'}
                 >
                   <Minus className="w-4 h-4" />
                 </button>
@@ -115,7 +118,8 @@ export const SpeedrunDecimalWidget: React.FC<Props> = ({
                   type="button"
                   disabled={disabled || secondary >= 9}
                   onClick={() => onChange(primary, Math.min(9, secondary + 1))}
-                  className="voxel-btn w-8 h-8 rounded-lg bg-cyan-600 hover:bg-cyan-500 disabled:opacity-40 text-white flex items-center justify-center"
+                  className="voxel-btn w-11 h-11 rounded-lg bg-cyan-600 hover:bg-cyan-500 disabled:opacity-40 text-white flex items-center justify-center"
+                  aria-label={lang === 'sv' ? 'Öka tiondelar' : 'Increase tenths'}
                 >
                   <Plus className="w-4 h-4" />
                 </button>
@@ -174,7 +178,7 @@ export const SpeedrunDecimalWidget: React.FC<Props> = ({
           {/* Minecart */}
           <div
             className={`absolute -top-2 -translate-x-1/2 transition-all duration-200 px-2.5 py-1.5 rounded-lg border-2 font-mono text-xs font-extrabold ${
-              isHit
+              disabled && isHit
                 ? 'bg-emerald-500 border-emerald-200 text-slate-950 shadow-[0_0_16px_rgba(52,211,153,0.8)]'
                 : 'bg-slate-600 border-slate-300 text-white'
             }`}
@@ -216,6 +220,7 @@ export const SpeedrunDecimalWidget: React.FC<Props> = ({
           value={primary}
           disabled={disabled}
           onChange={(e) => onChange(Number(e.target.value), 0)}
+          aria-label={lang === 'sv' ? 'Välj tid i sekunder' : 'Choose time in seconds'}
           className="w-full accent-lime-400 cursor-pointer"
         />
       </div>

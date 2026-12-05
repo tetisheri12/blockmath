@@ -31,6 +31,7 @@ import { WelcomeScreen } from './components/WelcomeScreen';
 import { StoryCinema } from './components/StoryCinema';
 import { LevelTest } from './components/LevelTest';
 import { DailyMission } from './components/DailyMission';
+import { EquationMine } from './components/EquationMine';
 import { AmbientSkyMotes } from './components/CelebrationBurst';
 import { PlacementResult } from './data/levelTest';
 
@@ -171,7 +172,7 @@ function loadProgress(): ProgressState {
 }
 
 type MainTab = 'play' | 'map' | 'mult' | 'store';
-type OverlayScreen = 'none' | 'cinema' | 'leveltest' | 'daily';
+type OverlayScreen = 'none' | 'cinema' | 'leveltest' | 'daily' | 'mine';
 
 export function App() {
   const [lang, setLang] = useState<Lang>(loadLang);
@@ -553,6 +554,29 @@ export function App() {
             }}
             onExit={() => goHome('play', true)}
           />
+        ) : overlay === 'mine' ? (
+          <EquationMine
+            lang={lang}
+            hasEmeraldMagnet={hasEmeraldMagnet}
+            hasDiamondTurbo={hasDiamondTurbo}
+            onEarnRewards={(em, dia) => {
+              if (em <= 0 && dia <= 0) return;
+              setProgress((prev) => {
+                const dayStreak = computeNextDayStreak(
+                  prev.streak,
+                  prev.lastActiveDate
+                );
+                return {
+                  ...prev,
+                  emeralds: prev.emeralds + em,
+                  diamonds: prev.diamonds + dia,
+                  streak: dayStreak.streak,
+                  lastActiveDate: dayStreak.lastActiveDate,
+                };
+              });
+            }}
+            onExit={() => goHome('play', true)}
+          />
         ) : overlay === 'cinema' ? (
           <StoryCinema
             lang={lang}
@@ -629,6 +653,7 @@ export function App() {
             onOpenCinema={() => setOverlay('cinema')}
             onOpenLevelTest={() => setOverlay('leveltest')}
             onOpenDailyMission={() => setOverlay('daily')}
+            onOpenEquationMine={() => setOverlay('mine')}
             dailyDoneToday={progress.dailyMissionDate === getLocalTodayKey()}
             onSwitchToMap={() => setActiveTab('map')}
           />
