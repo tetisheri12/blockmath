@@ -40,6 +40,14 @@ import {
   RealmOpeningId,
   RealmOpeningPage,
 } from './components/RealmOpeningPage';
+import { PowerRestoreScene } from './components/PowerRestoreScene';
+import { GlitchFinalBattle } from './components/GlitchFinalBattle';
+import {
+  getClearedEquationMineUnits,
+  getEarnedStoryPowers,
+  hasEquationMineUnits1To4,
+  StoryPowerId,
+} from './data/storyPowers';
 import { AmbientSkyMotes } from './components/CelebrationBurst';
 import { PlacementResult } from './data/levelTest';
 
@@ -86,6 +94,8 @@ interface ProgressState {
   unlockedLore: LoreScrollId[];
   loadout: MentorLoadout;
   placement: PlacementResult | null;
+  seenPowerScenes?: StoryPowerId[];
+  storyCompleted?: boolean;
 }
 
 interface ActiveSession {
@@ -159,6 +169,10 @@ function loadProgress(): ProgressState {
         unlockedLore: parsed.unlockedLore ?? [],
         loadout: parsed.loadout ?? DEFAULT_LOADOUT,
         placement: parsed.placement ?? null,
+        seenPowerScenes: Array.isArray(parsed.seenPowerScenes)
+          ? parsed.seenPowerScenes
+          : [],
+        storyCompleted: Boolean(parsed.storyCompleted),
       };
     }
   } catch {
@@ -176,6 +190,8 @@ function loadProgress(): ProgressState {
     unlockedLore: [],
     loadout: DEFAULT_LOADOUT,
     placement: null,
+    seenPowerScenes: [],
+    storyCompleted: false,
   };
 }
 
@@ -183,10 +199,13 @@ type MainTab = 'play' | 'map' | 'mult' | 'store';
 type OverlayScreen =
   | 'none'
   | 'cinema'
+  | 'ending'
   | 'leveltest'
   | 'daily'
   | 'mine'
-  | 'realm-intro';
+  | 'realm-intro'
+  | 'power-restore'
+  | 'final-battle';
 
 const REALM_QUEST_IDS: Record<Exclude<RealmOpeningId, 'equation-mine'>, string[]> = {
   overworld: ['base-builder', 'world-coords', 'mirror-angles'],
@@ -253,6 +272,8 @@ export function App() {
   const [openingRealm, setOpeningRealm] =
     useState<RealmOpeningId>('equation-mine');
   const [openingQuest, setOpeningQuest] = useState<Quest | null>(null);
+  const [pendingPowerScene, setPendingPowerScene] =
+    useState<StoryPowerId | null>(null);
 
   useEffect(() => {
     try {
@@ -287,6 +308,16 @@ export function App() {
     setProgress((prev) => {
       const alreadyDone = prev.completedIds.includes(questId);
       if (alreadyDone) return prev;
+      const prevPowers = getEarnedStoryPowers(prev.completedIds);
+      const nextCompletedIds = [...prev.completedIds, questId];
+      const nextPowers = getEarnedStoryPowers(nextCompletedIds);
+      const newlyUnlocked = nextPowers.find(
+        (p) =>
+          !prevPowers.includes(p) && !(prev.seenPowerScenes ?? []).includes(p)
+      );
+      if (newlyUnlocked) {
+        setPendingPowerScene(newlyUnlocked);
+      }
       const dayStreak = computeNextDayStreak(prev.streak, prev.lastActiveDate);
       return {
         ...prev,
@@ -294,7 +325,7 @@ export function App() {
         diamonds: prev.diamonds + earnedDiamonds,
         streak: dayStreak.streak,
         lastActiveDate: dayStreak.lastActiveDate,
-        completedIds: [...prev.completedIds, questId],
+        completedIds: nextCompletedIds,
       };
     });
   };
@@ -419,6 +450,9 @@ export function App() {
   const hasSuperWings = progress.unlockedPowers.includes('power-super-wings');
   const hasEmeraldMagnet = progress.unlockedPowers.includes('power-emerald-magnet');
   const hasDiamondTurbo = progress.unlockedPowers.includes('power-diamond-boost');
+  const earnedStoryPowers = getEarnedStoryPowers(progress.completedIds);
+  const clearedMineUnits = getClearedEquationMineUnits();
+  const mineUnits1To4Ready = hasEquationMineUnits1To4();
 
   return (
     <div className="relative min-h-screen flex flex-col">
@@ -634,6 +668,7 @@ export function App() {
                   realmId="equation-mine"
                   lang={lang}
                   loadout={progress.loadout}
+                  storyPowers={earnedStoryPowers}
                   emeralds={progress.emeralds}
                   diamonds={progress.diamonds}
                   progressText={progressText}
@@ -662,6 +697,7 @@ export function App() {
                 realmId={openingRealm}
                 lang={lang}
                 loadout={progress.loadout}
+                storyPowers={earnedStoryPowers}
                 emeralds={progress.emeralds}
                 diamonds={progress.diamonds}
                 progressText={
@@ -714,11 +750,47 @@ export function App() {
             }}
             onExit={() => goHome('play', true)}
           />
-        ) : overlay === 'cinema' ? (
+        ) : overlay === 'power-restore' && pendingPowerScene ? (
+          <PowerRestoreScene
+            powerId={pendingPowerScene}
+            earnedPowers={earnedStoryPowers}
+            lang={lang}
+            loadout={progress.loadout}
+            onContinue={() => {
+              const seen = pendingPowerScene;
+              setProgress((prev) => ({
+                ...prev,
+                seenPowerScenes: Array.from(
+                  new Set([...(prev.seenPowerScenes ?? []), seen])
+                ),
+              }));
+              setPendingPowerScene(null);
+              setOverlay('none');
+            }}
+          />
+        ) : overlay === 'final-battle' ? (
+          <GlitchFinalBattle
+            lang={lang}
+            loadout={progress.loadout}
+            earnedPowers={earnedStoryPowers}
+            onVictory={() => {
+              setProgress((prev) => ({
+                ...prev,
+                storyCompleted: true,
+                emeralds: prev.storyCompleted ? prev.emeralds : prev.emeralds + 150,
+                diamonds: prev.storyCompleted ? prev.diamonds : prev.diamonds + 100,
+              }));
+              setOverlay('ending');
+            }}
+            onExit={() => goHome('play', true)}
+          />
+        ) : overlay === 'cinema' || overlay === 'ending' ? (
           <StoryCinema
             lang={lang}
+            mode={overlay === 'ending' ? 'ending' : 'intro'}
             playerName={progress.playerName}
             loadout={progress.loadout}
+            storyPowers={earnedStoryPowers}
             onClose={() => goHome('play', true)}
           />
         ) : activeQuest ? (
@@ -738,6 +810,9 @@ export function App() {
             onExit={() => {
               saveSession(null);
               setActiveQuest(null);
+              if (pendingPowerScene) {
+                setOverlay('power-restore');
+              }
             }}
             onComplete={(id, em, dia) => {
               saveSession(null);
@@ -783,7 +858,17 @@ export function App() {
             playerName={progress.playerName}
             completedIds={progress.completedIds}
             loadout={progress.loadout}
+            storyPowers={earnedStoryPowers}
+            clearedMineUnitsCount={
+              [1, 2, 3, 4].filter((u) => clearedMineUnits.includes(u)).length
+            }
+            canStartFinalBattle={
+              earnedStoryPowers.length === 5 && mineUnits1To4Ready
+            }
+            storyCompleted={Boolean(progress.storyCompleted)}
             placement={progress.placement}
+            onOpenFinalBattle={() => setOverlay('final-battle')}
+            onOpenEndingFilm={() => setOverlay('ending')}
             onSelectQuest={startQuest}
             onStartQuestWithOpening={(quest) => {
               setOpeningQuest(quest);

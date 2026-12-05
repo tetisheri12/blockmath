@@ -9,14 +9,17 @@ import {
   X,
 } from 'lucide-react';
 import { Lang } from '../types';
-import { STORY_SCENES } from '../data/lore';
+import { ENDING_SCENES, STORY_SCENES } from '../data/lore';
 import { MentorLoadout } from '../data/store';
+import { StoryPowerId } from '../data/storyPowers';
 import { ProfessorVoxelAvatar } from './MentorArt';
 
 interface Props {
   lang: Lang;
+  mode?: 'intro' | 'ending';
   playerName: string;
   loadout: MentorLoadout;
+  storyPowers?: StoryPowerId[];
   onClose: () => void;
 }
 
@@ -24,24 +27,31 @@ const SCENE_MS = 6500;
 
 export const StoryCinema: React.FC<Props> = ({
   lang,
+  mode = 'intro',
   playerName,
   loadout,
+  storyPowers = [],
   onClose,
 }) => {
+  const scenes = mode === 'ending' ? ENDING_SCENES : STORY_SCENES;
   const [sceneIdx, setSceneIdx] = useState(0);
   const [playing, setPlaying] = useState(true);
 
   useEffect(() => {
+    setSceneIdx(0);
+  }, [mode]);
+
+  useEffect(() => {
     if (!playing) return;
-    if (sceneIdx >= STORY_SCENES.length - 1) return;
+    if (sceneIdx >= scenes.length - 1) return;
     const t = window.setTimeout(() => {
-      setSceneIdx((i) => Math.min(STORY_SCENES.length - 1, i + 1));
+      setSceneIdx((i) => Math.min(scenes.length - 1, i + 1));
     }, SCENE_MS);
     return () => window.clearTimeout(t);
-  }, [sceneIdx, playing]);
+  }, [sceneIdx, playing, scenes.length]);
 
-  const scene = STORY_SCENES[sceneIdx];
-  const isLast = sceneIdx === STORY_SCENES.length - 1;
+  const scene = scenes[sceneIdx] ?? scenes[0];
+  const isLast = sceneIdx === scenes.length - 1;
 
   return (
     <div className="max-w-4xl mx-auto flex flex-col gap-5 animate-slide-up">
@@ -50,7 +60,7 @@ export const StoryCinema: React.FC<Props> = ({
         {/* Top Controls + Chapter Progress */}
         <div className="px-5 py-4 bg-[#060b18]/80 border-b border-slate-800/80 flex items-center justify-between gap-4">
           <div className="flex items-center gap-2 flex-1 max-w-md">
-            {STORY_SCENES.map((s, i) => (
+            {scenes.map((s, i) => (
               <button
                 key={s.id}
                 type="button"
@@ -194,7 +204,12 @@ export const StoryCinema: React.FC<Props> = ({
           {scene.id === 'mentor' && (
             <div className="relative flex flex-col items-center justify-center gap-3 z-10">
               <div className="absolute w-56 h-56 rounded-full bg-gradient-to-tr from-emerald-500/25 via-sky-400/25 to-violet-500/25 blur-2xl animate-beacon" />
-              <ProfessorVoxelAvatar mood="celebrate" size="xl" loadout={loadout} />
+              <ProfessorVoxelAvatar
+                mood="celebrate"
+                size="xl"
+                loadout={loadout}
+                storyPowers={storyPowers}
+              />
               <span className="px-4 py-1 rounded-full bg-sky-500/20 border border-sky-400/50 text-sky-200 text-xs font-bold">
                 Professor Voxel • {lang === 'sv' ? 'Nödsignal aktiv!' : 'Signal Active!'}
               </span>
@@ -225,8 +240,45 @@ export const StoryCinema: React.FC<Props> = ({
                     ? `Utforskare ${playerName} — Redo!`
                     : `Explorer ${playerName} — Ready!`
                   : lang === 'sv'
-                  ? '16 Kristaller väntar på dig!'
-                  : '16 Crystals Await You!'}
+                  ? '5 krafter väntar på dig!'
+                  : '5 Powers Await You!'}
+              </div>
+            </div>
+          )}
+
+          {/* ENDING SCENES: GLITCH SHATTERED & BEACON RESTORED */}
+          {scene.id === 'ending-shatter' && (
+            <svg viewBox="0 0 640 300" className="w-full h-full">
+              <circle cx="320" cy="150" r="120" fill="rgba(52,211,153,0.16)" className="animate-beacon" />
+              <g className="animate-float-fast">
+                <polygon points="180,80 210,110 175,130" fill="#e879f9" stroke="#f5d0fe" strokeWidth="2" />
+                <polygon points="460,85 490,115 445,125" fill="#38bdf8" stroke="#bae6fd" strokeWidth="2" />
+                <polygon points="210,210 240,235 195,245" fill="#fbbf24" stroke="#fef3c7" strokeWidth="2" />
+                <polygon points="435,205 470,225 425,245" fill="#fb7185" stroke="#ffe4e6" strokeWidth="2" />
+              </g>
+              <polygon points="320,84 364,150 320,216 276,150" fill="#34d399" stroke="#d1fae5" strokeWidth="3" />
+              <text x="320" y="158" textAnchor="middle" fill="#022c22" fontSize="22" fontWeight="bold" fontFamily="monospace">OK!</text>
+            </svg>
+          )}
+
+          {(scene.id === 'ending-beacon' || scene.id === 'ending-forever') && (
+            <div className="relative flex flex-col items-center justify-center gap-3 z-10 px-4 text-center">
+              <div className="absolute w-72 h-72 rounded-full bg-gradient-to-tr from-emerald-400/35 via-cyan-400/30 to-amber-300/35 blur-2xl animate-beacon" />
+              <ProfessorVoxelAvatar
+                frameless
+                mood="celebrate"
+                size="xl"
+                loadout={loadout}
+                storyPowers={storyPowers}
+              />
+              <div className="px-5 py-1.5 rounded-full bg-emerald-400 text-slate-950 font-pixel font-extrabold text-base sm:text-lg shadow-lg">
+                {playerName
+                  ? lang === 'sv'
+                    ? `${playerName} — Voxelvärldens hjälte!`
+                    : `${playerName} — Hero of the Voxelverse!`
+                  : lang === 'sv'
+                  ? 'Smaragdfyren lyser igen!'
+                  : 'The Emerald Beacon Shines Again!'}
               </div>
             </div>
           )}

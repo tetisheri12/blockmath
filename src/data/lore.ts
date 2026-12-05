@@ -132,14 +132,14 @@ export const STORY_SCENES: StoryScene[] = [
   },
   {
     id: 'glitch',
-    chapter: { sv: 'Kapitel 2 • Glitch-stormen', en: 'Chapter 2 • The Glitch Storm' },
+    chapter: { sv: 'Kapitel 2 • Glitchen slår till', en: 'Chapter 2 • The Glitch Strikes' },
     title: {
-      sv: 'Fyren splittras i 16 kristaller!',
-      en: 'The Beacon Shatters into 16 Crystals!',
+      sv: 'Fyren krossas & Professorn förlorar sina 5 krafter!',
+      en: 'The Beacon Breaks & the Professor Loses His 5 Powers!',
     },
     narration: {
-      sv: 'En natt svepte en vild Glitch-storm över himlen! Smaragdfyren splittrades i 16 kristaller som spreds över Övervärlden, Marknadsdalen, Citadellet, Kodlabbet och Mästartoppen.',
-      en: 'One night, a wild Glitch Storm tore across the sky! The Emerald Beacon shattered into 16 crystals scattered across all five realms.',
+      sv: 'En natt slog Glitchen till! Smaragdfyren splittrades över fem riken — och Professor Voxel förlorade sina fem krafter: Byggarskölden, Balansstaven, Redstone-gnistan, Loop-brytaren och Skal-linsen.',
+      en: 'One night, The Glitch struck! The Emerald Beacon shattered across five realms — and Professor Voxel lost his five powers: Builder Shield, Balance Beam, Redstone Spark, Loop Breaker, and Scale Lens.',
     },
   },
   {
@@ -150,20 +150,59 @@ export const STORY_SCENES: StoryScene[] = [
       en: 'A New Explorer Is Summoned',
     },
     narration: {
-      sv: 'Professor Voxel tände sin nödsignal: "Jag behöver en smart spelare som kan lösa pussel, knäcka multiplikationstabellen och programmera våra robotar!"',
-      en: 'Professor Voxel lit his distress beacon: "I need a sharp gamer who can solve puzzles, conquer times tables, and program our Code Agents!"',
+      sv: 'Professor Voxel tände sin nödsignal: "Utan mina krafter kan jag inte stoppa Glitchen! Klara varje rike för att ge mig krafterna tillbaka — och träna i Ekvationsgruvan inför slutstriden!"',
+      en: 'Professor Voxel lit his distress signal: "Without my powers I cannot stop The Glitch! Finish each realm to restore my powers — and train in the Equation Mine for the final battle!"',
     },
   },
   {
     id: 'mission',
     chapter: { sv: 'Kapitel 4 • Ditt uppdrag', en: 'Chapter 4 • Your Mission' },
     title: {
-      sv: 'Utforska, samla diamanter & återställ fyren!',
-      en: 'Explore, Earn Diamonds & Restore the Beacon!',
+      sv: 'Återställ alla 5 krafter & besegra Glitchen!',
+      en: 'Restore All 5 Powers & Defeat The Glitch!',
     },
     narration: {
-      sv: 'Varje uppdrag du klarar tänder en ny kristall på världskartan och ger dig diamanter för att uppgradera Professor Voxel. Äventyret börjar nu!',
-      en: 'Every quest you complete lights up a crystal on the World Map and earns diamonds to upgrade Professor Voxel. Your adventure begins now!',
+      sv: 'Varje rike du klarar ger Professor Voxel en ny kraft som syns direkt på honom. När alla fem krafter är tillbaka och du klarat Ekvationsgruvan nivå 1–4 väntar slutstriden!',
+      en: 'Each realm you finish returns one power that appears right on Professor Voxel. Once all five powers are back and you clear Equation Mine units 1–4, the final battle begins!',
+    },
+  },
+];
+
+export const ENDING_SCENES: StoryScene[] = [
+  {
+    id: 'ending-shatter',
+    chapter: { sv: 'Final • Sköldarna faller', en: 'Finale • Shields Shattered' },
+    title: {
+      sv: 'Glitchen besegras!',
+      en: 'The Glitch Is Defeated!',
+    },
+    narration: {
+      sv: 'Alla fem krafter träffade samtidigt — Byggarskölden, Balansstaven, Redstone-gnistan, Loop-brytaren och Skal-linsen! Glitchens fem sköldar sprack och den skenande loopen stannade för gott.',
+      en: 'All five powers struck together — Builder Shield, Balance Beam, Redstone Spark, Loop Breaker, and Scale Lens! The Glitch’s five shields shattered and the runaway loop stopped for good.',
+    },
+  },
+  {
+    id: 'ending-beacon',
+    chapter: { sv: 'Final • Fyren lyser igen', en: 'Finale • Beacon Restored' },
+    title: {
+      sv: 'Smaragdfyren är återställd!',
+      en: 'The Emerald Beacon Is Restored!',
+    },
+    narration: {
+      sv: 'En pelare av smaragd- och diamantljus sköt upp över alla fem riken. Voxelvärlden är räddad — och Professor Voxel bär alla fem krafter med stolthet!',
+      en: 'A pillar of emerald and diamond light soared across all five realms. The Voxelverse is saved — and Professor Voxel wears all five restored powers with pride!',
+    },
+  },
+  {
+    id: 'ending-forever',
+    chapter: { sv: 'Berättelsen klar!', en: 'Story Complete!' },
+    title: {
+      sv: 'Äventyret fortsätter!',
+      en: 'The Adventure Continues!',
+    },
+    narration: {
+      sv: 'Du klarade hela berättelsen! Dagens Uppdrag, Multiplikationsarenan och Djupgruvan i Ekvationsgruvan är alltid öppna när du vill sätta nya rekord.',
+      en: 'You completed the entire story! Today’s Mission, the Multiplication Arena, and the Deep Mine in Equation Mine stay open whenever you want to push deeper.',
     },
   },
 ];

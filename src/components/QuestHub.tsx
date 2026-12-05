@@ -37,6 +37,7 @@ import { PlacementResult } from '../data/levelTest';
 import { ProfessorVoxelAvatar } from './MentorArt';
 import { WorldMapExplorer } from './WorldMapExplorer';
 import { RealmOpeningId } from './RealmOpeningPage';
+import { STORY_POWERS, StoryPowerId } from '../data/storyPowers';
 
 interface Props {
   lang: Lang;
@@ -44,12 +45,18 @@ interface Props {
   playerName: string;
   completedIds: string[];
   loadout: MentorLoadout;
+  storyPowers: StoryPowerId[];
+  clearedMineUnitsCount: number;
+  canStartFinalBattle: boolean;
+  storyCompleted: boolean;
   placement: PlacementResult | null;
   onSelectQuest: (quest: Quest) => void;
   onStartQuestWithOpening: (quest: Quest) => void;
   onOpenMultArena: () => void;
   onOpenStore: () => void;
   onOpenCinema: () => void;
+  onOpenEndingFilm: () => void;
+  onOpenFinalBattle: () => void;
   onOpenLevelTest: () => void;
   onOpenDailyMission: () => void;
   onOpenEquationMine: () => void;
@@ -213,12 +220,18 @@ export const QuestHub: React.FC<Props> = ({
   playerName,
   completedIds,
   loadout,
+  storyPowers,
+  clearedMineUnitsCount,
+  canStartFinalBattle,
+  storyCompleted,
   placement,
   onSelectQuest,
   onStartQuestWithOpening,
   onOpenMultArena,
   onOpenStore,
   onOpenCinema,
+  onOpenEndingFilm,
+  onOpenFinalBattle,
   onOpenLevelTest,
   onOpenDailyMission,
   onOpenEquationMine,
@@ -279,7 +292,12 @@ export const QuestHub: React.FC<Props> = ({
               className="group relative"
               title={lang === 'sv' ? 'Uppgradera Professor Voxel' : 'Upgrade Professor Voxel'}
             >
-              <ProfessorVoxelAvatar mood="happy" size="md" loadout={loadout} />
+              <ProfessorVoxelAvatar
+                mood="happy"
+                size="md"
+                loadout={loadout}
+                storyPowers={storyPowers}
+              />
               <span className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-cyan-400 text-slate-950 flex items-center justify-center shadow-md group-hover:scale-110 transition-transform">
                 <Store className="w-3.5 h-3.5" />
               </span>
@@ -403,6 +421,85 @@ export const QuestHub: React.FC<Props> = ({
           </div>
           <ChevronRight className="w-6 h-6 text-amber-300 shrink-0" />
         </button>
+
+        {/* STORY POWERS & FINAL BATTLE TRACKER (Separate from Store powers!) */}
+        <div className="p-5 rounded-[24px] quest-card border border-fuchsia-400/35 flex flex-col gap-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Sparkles className="w-5 h-5 text-fuchsia-300" />
+              <span className="font-pixel text-base sm:text-lg font-extrabold text-white">
+                {storyCompleted
+                  ? lang === 'sv'
+                    ? 'Berättelsen klar! Smaragdfyren lyser!'
+                    : 'Story Complete! The Beacon Shines!'
+                  : lang === 'sv'
+                  ? 'Professorns 5 krafter & Slutstriden'
+                  : 'Professor’s 5 Powers & Final Battle'}
+              </span>
+            </div>
+            <span className="text-xs sm:text-sm font-bold text-fuchsia-200">
+              {storyPowers.length}/5 {lang === 'sv' ? 'krafter' : 'powers'} •{' '}
+              {lang === 'sv' ? 'Gruvan' : 'Mine'} {clearedMineUnitsCount}/4
+            </span>
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            {STORY_POWERS.map((p) => {
+              const has = storyPowers.includes(p.id);
+              return (
+                <span
+                  key={p.id}
+                  className={`px-3 py-1 rounded-full text-xs font-bold border ${
+                    has
+                      ? 'text-[#2a2233] border-[#2a2233]'
+                      : 'bg-slate-900/90 text-slate-400 border-slate-700'
+                  }`}
+                  style={has ? { backgroundColor: p.accentBg } : undefined}
+                >
+                  {has ? '✓ ' : '🔒 '}
+                  {p.name[lang]}
+                </span>
+              );
+            })}
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+            {canStartFinalBattle ? (
+              <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
+                <button
+                  type="button"
+                  onClick={onOpenFinalBattle}
+                  className="voxel-btn min-h-[44px] px-5 py-2 rounded-full bg-gradient-to-r from-fuchsia-400 to-amber-300 text-slate-950 font-pixel font-extrabold text-sm inline-flex items-center gap-2"
+                >
+                  <Skull className="w-4 h-4" />
+                  {storyCompleted
+                    ? lang === 'sv'
+                      ? 'Spela slutstriden igen'
+                      : 'Replay Final Battle'
+                    : lang === 'sv'
+                    ? 'Starta Slutstriden mot Glitchen!'
+                    : 'Start Final Battle: The Glitch!'}
+                </button>
+                {storyCompleted && (
+                  <button
+                    type="button"
+                    onClick={onOpenEndingFilm}
+                    className="min-h-[44px] px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-600 text-emerald-200 font-bold text-sm inline-flex items-center gap-1.5"
+                  >
+                    <Film className="w-4 h-4" />
+                    {lang === 'sv' ? 'Se slutfilmen' : 'Watch Ending Film'}
+                  </button>
+                )}
+              </div>
+            ) : (
+              <p className="text-xs sm:text-sm text-slate-300">
+                {lang === 'sv'
+                  ? 'Klara Rike 1–5 (5 krafter) + Ekvationsgruvan nivå 1–4 för att låsa upp slutstriden mot Glitchen.'
+                  : 'Finish Realms 1–5 (all 5 powers) + Equation Mine units 1–4 to unlock the Final Battle against The Glitch.'}
+              </p>
+            )}
+          </div>
+        </div>
 
         {/* ONE HERO CARD: "UP NEXT" MISSION */}
         <div className="p-6 sm:p-8 rounded-[28px] workbench-surface border border-sky-400/30 flex flex-col gap-5">
@@ -667,6 +764,23 @@ export const QuestHub: React.FC<Props> = ({
           </button>
         </div>
 
+        {activeRealmObj.id === 'chapter2' &&
+          storyPowers.length < 5 &&
+          !activeRealmObj.questIds.some((id) => completedIds.includes(id)) ? (
+          <div className="p-6 rounded-3xl quest-card border border-fuchsia-400/40 text-center flex flex-col items-center gap-3">
+            <Skull className="w-10 h-10 text-fuchsia-300" />
+            <h3 className="font-pixel text-xl font-extrabold text-white">
+              {lang === 'sv'
+                ? 'Kapitel 2 öppnas när alla 5 krafter är tillbaka!'
+                : 'Chapter 2 opens once Professor Voxel has all 5 powers!'}
+            </h3>
+            <p className="text-sm sm:text-base text-slate-300 max-w-md">
+              {lang === 'sv'
+                ? `Du har återställt ${storyPowers.length} av 5 krafter. Klara Rike 1–5 för att låsa upp Kapitel 2!`
+                : `You have restored ${storyPowers.length} of 5 powers. Finish Realms 1–5 to unlock Chapter 2!`}
+            </p>
+          </div>
+        ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {activeRealmQuests.map((quest) => {
             const acc = THEME_ACCENTS[quest.theme];
@@ -731,6 +845,7 @@ export const QuestHub: React.FC<Props> = ({
             );
           })}
         </div>
+        )}
       </section>
     </div>
   );

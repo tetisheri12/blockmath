@@ -1,11 +1,13 @@
 import React from 'react';
 import { DEFAULT_LOADOUT, MentorLoadout } from '../data/store';
+import { StoryPowerId } from '../data/storyPowers';
 
 interface MentorProps {
   mood?: 'happy' | 'thinking' | 'celebrate';
   size?: 'sm' | 'md' | 'lg' | 'xl';
   loadout?: MentorLoadout;
   hasSuperWings?: boolean;
+  storyPowers?: StoryPowerId[];
   frameless?: boolean;
 }
 
@@ -14,8 +16,14 @@ export const ProfessorVoxelAvatar: React.FC<MentorProps> = ({
   size = 'md',
   loadout = DEFAULT_LOADOUT,
   hasSuperWings = false,
+  storyPowers = [],
   frameless = false,
 }) => {
+  const hasShield = storyPowers.includes('builder-shield');
+  const hasBeam = storyPowers.includes('balance-beam');
+  const hasSpark = storyPowers.includes('redstone-spark');
+  const hasLoopBreaker = storyPowers.includes('loop-breaker');
+  const hasScaleLens = storyPowers.includes('scale-lens');
   const dims =
     size === 'sm'
       ? 'w-12 h-14'
@@ -114,6 +122,25 @@ export const ProfessorVoxelAvatar: React.FC<MentorProps> = ({
 
           {/* FULL ARTICULATED BODY */}
           <g className="animate-body-bob">
+            {/* STORY POWER 4: LOOP BREAKER HOLOGRAPHIC CODE HALO */}
+            {hasLoopBreaker && (
+              <g>
+                <ellipse
+                  cx="42"
+                  cy="28"
+                  rx="27"
+                  ry="9"
+                  fill="none"
+                  stroke="#38bdf8"
+                  strokeWidth="2.2"
+                  strokeDasharray="6 4"
+                  className="animate-dash"
+                />
+                <circle cx="15" cy="28" r="2.2" fill="#7dd3fc" />
+                <circle cx="69" cy="28" r="2.2" fill="#7dd3fc" />
+              </g>
+            )}
+
             {/* GOLDEN ENERGY WINGS SUPERPOWER */}
             {hasSuperWings && (
               <g className="animate-beacon">
@@ -455,6 +482,84 @@ export const ProfessorVoxelAvatar: React.FC<MentorProps> = ({
                 strokeWidth="2.5"
                 strokeLinecap="round"
               />
+            )}
+            {/* STORY POWER 1: BUILDER SHIELD (left arm) */}
+            {hasShield && (
+              <g>
+                <polygon
+                  points="13,52 22,55 21,67 13,72 5,67 4,55"
+                  fill="#10b981"
+                  stroke="#a7f3d0"
+                  strokeWidth="1.8"
+                  strokeLinejoin="round"
+                />
+                <polygon
+                  points="13,56 18,58 17,65 13,68 9,65 8,58"
+                  fill="#fde047"
+                  fillOpacity="0.85"
+                />
+              </g>
+            )}
+
+            {/* STORY POWER 2: BALANCE BEAM (right hand golden staff) */}
+            {hasBeam && (
+              <g>
+                <line
+                  x1="71"
+                  y1="72"
+                  x2="75"
+                  y2="45"
+                  stroke="#fbbf24"
+                  strokeWidth="2.6"
+                  strokeLinecap="round"
+                />
+                <line
+                  x1="67"
+                  y1="47"
+                  x2="82"
+                  y2="45"
+                  stroke="#fde047"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                />
+                <circle cx="68" cy="50" r="2.3" fill="#fef08a" />
+                <circle cx="81" cy="48" r="2.3" fill="#fef08a" />
+              </g>
+            )}
+
+            {/* STORY POWER 3: REDSTONE SPARK (shoulder sparks) */}
+            {hasSpark && (
+              <g className="animate-twinkle">
+                <polygon
+                  points="12,41 16,35 14,41 18,41 13,47 15,42"
+                  fill="#fb7185"
+                  stroke="#ffe4e6"
+                  strokeWidth="0.6"
+                />
+                <polygon
+                  points="70,38 74,32 72,38 76,38 71,44 73,39"
+                  fill="#f43f5e"
+                  stroke="#ffe4e6"
+                  strokeWidth="0.6"
+                />
+              </g>
+            )}
+
+            {/* STORY POWER 5: SCALE LENS (glowing targeting lens over right goggle) */}
+            {hasScaleLens && (
+              <g>
+                <circle
+                  cx="49.5"
+                  cy="29.5"
+                  r="7.8"
+                  fill="none"
+                  stroke="#fbbf24"
+                  strokeWidth="2"
+                  strokeDasharray="3 2"
+                />
+                <line x1="49.5" y1="20" x2="49.5" y2="23" stroke="#fde047" strokeWidth="1.5" />
+                <line x1="57" y1="29.5" x2="60" y2="29.5" stroke="#fde047" strokeWidth="1.5" />
+              </g>
             )}
           </g>
 

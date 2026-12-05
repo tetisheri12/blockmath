@@ -2,6 +2,7 @@ import React from 'react';
 import { ArrowLeft, ChevronLeft, ChevronRight, Diamond, Gem } from 'lucide-react';
 import { BiText, Lang } from '../types';
 import { MentorLoadout } from '../data/store';
+import { StoryPowerId } from '../data/storyPowers';
 import { ProfessorVoxelAvatar } from './MentorArt';
 
 export type RealmOpeningId =
@@ -376,6 +377,7 @@ interface Props {
   realmId: RealmOpeningId;
   lang: Lang;
   loadout: MentorLoadout;
+  storyPowers?: StoryPowerId[];
   emeralds: number;
   diamonds: number;
   progressText: string;
@@ -389,6 +391,7 @@ export const RealmOpeningPage: React.FC<Props> = ({
   realmId,
   lang,
   loadout,
+  storyPowers = [],
   emeralds,
   diamonds,
   progressText,
@@ -612,6 +615,7 @@ export const RealmOpeningPage: React.FC<Props> = ({
                 mood="happy"
                 size="lg"
                 loadout={loadout}
+                storyPowers={storyPowers}
               />
             </div>
             <div className="mb-10 sm:mb-14 max-w-[210px] sm:max-w-[260px] px-3.5 py-2 rounded-2xl rounded-bl-sm bg-white text-[#2a2233] border-[3px] border-[#2a2233] shadow-[0_4px_0_#2a2233] text-xs sm:text-sm font-bold leading-snug">
@@ -639,6 +643,7 @@ export const RealmOpeningPage: React.FC<Props> = ({
                 mood="happy"
                 size="xl"
                 loadout={loadout}
+                storyPowers={storyPowers}
               />
             </div>
           </div>
