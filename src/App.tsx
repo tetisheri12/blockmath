@@ -35,6 +35,10 @@ import {
   EquationMine,
   hasActiveEquationMineSession,
 } from './components/EquationMine';
+import {
+  RealmOpeningId,
+  RealmOpeningPage,
+} from './components/RealmOpeningPage';
 import { AmbientSkyMotes } from './components/CelebrationBurst';
 import { PlacementResult } from './data/levelTest';
 
@@ -175,7 +179,42 @@ function loadProgress(): ProgressState {
 }
 
 type MainTab = 'play' | 'map' | 'mult' | 'store';
-type OverlayScreen = 'none' | 'cinema' | 'leveltest' | 'daily' | 'mine';
+type OverlayScreen =
+  | 'none'
+  | 'cinema'
+  | 'leveltest'
+  | 'daily'
+  | 'mine'
+  | 'realm-intro';
+
+const REALM_QUEST_IDS: Record<Exclude<RealmOpeningId, 'equation-mine'>, string[]> = {
+  overworld: ['base-builder', 'world-coords', 'mirror-angles'],
+  market: ['chest-fractions', 'stack-master', 'trading-scale', 'loot-probability'],
+  citadel: ['redstone-logic', 'speedrun-decimals', 'pattern-crafter'],
+  codelab: ['agent-coder', 'if-else-crafter', 'variable-lab'],
+  grade6: ['grade6-algebra', 'grade6-percent-scale', 'grade6-angles-procode'],
+  chapter2: [
+    'frost-negatives',
+    'data-vault',
+    'master-measurements',
+    'boss-runaway-loop',
+  ],
+};
+
+function getEquationMineCompletedCount(): number {
+  try {
+    const raw = localStorage.getItem('blockmath-path-v1');
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed.completedUnits)) {
+        return parsed.completedUnits.length;
+      }
+    }
+  } catch {
+    // ignore
+  }
+  return 0;
+}
 
 export function App() {
   const [lang, setLang] = useState<Lang>(loadLang);
@@ -203,6 +242,8 @@ export function App() {
   const [overlay, setOverlay] = useState<OverlayScreen>(() =>
     hasActiveEquationMineSession() ? 'mine' : 'none'
   );
+  const [openingRealm, setOpeningRealm] =
+    useState<RealmOpeningId>('equation-mine');
 
   useEffect(() => {
     try {
@@ -562,6 +603,75 @@ export function App() {
             }}
             onExit={() => goHome('play', true)}
           />
+        ) : overlay === 'realm-intro' ? (
+          (() => {
+            if (openingRealm === 'equation-mine') {
+              const doneUnits = getEquationMineCompletedCount();
+              const currentDepth = Math.min(7, doneUnits + 1);
+              const progressText =
+                doneUnits >= 7
+                  ? lang === 'sv'
+                    ? 'Alla 7 nivåer klara • Djupgruvan öppen!'
+                    : 'All 7 units cleared • Deep Mine open!'
+                  : lang === 'sv'
+                  ? `Djup ${currentDepth} av 7`
+                  : `Depth ${currentDepth} of 7`;
+              return (
+                <RealmOpeningPage
+                  realmId="equation-mine"
+                  lang={lang}
+                  loadout={progress.loadout}
+                  emeralds={progress.emeralds}
+                  diamonds={progress.diamonds}
+                  progressText={progressText}
+                  onSelectRealm={setOpeningRealm}
+                  onStart={() => setOverlay('mine')}
+                  onBack={() => goHome('play', true)}
+                />
+              );
+            }
+
+            const qIds = REALM_QUEST_IDS[openingRealm];
+            const realmQuests = qIds
+              .map((id) => QUESTS.find((q) => q.id === id))
+              .filter((q): q is Quest => Boolean(q));
+            const doneCount = realmQuests.filter((q) =>
+              progress.completedIds.includes(q.id)
+            ).length;
+            const nextInRealm =
+              realmQuests.find((q) => !progress.completedIds.includes(q.id)) ??
+              realmQuests[0];
+
+            return (
+              <RealmOpeningPage
+                realmId={openingRealm}
+                lang={lang}
+                loadout={progress.loadout}
+                emeralds={progress.emeralds}
+                diamonds={progress.diamonds}
+                progressText={
+                  lang === 'sv'
+                    ? `${doneCount} av ${realmQuests.length} kristaller tända`
+                    : `${doneCount} of ${realmQuests.length} crystals lit`
+                }
+                subtitleText={
+                  nextInRealm
+                    ? `${lang === 'sv' ? 'Nästa:' : 'Up next:'} ${
+                        nextInRealm.title[lang]
+                      }`
+                    : undefined
+                }
+                onSelectRealm={setOpeningRealm}
+                onStart={() => {
+                  if (nextInRealm) {
+                    setOverlay('none');
+                    startQuest(nextInRealm);
+                  }
+                }}
+                onBack={() => goHome(activeTab, true)}
+              />
+            );
+          })()
         ) : overlay === 'mine' ? (
           <EquationMine
             lang={lang}
@@ -661,7 +771,14 @@ export function App() {
             onOpenCinema={() => setOverlay('cinema')}
             onOpenLevelTest={() => setOverlay('leveltest')}
             onOpenDailyMission={() => setOverlay('daily')}
-            onOpenEquationMine={() => setOverlay('mine')}
+            onOpenEquationMine={() => {
+              setOpeningRealm('equation-mine');
+              setOverlay('realm-intro');
+            }}
+            onOpenRealmOpening={(realmId) => {
+              setOpeningRealm(realmId);
+              setOverlay('realm-intro');
+            }}
             dailyDoneToday={progress.dailyMissionDate === getLocalTodayKey()}
             onSwitchToMap={() => setActiveTab('map')}
           />

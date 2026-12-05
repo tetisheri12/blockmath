@@ -36,6 +36,7 @@ import { MentorLoadout } from '../data/store';
 import { PlacementResult } from '../data/levelTest';
 import { ProfessorVoxelAvatar } from './MentorArt';
 import { WorldMapExplorer } from './WorldMapExplorer';
+import { RealmOpeningId } from './RealmOpeningPage';
 
 interface Props {
   lang: Lang;
@@ -51,6 +52,7 @@ interface Props {
   onOpenLevelTest: () => void;
   onOpenDailyMission: () => void;
   onOpenEquationMine: () => void;
+  onOpenRealmOpening: (realmId: RealmOpeningId) => void;
   dailyDoneToday: boolean;
   onSwitchToMap: () => void;
 }
@@ -218,6 +220,7 @@ export const QuestHub: React.FC<Props> = ({
   onOpenLevelTest,
   onOpenDailyMission,
   onOpenEquationMine,
+  onOpenRealmOpening,
   dailyDoneToday,
   onSwitchToMap,
 }) => {
@@ -639,13 +642,27 @@ export const QuestHub: React.FC<Props> = ({
 
       {/* Selected Realm Quests (scrolls smoothly into view on realm pick!) */}
       <section ref={realmQuestsRef} className="flex flex-col gap-4 scroll-mt-20">
-        <div>
-          <h2 className="font-pixel text-xl sm:text-2xl font-bold text-white">
-            {activeRealmObj.title[lang]}
-          </h2>
-          <p className="text-sm sm:text-base text-slate-300 mt-0.5">
-            {activeRealmObj.desc[lang]}
-          </p>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="font-pixel text-xl sm:text-2xl font-bold text-white">
+              {activeRealmObj.title[lang]}
+            </h2>
+            <p className="text-sm sm:text-base text-slate-300 mt-0.5">
+              {activeRealmObj.desc[lang]}
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={() =>
+              onOpenRealmOpening(activeRealmObj.id as RealmOpeningId)
+            }
+            className="min-h-[44px] px-5 py-2 rounded-full bg-[#c3b2ff] hover:brightness-105 text-[#2a2233] border-[3px] border-[#2a2233] shadow-[0_4px_0_#2a2233] active:translate-y-[2px] active:shadow-[0_2px_0_#2a2233] font-bold text-sm inline-flex items-center gap-2 transition-all shrink-0"
+            style={{ fontFamily: "'Fredoka', 'Space Grotesk', sans-serif" }}
+          >
+            <Sparkles className="w-4 h-4" />
+            {lang === 'sv' ? 'Öppna rikesskärm' : 'Mission Opening'}
+          </button>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
