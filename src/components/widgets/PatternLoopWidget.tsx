@@ -121,7 +121,7 @@ export const PatternLoopWidget: React.FC<Props> = ({
             <div
               key={i}
               className={`p-3 rounded-2xl border-2 flex flex-col items-center gap-1 ${
-                ok
+                disabled && ok
                   ? 'bg-emerald-500/15 border-emerald-400/60'
                   : 'bg-slate-900 border-slate-700'
               }`}
@@ -131,7 +131,7 @@ export const PatternLoopWidget: React.FC<Props> = ({
               </span>
               <span
                 className={`font-pixel text-2xl font-bold ${
-                  ok ? 'text-emerald-300' : 'text-fuchsia-300'
+                  disabled && ok ? 'text-emerald-300' : 'text-fuchsia-300'
                 }`}
               >
                 {gVal}

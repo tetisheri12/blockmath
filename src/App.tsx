@@ -32,6 +32,7 @@ import { StoryCinema } from './components/StoryCinema';
 import { LevelTest } from './components/LevelTest';
 import { DailyMission } from './components/DailyMission';
 import {
+  clearEquationMineSession,
   EquationMine,
   hasActiveEquationMineSession,
 } from './components/EquationMine';
@@ -201,6 +202,13 @@ const REALM_QUEST_IDS: Record<Exclude<RealmOpeningId, 'equation-mine'>, string[]
   ],
 };
 
+function findRealmForQuestId(questId: string): RealmOpeningId {
+  for (const [realmId, qIds] of Object.entries(REALM_QUEST_IDS)) {
+    if (qIds.includes(questId)) return realmId as RealmOpeningId;
+  }
+  return 'overworld';
+}
+
 function getEquationMineCompletedCount(): number {
   try {
     const raw = localStorage.getItem('blockmath-path-v1');
@@ -244,6 +252,7 @@ export function App() {
   );
   const [openingRealm, setOpeningRealm] =
     useState<RealmOpeningId>('equation-mine');
+  const [openingQuest, setOpeningQuest] = useState<Quest | null>(null);
 
   useEffect(() => {
     try {
@@ -360,20 +369,24 @@ export function App() {
 
   const goHome = (tab: MainTab = 'play', skipConfirm = false) => {
     if (!skipConfirm && !confirmLeaveQuestIfNeeded()) return;
+    clearEquationMineSession();
     setShowWelcome(false);
     setActiveQuest(null);
     saveSession(null);
+    setOpeningQuest(null);
     setOverlay('none');
     setActiveTab(tab);
   };
 
   const openStoreSection = (section: 'diamonds' | 'emeralds') => {
     if (!confirmLeaveQuestIfNeeded()) return;
+    clearEquationMineSession();
     setStoreSection(section);
     setStoreNavTick((t) => t + 1);
     setShowWelcome(false);
     setActiveQuest(null);
     saveSession(null);
+    setOpeningQuest(null);
     setOverlay('none');
     setActiveTab('store');
   };
@@ -638,9 +651,11 @@ export function App() {
             const doneCount = realmQuests.filter((q) =>
               progress.completedIds.includes(q.id)
             ).length;
-            const nextInRealm =
-              realmQuests.find((q) => !progress.completedIds.includes(q.id)) ??
-              realmQuests[0];
+            const targetQuest =
+              openingQuest && qIds.includes(openingQuest.id)
+                ? openingQuest
+                : realmQuests.find((q) => !progress.completedIds.includes(q.id)) ??
+                  realmQuests[0];
 
             return (
               <RealmOpeningPage
@@ -655,17 +670,21 @@ export function App() {
                     : `${doneCount} of ${realmQuests.length} crystals lit`
                 }
                 subtitleText={
-                  nextInRealm
+                  targetQuest
                     ? `${lang === 'sv' ? 'Nästa:' : 'Up next:'} ${
-                        nextInRealm.title[lang]
+                        targetQuest.title[lang]
                       }`
                     : undefined
                 }
-                onSelectRealm={setOpeningRealm}
+                onSelectRealm={(next) => {
+                  setOpeningQuest(null);
+                  setOpeningRealm(next);
+                }}
                 onStart={() => {
-                  if (nextInRealm) {
+                  if (targetQuest) {
+                    setOpeningQuest(null);
                     setOverlay('none');
-                    startQuest(nextInRealm);
+                    startQuest(targetQuest);
                   }
                 }}
                 onBack={() => goHome(activeTab, true)}
@@ -766,6 +785,11 @@ export function App() {
             loadout={progress.loadout}
             placement={progress.placement}
             onSelectQuest={startQuest}
+            onStartQuestWithOpening={(quest) => {
+              setOpeningQuest(quest);
+              setOpeningRealm(findRealmForQuestId(quest.id));
+              setOverlay('realm-intro');
+            }}
             onOpenMultArena={() => setActiveTab('mult')}
             onOpenStore={() => openStoreSection('diamonds')}
             onOpenCinema={() => setOverlay('cinema')}

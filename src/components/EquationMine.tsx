@@ -50,6 +50,7 @@ interface ActiveMineSession {
   unitId: number;
   lessonIdx: number;
   practiceDone: number;
+  wrongCount: number;
   cpIdx: number;
   cpScore: number;
   deepLevel: number;
@@ -92,6 +93,13 @@ function savePathProgress(p: PathProgress) {
 
 export function hasActiveEquationMineSession(): boolean {
   return loadPathProgress().activeSession !== null;
+}
+
+export function clearEquationMineSession(): void {
+  const cur = loadPathProgress();
+  if (cur.activeSession !== null) {
+    savePathProgress({ ...cur, activeSession: null });
+  }
 }
 
 interface Props {
@@ -139,14 +147,18 @@ export const EquationMine: React.FC<Props> = ({
   const [practiceDone, setPracticeDone] = useState<number>(
     () => initial?.practiceDone ?? 0
   );
-  const [wrongCount, setWrongCount] = useState(0);
+  const [wrongCount, setWrongCount] = useState<number>(
+    () => initial?.wrongCount ?? 0
+  );
   const [sideFeedback, setSideFeedback] = useState<string | null>(null);
   const [stepStatus, setStepStatus] = useState<
     'idle' | 'correct' | 'shown-solution' | 'cp-wrong'
   >('idle');
 
-  // Checkpoint state
-  const [cpIdx, setCpIdx] = useState<number>(() => initial?.cpIdx ?? 0);
+  // Checkpoint state (if reloaded right after Q5 was graded, clamp and finalize cleanly)
+  const [cpIdx, setCpIdx] = useState<number>(() =>
+    Math.min(initial?.cpIdx ?? 0, CHECKPOINT_TOTAL - 1)
+  );
   const [cpScore, setCpScore] = useState<number>(() => initial?.cpScore ?? 0);
 
   // Unit Checkpoint result summary
@@ -173,6 +185,7 @@ export const EquationMine: React.FC<Props> = ({
   } | null>(null);
 
   // Persist pathState + activeSession on every change so reload returns to the exact unit & stage
+  // without allowing checkpoint reload-scumming or losing practice credit.
   useEffect(() => {
     const activeSession: ActiveMineSession | null =
       mode === 'map' || mode === 'unit-result'
@@ -182,7 +195,13 @@ export const EquationMine: React.FC<Props> = ({
             unitId: activeUnitId,
             lessonIdx,
             practiceDone,
-            cpIdx,
+            wrongCount: stepStatus === 'idle' ? wrongCount : 0,
+            // In Checkpoint, as soon as Check is pressed (right or wrong), advance saved cpIdx
+            // so reloading NEVER replays the same question or grants a retry!
+            cpIdx:
+              mode === 'checkpoint' && stepStatus !== 'idle'
+                ? cpIdx + 1
+                : cpIdx,
             cpScore,
             deepLevel,
             deepProgress,
@@ -200,11 +219,50 @@ export const EquationMine: React.FC<Props> = ({
     activeUnitId,
     lessonIdx,
     practiceDone,
+    wrongCount,
+    stepStatus,
     cpIdx,
     cpScore,
     deepLevel,
     deepProgress,
   ]);
+
+  // If reloaded right after Q5 of a checkpoint was already graded, finalize immediately
+  useEffect(() => {
+    if (
+      initial?.mode === 'checkpoint' &&
+      initial.cpIdx >= CHECKPOINT_TOTAL &&
+      mode === 'checkpoint'
+    ) {
+      const passed = initial.cpScore >= CHECKPOINT_PASS;
+      const firstTime =
+        passed && !pathState.completedUnits.includes(initial.unitId);
+      let earnedEm = 0;
+      let earnedDia = 0;
+      if (firstTime) {
+        const u =
+          MINE_UNITS.find((m) => m.id === initial.unitId) ?? MINE_UNITS[0];
+        earnedEm = hasEmeraldMagnet ? u.emeraldReward * 2 : u.emeraldReward;
+        earnedDia = hasDiamondTurbo ? u.diamondReward * 2 : u.diamondReward;
+        setPathState((prev) => ({
+          ...prev,
+          completedUnits: [...prev.completedUnits, initial.unitId],
+        }));
+        onEarnRewards(earnedEm, earnedDia);
+      }
+      setResultSummary({
+        unitId: initial.unitId,
+        passed,
+        score: initial.cpScore,
+        firstTime,
+        emeralds: earnedEm,
+        diamonds: earnedDia,
+      });
+      setMode('unit-result');
+    }
+    // Run once on mount if resuming a completed checkpoint
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const activeUnit =
     MINE_UNITS.find((u) => u.id === activeUnitId) ?? MINE_UNITS[0];
@@ -333,6 +391,26 @@ export const EquationMine: React.FC<Props> = ({
       setSideFeedback(null);
       if (mode === 'checkpoint') {
         setCpScore((s) => s + 1);
+      } else if (mode === 'practice') {
+        // Credit immediately on Check so reloading before pressing Next never loses credit!
+        setPracticeDone((d) => Math.min(PRACTICE_TARGET, d + 1));
+      } else if (mode === 'deep') {
+        const nextProg = deepProgress + 1;
+        if (nextProg >= DEEP_MINE_STEP) {
+          const nextLvl = deepLevel + 1;
+          setDeepLevel(nextLvl);
+          setDeepProgress(0);
+          if (nextLvl > pathState.deepestLevel) {
+            playFanfare();
+            const em = hasEmeraldMagnet ? 50 : 25;
+            const dia = hasDiamondTurbo ? 30 : 15;
+            setPathState((prev) => ({ ...prev, deepestLevel: nextLvl }));
+            onEarnRewards(em, dia);
+            setDeepRewardBanner({ level: nextLvl, emeralds: em, diamonds: dia });
+          }
+        } else {
+          setDeepProgress(nextProg);
+        }
       }
       return;
     }
@@ -358,9 +436,7 @@ export const EquationMine: React.FC<Props> = ({
     playTap();
 
     if (mode === 'practice') {
-      const nextDone =
-        stepStatus === 'correct' ? practiceDone + 1 : practiceDone;
-      if (nextDone >= PRACTICE_TARGET) {
+      if (practiceDone >= PRACTICE_TARGET) {
         // Move straight to Checkpoint!
         setCpIdx(0);
         setCpScore(0);
@@ -369,7 +445,6 @@ export const EquationMine: React.FC<Props> = ({
         setMode('checkpoint');
         return;
       }
-      setPracticeDone(nextDone);
       setProblem(generateMineProblem(activeUnitId, 0));
       resetInputs();
       return;
@@ -420,27 +495,6 @@ export const EquationMine: React.FC<Props> = ({
 
     if (mode === 'deep') {
       setDeepRewardBanner(null);
-      if (stepStatus === 'correct') {
-        const nextProg = deepProgress + 1;
-        if (nextProg >= DEEP_MINE_STEP) {
-          const nextLvl = deepLevel + 1;
-          setDeepLevel(nextLvl);
-          setDeepProgress(0);
-
-          if (nextLvl > pathState.deepestLevel) {
-            playFanfare();
-            const em = hasEmeraldMagnet ? 50 : 25;
-            const dia = hasDiamondTurbo ? 30 : 15;
-            setPathState((prev) => ({ ...prev, deepestLevel: nextLvl }));
-            onEarnRewards(em, dia);
-            setDeepRewardBanner({ level: nextLvl, emeralds: em, diamonds: dia });
-          }
-          setProblem(generateDeepMineProblem(nextLvl));
-          resetInputs();
-          return;
-        }
-        setDeepProgress(nextProg);
-      }
       setProblem(generateDeepMineProblem(deepLevel));
       resetInputs();
     }
@@ -450,16 +504,13 @@ export const EquationMine: React.FC<Props> = ({
     cpIdx,
     cpScore,
     deepLevel,
-    deepProgress,
     hasDiamondTurbo,
     hasEmeraldMagnet,
     mode,
     onEarnRewards,
     pathState.completedUnits,
-    pathState.deepestLevel,
     practiceDone,
     resetInputs,
-    stepStatus,
   ]);
 
   // Optional physical keyboard support on desktop / iPad keyboard
@@ -690,7 +741,7 @@ export const EquationMine: React.FC<Props> = ({
     const isLastScreen = lessonIdx + 1 >= screens.length;
 
     return (
-      <div className="max-w-2xl mx-auto flex flex-col gap-5 animate-slide-up pb-28">
+      <div className="max-w-2xl mx-auto flex flex-col gap-5 pb-28">
         <div className="flex items-center justify-between gap-2">
           <button
             type="button"
@@ -928,7 +979,7 @@ export const EquationMine: React.FC<Props> = ({
     val === '' ? '?' : val.replace('-', '−');
 
   return (
-    <div className="max-w-2xl mx-auto flex flex-col gap-4 animate-slide-up pb-28">
+    <div className="max-w-2xl mx-auto flex flex-col gap-4 pb-28">
       {/* Top Bar */}
       <div className="flex items-center justify-between gap-2">
         <button
@@ -1040,13 +1091,19 @@ export const EquationMine: React.FC<Props> = ({
           </div>
         )}
 
-        {stepStatus === 'idle' && sideFeedback && (
+        {stepStatus === 'idle' && (sideFeedback || wrongCount >= 2) && (
           <div className="p-4 rounded-2xl bg-amber-500/15 border border-amber-400/50 text-amber-100 text-sm sm:text-base flex flex-col gap-2">
-            <div className="font-mono font-bold text-amber-200">
-              {sideFeedback}
-            </div>
+            {sideFeedback && (
+              <div className="font-mono font-bold text-amber-200">
+                {sideFeedback}
+              </div>
+            )}
             {wrongCount >= 2 && (
-              <div className="pt-2 border-t border-amber-400/30 text-sky-200 font-medium">
+              <div
+                className={`${
+                  sideFeedback ? 'pt-2 border-t border-amber-400/30 ' : ''
+                }text-sky-200 font-medium`}
+              >
                 {problem.firstStepHint[lang]}
               </div>
             )}

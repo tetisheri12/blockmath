@@ -26,6 +26,7 @@ interface RealmSceneConfig {
   cloudFill: string;
   buttonBg: string;
   ctaLabel: BiText;
+  voxelQuote: BiText;
 }
 
 export const REALM_OPENINGS: RealmSceneConfig[] = [
@@ -42,6 +43,10 @@ export const REALM_OPENINGS: RealmSceneConfig[] = [
     cloudFill: '#f2f0ea',
     buttonBg: '#c3b2ff',
     ctaLabel: { sv: 'Starta', en: 'Start' },
+    voxelQuote: {
+      sv: 'Redo att gräva fram x? Inga gissningar — bara ren hjärnkraft!',
+      en: 'Ready to dig for x? No guessing — pure brainpower!',
+    },
   },
   {
     id: 'overworld',
@@ -56,6 +61,10 @@ export const REALM_OPENINGS: RealmSceneConfig[] = [
     cloudFill: '#f7f5ef',
     buttonBg: '#86efac',
     ctaLabel: { sv: 'Starta', en: 'Start' },
+    voxelQuote: {
+      sv: 'Dags att bygga baser, läsa kartor och tända kristallerna!',
+      en: 'Time to build bases, read coords, and light the crystals!',
+    },
   },
   {
     id: 'market',
@@ -70,6 +79,10 @@ export const REALM_OPENINGS: RealmSceneConfig[] = [
     cloudFill: '#fef6e4',
     buttonBg: '#fde047',
     ctaLabel: { sv: 'Starta', en: 'Start' },
+    voxelQuote: {
+      sv: 'Byt smaragder smart med bråk, stackar och balansvågen!',
+      en: 'Trade emeralds smartly with fractions, stacks & the scale!',
+    },
   },
   {
     id: 'citadel',
@@ -84,6 +97,10 @@ export const REALM_OPENINGS: RealmSceneConfig[] = [
     cloudFill: '#e7dbe2',
     buttonBg: '#fda4af',
     ctaLabel: { sv: 'Starta', en: 'Start' },
+    voxelQuote: {
+      sv: 'Slå på redstone-lamporna och knäck de hemliga mönstren!',
+      en: 'Power up the redstone lamps and crack the secret patterns!',
+    },
   },
   {
     id: 'codelab',
@@ -98,6 +115,10 @@ export const REALM_OPENINGS: RealmSceneConfig[] = [
     cloudFill: '#e2f1fb',
     buttonBg: '#7dd3fc',
     ctaLabel: { sv: 'Starta', en: 'Start' },
+    voxelQuote: {
+      sv: 'Programmera roboten med loopar, if/else och variabler!',
+      en: 'Program the Agent with loops, if/else, and variables!',
+    },
   },
   {
     id: 'grade6',
@@ -112,6 +133,10 @@ export const REALM_OPENINGS: RealmSceneConfig[] = [
     cloudFill: '#ffffff',
     buttonBg: '#fed7aa',
     ctaLabel: { sv: 'Starta', en: 'Start' },
+    voxelQuote: {
+      sv: 'Välkommen till toppen! Klar för procent, skala och algebra?',
+      en: 'Welcome to the peaks! Ready for percent, scale & algebra?',
+    },
   },
   {
     id: 'chapter2',
@@ -126,6 +151,10 @@ export const REALM_OPENINGS: RealmSceneConfig[] = [
     cloudFill: '#dfd4f8',
     buttonBg: '#f0abfc',
     ctaLabel: { sv: 'Starta', en: 'Start' },
+    voxelQuote: {
+      sv: 'Glitchen har tagit över portalen — dags att stoppa loopen!',
+      en: 'The Glitch hijacked the portal — time to stop the loop!',
+    },
   },
 ];
 
@@ -384,6 +413,124 @@ export const RealmOpeningPage: React.FC<Props> = ({
     onSelectRealm(REALM_OPENINGS[nextIdx].id);
   };
 
+  const planetSceneSvg = (viewBox: string, className: string) => (
+    <svg
+      role="img"
+      aria-label={`${cfg.titleLine1[lang]} ${cfg.titleLine2[lang]}`}
+      viewBox={viewBox}
+      preserveAspectRatio="xMidYMax slice"
+      className={className}
+    >
+      {/* Starfield */}
+      {STARS.map((s, i) => (
+        <circle key={i} cx={s.cx} cy={s.cy} r={s.r} fill="#cfd6ee" />
+      ))}
+
+      {/* Floating low-poly asteroids */}
+      <polygon
+        points="740,560 767,520 820,547 800,580 760,586"
+        fill="#575b6b"
+        stroke="#2a2233"
+        strokeWidth="3"
+        strokeLinejoin="round"
+      />
+      <polygon
+        points="816,610 832,586 864,602 852,622 828,626"
+        fill="#575b6b"
+        stroke="#2a2233"
+        strokeWidth="3"
+        strokeLinejoin="round"
+      />
+      <polygon
+        points="40,300 60,270 100,290 85,315 55,320"
+        fill="#575b6b"
+        stroke="#2a2233"
+        strokeWidth="3"
+        strokeLinejoin="round"
+      />
+      <polygon
+        points="1062,730 1094,682 1158,714 1134,754 1086,762"
+        fill="#575b6b"
+        stroke="#2a2233"
+        strokeWidth="3"
+        strokeLinejoin="round"
+      />
+
+      {/* Giant curved D1 Planet */}
+      <circle
+        cx="360"
+        cy="900"
+        r="520"
+        fill={cfg.planetFill}
+        stroke="#2a2233"
+        strokeWidth="5"
+      />
+
+      {/* Continents / Biome Landmasses */}
+      <polygon
+        points="60,560 190,520 250,580 200,660 90,660"
+        fill={cfg.landMain}
+        stroke="#2a2233"
+        strokeWidth="3"
+        strokeLinejoin="round"
+      />
+      <polygon
+        points="420,430 560,470 600,560 500,590 450,520"
+        fill={cfg.landMain}
+        stroke="#2a2233"
+        strokeWidth="3"
+        strokeLinejoin="round"
+      />
+      <polygon
+        points="250,720 400,700 470,800 300,820 220,790"
+        fill={cfg.landLight}
+        stroke="#2a2233"
+        strokeWidth="3"
+        strokeLinejoin="round"
+      />
+      <polygon
+        points="640,640 760,700 800,820 690,820"
+        fill={cfg.landMain}
+        stroke="#2a2233"
+        strokeWidth="3"
+        strokeLinejoin="round"
+      />
+
+      {/* Chunky D1 Polygonal Clouds */}
+      <polygon
+        points="130,500 160,474 230,470 260,500 234,518 154,520"
+        fill={cfg.cloudFill}
+        stroke="#2a2233"
+        strokeWidth="3"
+        strokeLinejoin="round"
+      />
+      <polygon
+        points="380,640 410,614 510,610 540,640 514,658 404,660"
+        fill={cfg.cloudFill}
+        stroke="#2a2233"
+        strokeWidth="3"
+        strokeLinejoin="round"
+      />
+      <polygon
+        points="560,430 590,404 620,400 650,430 624,448 584,450"
+        fill={cfg.cloudFill}
+        stroke="#2a2233"
+        strokeWidth="3"
+        strokeLinejoin="round"
+      />
+      <polygon
+        points="40,740 70,714 130,710 160,740 134,758 64,760"
+        fill={cfg.cloudFill}
+        stroke="#2a2233"
+        strokeWidth="3"
+        strokeLinejoin="round"
+      />
+
+      {/* Realm-specific Minecraft Landmark on the planet curve */}
+      <RealmLandmark realmId={cfg.id} />
+    </svg>
+  );
+
   return (
     <div
       className="relative w-full max-w-6xl mx-auto rounded-[32px] overflow-hidden border-[3px] border-[#2a2233] shadow-[0_14px_0_#161b29] select-none animate-slide-up"
@@ -392,138 +539,27 @@ export const RealmOpeningPage: React.FC<Props> = ({
         fontFamily: "'Fredoka', 'Space Grotesk', sans-serif",
       }}
     >
-      {/* Full-bleed D1 Illustrated Planet SVG Background */}
-      <svg
-        role="img"
-        aria-label={`${cfg.titleLine1[lang]} ${cfg.titleLine2[lang]}`}
-        viewBox="0 0 1180 820"
-        preserveAspectRatio="xMinYMax slice"
-        className="absolute inset-0 w-full h-full pointer-events-none"
-      >
-        {/* Starfield */}
-        {STARS.map((s, i) => (
-          <circle key={i} cx={s.cx} cy={s.cy} r={s.r} fill="#cfd6ee" />
-        ))}
-
-        {/* Floating low-poly asteroids */}
-        <polygon
-          points="740,560 767,520 820,547 800,580 760,586"
-          fill="#575b6b"
-          stroke="#2a2233"
-          strokeWidth="3"
-          strokeLinejoin="round"
-        />
-        <polygon
-          points="816,610 832,586 864,602 852,622 828,626"
-          fill="#575b6b"
-          stroke="#2a2233"
-          strokeWidth="3"
-          strokeLinejoin="round"
-        />
-        <polygon
-          points="40,300 60,270 100,290 85,315 55,320"
-          fill="#575b6b"
-          stroke="#2a2233"
-          strokeWidth="3"
-          strokeLinejoin="round"
-        />
-        <polygon
-          points="1062,730 1094,682 1158,714 1134,754 1086,762"
-          fill="#575b6b"
-          stroke="#2a2233"
-          strokeWidth="3"
-          strokeLinejoin="round"
-        />
-
-        {/* Giant curved D1 Planet */}
-        <circle
-          cx="360"
-          cy="900"
-          r="520"
-          fill={cfg.planetFill}
-          stroke="#2a2233"
-          strokeWidth="5"
-        />
-
-        {/* Continents / Biome Landmasses */}
-        <polygon
-          points="60,560 190,520 250,580 200,660 90,660"
-          fill={cfg.landMain}
-          stroke="#2a2233"
-          strokeWidth="3"
-          strokeLinejoin="round"
-        />
-        <polygon
-          points="420,430 560,470 600,560 500,590 450,520"
-          fill={cfg.landMain}
-          stroke="#2a2233"
-          strokeWidth="3"
-          strokeLinejoin="round"
-        />
-        <polygon
-          points="250,720 400,700 470,800 300,820 220,790"
-          fill={cfg.landLight}
-          stroke="#2a2233"
-          strokeWidth="3"
-          strokeLinejoin="round"
-        />
-        <polygon
-          points="640,640 760,700 800,820 690,820"
-          fill={cfg.landMain}
-          stroke="#2a2233"
-          strokeWidth="3"
-          strokeLinejoin="round"
-        />
-
-        {/* Chunky D1 Polygonal Clouds */}
-        <polygon
-          points="130,500 160,474 230,470 260,500 234,518 154,520"
-          fill={cfg.cloudFill}
-          stroke="#2a2233"
-          strokeWidth="3"
-          strokeLinejoin="round"
-        />
-        <polygon
-          points="380,640 410,614 510,610 540,640 514,658 404,660"
-          fill={cfg.cloudFill}
-          stroke="#2a2233"
-          strokeWidth="3"
-          strokeLinejoin="round"
-        />
-        <polygon
-          points="560,430 590,404 620,400 650,430 624,448 584,450"
-          fill={cfg.cloudFill}
-          stroke="#2a2233"
-          strokeWidth="3"
-          strokeLinejoin="round"
-        />
-        <polygon
-          points="40,740 70,714 130,710 160,740 134,758 64,760"
-          fill={cfg.cloudFill}
-          stroke="#2a2233"
-          strokeWidth="3"
-          strokeLinejoin="round"
-        />
-
-        {/* Realm-specific Minecraft Landmark on the planet curve */}
-        <RealmLandmark realmId={cfg.id} />
-      </svg>
+      {/* Desktop / iPad Landscape (lg+): Full-bleed D1 Planet SVG Background */}
+      {planetSceneSvg(
+        '0 0 1180 820',
+        'hidden lg:block absolute inset-0 w-full h-full pointer-events-none'
+      )}
 
       {/* Foreground Responsive Content Layer */}
-      <div className="relative z-10 min-h-[560px] sm:min-h-[640px] lg:min-h-[680px] p-5 sm:p-8 flex flex-col justify-between gap-6">
-        {/* Top Bar: D1 Tactile White Pills (Back + Gems) */}
+      <div className="relative z-10 lg:min-h-[660px] p-4 sm:p-7 flex flex-col justify-between gap-5">
+        {/* Top Bar: D1 Tactile White Pills (Back + Gems + Prev/Next) */}
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5 sm:gap-3">
             <button
               type="button"
               onClick={onBack}
-              className="min-h-[48px] px-5 py-2 rounded-full bg-white hover:bg-slate-100 text-[#2a2233] border-[3px] border-[#2a2233] shadow-[0_5px_0_#2a2233] active:translate-y-[3px] active:shadow-[0_2px_0_#2a2233] font-bold text-base inline-flex items-center gap-2 transition-all"
+              className="min-h-[46px] px-4 sm:px-5 py-2 rounded-full bg-white hover:bg-slate-100 text-[#2a2233] border-[3px] border-[#2a2233] shadow-[0_5px_0_#2a2233] active:translate-y-[3px] active:shadow-[0_2px_0_#2a2233] font-bold text-sm sm:text-base inline-flex items-center gap-1.5 transition-all"
             >
               <ArrowLeft className="w-5 h-5" />
               {lang === 'sv' ? 'Tillbaka' : 'Back'}
             </button>
 
-            <div className="min-h-[48px] px-5 py-2 rounded-full bg-white text-[#2a2233] border-[3px] border-[#2a2233] shadow-[0_5px_0_#2a2233] font-bold text-base inline-flex items-center gap-3">
+            <div className="min-h-[46px] px-4 sm:px-5 py-2 rounded-full bg-white text-[#2a2233] border-[3px] border-[#2a2233] shadow-[0_5px_0_#2a2233] font-bold text-sm sm:text-base inline-flex items-center gap-3">
               <span className="inline-flex items-center gap-1">
                 <Gem className="w-4 h-4 text-emerald-600" />
                 {emeralds}
@@ -535,13 +571,12 @@ export const RealmOpeningPage: React.FC<Props> = ({
             </div>
           </div>
 
-          {/* Prev / Next Planet Arrows */}
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={goPrev}
               aria-label={lang === 'sv' ? 'Föregående rike' : 'Previous realm'}
-              className="w-12 h-12 rounded-full bg-white hover:bg-slate-100 text-[#2a2233] border-[3px] border-[#2a2233] shadow-[0_5px_0_#2a2233] active:translate-y-[3px] active:shadow-[0_2px_0_#2a2233] flex items-center justify-center transition-all"
+              className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-white hover:bg-slate-100 text-[#2a2233] border-[3px] border-[#2a2233] shadow-[0_5px_0_#2a2233] active:translate-y-[3px] active:shadow-[0_2px_0_#2a2233] flex items-center justify-center transition-all"
             >
               <ChevronLeft className="w-6 h-6" />
             </button>
@@ -549,35 +584,72 @@ export const RealmOpeningPage: React.FC<Props> = ({
               type="button"
               onClick={goNext}
               aria-label={lang === 'sv' ? 'Nästa rike' : 'Next realm'}
-              className="w-12 h-12 rounded-full bg-white hover:bg-slate-100 text-[#2a2233] border-[3px] border-[#2a2233] shadow-[0_5px_0_#2a2233] active:translate-y-[3px] active:shadow-[0_2px_0_#2a2233] flex items-center justify-center transition-all"
+              className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-white hover:bg-slate-100 text-[#2a2233] border-[3px] border-[#2a2233] shadow-[0_5px_0_#2a2233] active:translate-y-[3px] active:shadow-[0_2px_0_#2a2233] flex items-center justify-center transition-all"
             >
               <ChevronRight className="w-6 h-6" />
             </button>
           </div>
         </div>
 
-        {/* Middle Hero Grid: Professor Voxel on Planet (Left) + Bold D1 Title & CTA (Right) */}
-        <div className="flex-1 grid grid-cols-1 md:grid-cols-12 items-center gap-6 py-2">
-          {/* Left: Professor Voxel perched on the planet with D1 sticker outline */}
-          <div className="md:col-span-6 flex items-end justify-center md:justify-start md:pl-12 pt-4 md:pt-12">
+        {/* Phone & Upright iPad (< lg): Dedicated unobstructed Planet + Landmark + Voxel Stage */}
+        <div className="lg:hidden relative w-full h-[250px] sm:h-[320px] rounded-3xl overflow-hidden border-[3px] border-[#2a2233] bg-[#1b2234]">
+          {planetSceneSvg(
+            '110 175 650 400',
+            'absolute inset-0 w-full h-full pointer-events-none'
+          )}
+
+          {/* Frameless Professor Voxel + Comic Speech Bubble perched on the left of the planet */}
+          <div className="absolute left-3 sm:left-6 bottom-2 flex items-end gap-2 max-w-[92%]">
             <div
-              className="scale-125 sm:scale-150 origin-bottom"
+              className="shrink-0"
               style={{
                 filter:
                   'drop-shadow(3px 0 0 #2a2233) drop-shadow(-3px 0 0 #2a2233) drop-shadow(0 3px 0 #2a2233)',
               }}
             >
-              <ProfessorVoxelAvatar mood="happy" size="lg" loadout={loadout} />
+              <ProfessorVoxelAvatar
+                frameless
+                mood="happy"
+                size="lg"
+                loadout={loadout}
+              />
+            </div>
+            <div className="mb-10 sm:mb-14 max-w-[210px] sm:max-w-[260px] px-3.5 py-2 rounded-2xl rounded-bl-sm bg-white text-[#2a2233] border-[3px] border-[#2a2233] shadow-[0_4px_0_#2a2233] text-xs sm:text-sm font-bold leading-snug">
+              {cfg.voxelQuote[lang]}
+            </div>
+          </div>
+        </div>
+
+        {/* Middle Hero Grid: Landscape Voxel+Bubble (Left) + Title & Start CTA (Right / Full below on portrait) */}
+        <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 items-center gap-6 py-1">
+          {/* Landscape Only (lg+): Frameless Professor Voxel standing right on the planet + Speech Bubble */}
+          <div className="hidden lg:flex lg:col-span-6 flex-col items-start justify-end pl-10 pt-10 gap-3">
+            <div className="ml-6 max-w-[270px] px-4 py-2.5 rounded-2xl rounded-bl-sm bg-white text-[#2a2233] border-[3px] border-[#2a2233] shadow-[0_5px_0_#2a2233] text-sm font-bold leading-snug">
+              {cfg.voxelQuote[lang]}
+            </div>
+            <div
+              className="scale-125 origin-bottom-left ml-4"
+              style={{
+                filter:
+                  'drop-shadow(3px 0 0 #2a2233) drop-shadow(-3px 0 0 #2a2233) drop-shadow(0 3px 0 #2a2233)',
+              }}
+            >
+              <ProfessorVoxelAvatar
+                frameless
+                mood="happy"
+                size="xl"
+                loadout={loadout}
+              />
             </div>
           </div>
 
-          {/* Right: D1 Eyebrow + Giant Two-Line Title + Tactile Start Pill + Progress */}
-          <div className="md:col-span-6 flex flex-col items-center text-center gap-4 px-2">
-            <div className="text-sm sm:text-base font-semibold tracking-[0.2em] uppercase text-[#cfd6ee]">
+          {/* Right (or Bottom on Portrait/Phone): D1 Eyebrow + Giant Title + Tactile Start Pill + High-Contrast Progress */}
+          <div className="lg:col-span-6 flex flex-col items-center text-center gap-3.5 px-2">
+            <div className="text-xs sm:text-sm font-semibold tracking-[0.2em] uppercase text-[#cfd6ee]">
               {cfg.eyebrow[lang]}
             </div>
 
-            <h1 className="text-5xl sm:text-6xl lg:text-[76px] font-bold text-white leading-[0.98] tracking-tight drop-shadow-[0_4px_0_#2a2233]">
+            <h1 className="text-4xl sm:text-6xl lg:text-[74px] font-bold text-white leading-[0.98] tracking-tight drop-shadow-[0_4px_0_#2a2233]">
               {cfg.titleLine1[lang]}
               <br />
               {cfg.titleLine2[lang]}
@@ -586,25 +658,28 @@ export const RealmOpeningPage: React.FC<Props> = ({
             <button
               type="button"
               onClick={onStart}
-              className="mt-3 min-w-[200px] min-h-[64px] px-10 py-3 rounded-full border-[3px] border-[#2a2233] text-[#2a2233] font-bold text-2xl sm:text-3xl shadow-[0_6px_0_#2a2233] hover:brightness-105 active:translate-y-[4px] active:shadow-[0_2px_0_#2a2233] transition-all cursor-pointer"
+              className="mt-2 min-w-[200px] min-h-[60px] px-10 py-3 rounded-full border-[3px] border-[#2a2233] text-[#2a2233] font-bold text-2xl sm:text-3xl shadow-[0_6px_0_#2a2233] hover:brightness-105 active:translate-y-[4px] active:shadow-[0_2px_0_#2a2233] transition-all cursor-pointer"
               style={{ backgroundColor: cfg.buttonBg }}
             >
               {cfg.ctaLabel[lang]}
             </button>
 
-            <div className="text-lg sm:text-xl font-semibold text-[#cfd6ee] mt-1">
-              {progressText}
-            </div>
-            {subtitleText && (
-              <div className="text-sm sm:text-base text-slate-200/90 max-w-sm bg-[#242b3d]/70 px-4 py-1.5 rounded-full border border-white/15">
-                {subtitleText}
+            {/* High-contrast twilight pills so progress is always crystal clear */}
+            <div className="flex flex-col items-center gap-2 mt-1">
+              <div className="px-4 py-1.5 rounded-full bg-[#151a28]/92 border-2 border-[#2a2233] text-white text-sm sm:text-base font-bold shadow-sm">
+                {progressText}
               </div>
-            )}
+              {subtitleText && (
+                <div className="px-4 py-1 rounded-full bg-[#151a28]/88 border border-white/20 text-slate-100 text-xs sm:text-sm font-semibold max-w-sm">
+                  {subtitleText}
+                </div>
+              )}
+            </div>
           </div>
         </div>
 
         {/* Bottom Planet Switcher Strip (Explore all 7 Realm Opening Pages!) */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-1 pt-2 justify-start md:justify-center">
+        <div className="flex items-center gap-2 overflow-x-auto pb-1 pt-1 justify-start lg:justify-center">
           {REALM_OPENINGS.map((r) => {
             const active = r.id === cfg.id;
             return (
@@ -615,7 +690,7 @@ export const RealmOpeningPage: React.FC<Props> = ({
                 className={`min-h-[44px] px-4 py-1.5 rounded-full text-sm font-bold whitespace-nowrap border-[2.5px] border-[#2a2233] transition-all ${
                   active
                     ? 'text-[#2a2233] shadow-[0_4px_0_#2a2233] -translate-y-0.5'
-                    : 'bg-[#1a2030]/85 text-slate-200 hover:bg-[#2a334a]'
+                    : 'bg-[#1a2030]/90 text-slate-100 hover:bg-[#2a334a]'
                 }`}
                 style={active ? { backgroundColor: r.buttonBg } : undefined}
               >

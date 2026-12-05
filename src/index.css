@@ -9,6 +9,8 @@
   }
 
   body {
+    font-feature-settings: "calt" 0, "liga" 0, "clig" 0;
+    font-variant-ligatures: none;
     background-color: #070d1d;
     background-image:
       radial-gradient(ellipse 70% 45% at 15% 0%, rgba(56, 189, 248, 0.18), transparent 60%),

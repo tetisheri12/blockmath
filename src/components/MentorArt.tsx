@@ -6,6 +6,7 @@ interface MentorProps {
   size?: 'sm' | 'md' | 'lg' | 'xl';
   loadout?: MentorLoadout;
   hasSuperWings?: boolean;
+  frameless?: boolean;
 }
 
 export const ProfessorVoxelAvatar: React.FC<MentorProps> = ({
@@ -13,6 +14,7 @@ export const ProfessorVoxelAvatar: React.FC<MentorProps> = ({
   size = 'md',
   loadout = DEFAULT_LOADOUT,
   hasSuperWings = false,
+  frameless = false,
 }) => {
   const dims =
     size === 'sm'
@@ -77,11 +79,7 @@ export const ProfessorVoxelAvatar: React.FC<MentorProps> = ({
     ? '#34d399'
     : '#78350f';
 
-  return (
-    <div
-      className={`${dims} ${outerMotion} relative rounded-2xl bg-gradient-to-br ${auraGlow} p-[2.5px] shrink-0`}
-    >
-      <div className="w-full h-full rounded-[14px] bg-gradient-to-b from-[#111c36] to-[#0a1022] flex items-center justify-center overflow-hidden relative">
+  const svgMarkup = (
         <svg viewBox="0 0 84 106" className="w-full h-full">
           {/* Background Aura Effects */}
           {loadout.aura === 'enchanted-glint' && (
@@ -480,6 +478,22 @@ export const ProfessorVoxelAvatar: React.FC<MentorProps> = ({
             </g>
           )}
         </svg>
+  );
+
+  if (frameless) {
+    return (
+      <div className={`${dims} ${outerMotion} relative shrink-0`}>
+        {svgMarkup}
+      </div>
+    );
+  }
+
+  return (
+    <div
+      className={`${dims} ${outerMotion} relative rounded-2xl bg-gradient-to-br ${auraGlow} p-[2.5px] shrink-0`}
+    >
+      <div className="w-full h-full rounded-[14px] bg-gradient-to-b from-[#111c36] to-[#0a1022] flex items-center justify-center overflow-hidden relative">
+        {svgMarkup}
       </div>
     </div>
   );

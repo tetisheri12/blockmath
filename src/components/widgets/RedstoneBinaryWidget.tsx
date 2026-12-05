@@ -124,11 +124,11 @@ export const RedstoneBinaryWidget: React.FC<Props> = ({
     );
   }
 
-  // Gate mode
+  // Gate mode — only reveal open door after Check (disabled) so user can't tap levers until door opens!
   const gateType = step.gateType ?? 'AND';
   const a = !!bits[0];
   const b = !!bits[1];
-  const isOpen = evaluateGate(gateType, a, b);
+  const isOpen = Boolean(disabled) && evaluateGate(gateType, a, b);
 
   return (
     <div className="flex flex-col items-center gap-6 select-none w-full">

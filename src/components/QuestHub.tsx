@@ -46,6 +46,7 @@ interface Props {
   loadout: MentorLoadout;
   placement: PlacementResult | null;
   onSelectQuest: (quest: Quest) => void;
+  onStartQuestWithOpening: (quest: Quest) => void;
   onOpenMultArena: () => void;
   onOpenStore: () => void;
   onOpenCinema: () => void;
@@ -214,6 +215,7 @@ export const QuestHub: React.FC<Props> = ({
   loadout,
   placement,
   onSelectQuest,
+  onStartQuestWithOpening,
   onOpenMultArena,
   onOpenStore,
   onOpenCinema,
@@ -450,7 +452,7 @@ export const QuestHub: React.FC<Props> = ({
 
             <button
               type="button"
-              onClick={() => onSelectQuest(nextQuest)}
+              onClick={() => onStartQuestWithOpening(nextQuest)}
               className={`voxel-btn w-full sm:w-auto px-7 py-3.5 rounded-full font-pixel font-extrabold text-base inline-flex items-center justify-center gap-2 shadow-lg ${nextAccent.btn}`}
             >
               <Play className="w-4 h-4 fill-current" />
