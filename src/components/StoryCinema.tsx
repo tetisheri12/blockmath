@@ -225,8 +225,8 @@ export const StoryCinema: React.FC<Props> = ({
                     ? `Utforskare ${playerName} — Redo!`
                     : `Explorer ${playerName} — Ready!`
                   : lang === 'sv'
-                  ? '13 Kristaller väntar på dig!'
-                  : '13 Crystals Await You!'}
+                  ? '16 Kristaller väntar på dig!'
+                  : '16 Crystals Await You!'}
               </div>
             </div>
           )}

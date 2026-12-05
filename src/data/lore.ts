@@ -106,12 +106,12 @@ export const STORY_SCENES: StoryScene[] = [
     id: 'voxelverse',
     chapter: { sv: 'Kapitel 1 • Voxelvärlden', en: 'Chapter 1 • The Voxelverse' },
     title: {
-      sv: 'Fyra svävande riken i harmoni',
-      en: 'Four Floating Realms in Harmony',
+      sv: 'Fem svävande riken i harmoni',
+      en: 'Five Floating Realms in Harmony',
     },
     narration: {
-      sv: 'Långt ute i den kosmiska Voxelvärlden hölls fyra magiska ö-riken vid liv av den Stora Smaragdfyren — driven av ren matte och kod.',
-      en: 'Far out in the cosmic Voxelverse, four floating island realms thrived under the Great Emerald Beacon — powered by pure math and code.',
+      sv: 'Långt ute i den kosmiska Voxelvärlden hölls fem magiska ö-riken vid liv av den Stora Smaragdfyren — driven av ren matte och kod.',
+      en: 'Far out in the cosmic Voxelverse, five floating island realms thrived under the Great Emerald Beacon — powered by pure math and code.',
     },
   },
   {

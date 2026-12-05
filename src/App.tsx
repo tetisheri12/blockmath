@@ -47,7 +47,18 @@ interface ProgressState {
 }
 
 const STORAGE_KEY = 'blockmath-progress-v1';
+const LANG_KEY = 'blockmath-lang-v1';
 const DEFAULT_OWNED = ['hat-crystal', 'outfit-explorer', 'aura-none'];
+
+function loadLang(): Lang {
+  try {
+    const raw = localStorage.getItem(LANG_KEY);
+    if (raw === 'en' || raw === 'sv') return raw;
+  } catch {
+    // ignore
+  }
+  return 'sv';
+}
 
 function loadProgress(): ProgressState {
   try {
@@ -88,7 +99,7 @@ type MainTab = 'play' | 'map' | 'mult' | 'store';
 type OverlayScreen = 'none' | 'cinema' | 'leveltest';
 
 export function App() {
-  const [lang, setLang] = useState<Lang>('sv');
+  const [lang, setLang] = useState<Lang>(loadLang);
   const [muted, setMuted] = useState<boolean>(isSoundMuted);
   const [showWelcome, setShowWelcome] = useState(true);
   const [activeQuest, setActiveQuest] = useState<Quest | null>(null);
@@ -96,8 +107,17 @@ export function App() {
   const [storeSection, setStoreSection] = useState<'diamonds' | 'emeralds'>(
     'diamonds'
   );
+  const [storeNavTick, setStoreNavTick] = useState(0);
   const [overlay, setOverlay] = useState<OverlayScreen>('none');
   const [progress, setProgress] = useState<ProgressState>(loadProgress);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(LANG_KEY, lang);
+    } catch {
+      // ignore
+    }
+  }, [lang]);
 
   useEffect(() => {
     try {
@@ -107,25 +127,29 @@ export function App() {
     }
   }, [progress]);
 
-  const handleQuestComplete = (questId: string, reward: number) => {
+  const confirmLeaveQuestIfNeeded = (): boolean => {
+    if (!activeQuest) return true;
+    const msg =
+      lang === 'sv'
+        ? 'Vill du lämna uppdraget? Dina framsteg i det här uppdraget sparas inte.'
+        : 'Leave this quest? Your current progress in this quest will be lost.';
+    return window.confirm(msg);
+  };
+
+  const handleQuestComplete = (
+    questId: string,
+    earnedEmeralds: number,
+    earnedDiamonds: number
+  ) => {
     setProgress((prev) => {
       const alreadyDone = prev.completedIds.includes(questId);
-      const hasMagnet = prev.unlockedPowers.includes('power-emerald-magnet');
-      const hasTurbo = prev.unlockedPowers.includes('power-diamond-boost');
-      const baseEmeralds = alreadyDone ? 10 : reward;
-      const earnedEmeralds = baseEmeralds + (hasMagnet ? 20 : 0);
-      const baseDiamonds = alreadyDone ? 10 : Math.round(reward * 0.6);
-      const earnedDiamonds = hasTurbo
-        ? Math.round(baseDiamonds * 1.25)
-        : baseDiamonds;
+      if (alreadyDone) return prev;
       return {
         ...prev,
         emeralds: prev.emeralds + earnedEmeralds,
         diamonds: prev.diamonds + earnedDiamonds,
-        streak: alreadyDone ? prev.streak : prev.streak + 1,
-        completedIds: alreadyDone
-          ? prev.completedIds
-          : [...prev.completedIds, questId],
+        streak: prev.streak + 1,
+        completedIds: [...prev.completedIds, questId],
       };
     });
   };
@@ -192,11 +216,22 @@ export function App() {
     });
   };
 
-  const goHome = (tab: MainTab = 'play') => {
+  const goHome = (tab: MainTab = 'play', skipConfirm = false) => {
+    if (!skipConfirm && !confirmLeaveQuestIfNeeded()) return;
     setShowWelcome(false);
     setActiveQuest(null);
     setOverlay('none');
     setActiveTab(tab);
+  };
+
+  const openStoreSection = (section: 'diamonds' | 'emeralds') => {
+    if (!confirmLeaveQuestIfNeeded()) return;
+    setStoreSection(section);
+    setStoreNavTick((t) => t + 1);
+    setShowWelcome(false);
+    setActiveQuest(null);
+    setOverlay('none');
+    setActiveTab('store');
   };
 
   const showTabBar = !showWelcome && !activeQuest && overlay === 'none';
@@ -224,32 +259,36 @@ export function App() {
     },
   ];
 
+  const hasSuperWings = progress.unlockedPowers.includes('power-super-wings');
+  const hasEmeraldMagnet = progress.unlockedPowers.includes('power-emerald-magnet');
+  const hasDiamondTurbo = progress.unlockedPowers.includes('power-diamond-boost');
+
   return (
     <div className="relative min-h-screen flex flex-col">
       <AmbientSkyMotes />
 
-      {/* Minimal, uncluttered Top Navbar */}
-      <header className="sticky top-0 z-30 backdrop-blur-xl bg-[#070d1d]/80 border-b border-slate-800/70">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-3">
+      {/* Minimal, uncluttered Top Navbar — safe for 390px phones & 768px portrait iPads */}
+      <header className="sticky top-0 z-30 backdrop-blur-xl bg-[#070d1d]/85 border-b border-slate-800/70 pt-[env(safe-area-inset-top)]">
+        <div className="max-w-5xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2">
           {/* Brand */}
           <button
             type="button"
             onClick={() => goHome('play')}
-            className="flex items-center gap-2.5 text-left group"
+            className="flex items-center gap-2 text-left group shrink-0"
           >
             <img
               src="./icon.svg"
               alt="Professor Voxel"
               className="w-9 h-9 rounded-xl shadow-[0_0_16px_rgba(56,189,248,0.3)] group-hover:scale-105 transition-transform"
             />
-            <span className="font-pixel font-bold text-lg text-white tracking-tight">
+            <span className="hidden sm:inline font-pixel font-bold text-lg text-white tracking-tight">
               {UI_TEXT.appName[lang]}
             </span>
           </button>
 
-          {/* Desktop/iPad Landscape Segmented Tabs (centered) */}
+          {/* Desktop / iPad Landscape Segmented Tabs (only on >= 1024px so 768px portrait never crowds!) */}
           {showTabBar && (
-            <nav className="hidden md:flex items-center gap-1 p-1 rounded-full bg-slate-900/90 border border-slate-800">
+            <nav className="hidden lg:flex items-center gap-1 p-1 rounded-full bg-slate-900/90 border border-slate-800 shrink-0">
               {navItems.map((item) => {
                 const active = activeTab === item.id;
                 return (
@@ -271,38 +310,36 @@ export function App() {
             </nav>
           )}
 
-          {/* Right HUD: Compact Diamonds + Streak + Lang */}
-          <div className="flex items-center gap-2">
+          {/* Right HUD: Compact Diamonds + Emeralds + Sound + Lang */}
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button
               type="button"
               key={`dia-${progress.diamonds}`}
-              onClick={() => {
-                setStoreSection('diamonds');
-                goHome('store');
-              }}
-              className="voxel-btn animate-pop flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-cyan-200 font-bold text-xs sm:text-sm"
+              onClick={() => openStoreSection('diamonds')}
+              className="voxel-btn animate-pop flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-full bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-cyan-200 font-bold text-xs sm:text-sm"
               title={lang === 'sv' ? 'Diamantbutiken' : 'Diamond Store'}
             >
-              <Diamond className="w-3.5 h-3.5 fill-cyan-300 text-cyan-200" />
+              <Diamond className="w-3.5 h-3.5 fill-cyan-300 text-cyan-200 shrink-0" />
               <span className="font-pixel">{progress.diamonds}</span>
             </button>
 
             <button
               type="button"
               key={`em-${progress.emeralds}`}
-              onClick={() => {
-                setStoreSection('emeralds');
-                goHome('store');
-              }}
+              onClick={() => openStoreSection('emeralds')}
               className="voxel-btn animate-pop flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/35 text-emerald-300 font-bold text-xs sm:text-sm"
-              title={lang === 'sv' ? 'Smaragdvalvet (Superkrafter & Lore)' : 'Emerald Vault (Powers & Lore)'}
+              title={
+                lang === 'sv'
+                  ? 'Smaragdvalvet (Superkrafter & Lore)'
+                  : 'Emerald Vault (Powers & Lore)'
+              }
             >
-              <Gem className="w-3.5 h-3.5" />
+              <Gem className="w-3.5 h-3.5 shrink-0" />
               <span className="font-pixel">{progress.emeralds}</span>
             </button>
 
             <div
-              className="hidden lg:flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-amber-500/10 border border-amber-400/25 text-amber-300 font-bold text-xs"
+              className="hidden xl:flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-amber-500/10 border border-amber-400/25 text-amber-300 font-bold text-xs"
               title={UI_TEXT.streak[lang]}
             >
               <Flame className="w-3.5 h-3.5" />
@@ -317,7 +354,7 @@ export function App() {
                 setSoundMuted(next);
                 if (!next) playTap();
               }}
-              className="w-8 h-8 rounded-full bg-slate-900 border border-slate-700 text-slate-300 hover:text-white flex items-center justify-center"
+              className="w-8 h-8 rounded-full bg-slate-900 border border-slate-700 text-slate-300 hover:text-white flex items-center justify-center shrink-0"
               title={muted ? 'Unmute sounds' : 'Mute sounds'}
               aria-label={muted ? 'Unmute sounds' : 'Mute sounds'}
             >
@@ -331,10 +368,10 @@ export function App() {
             <button
               type="button"
               onClick={() => setLang((l) => (l === 'sv' ? 'en' : 'sv'))}
-              className="px-2.5 py-1.5 rounded-full bg-slate-900 border border-slate-700 text-xs font-bold text-slate-200 hover:text-white inline-flex items-center gap-1"
+              className="px-2.5 py-1.5 rounded-full bg-slate-900 border border-slate-700 text-xs font-bold text-slate-200 hover:text-white inline-flex items-center gap-1 shrink-0"
               title="Switch language"
             >
-              <Globe className="w-3.5 h-3.5 text-sky-400" />
+              <Globe className="w-3.5 h-3.5 text-sky-400 hidden sm:block" />
               {lang.toUpperCase()}
             </button>
           </div>
@@ -344,7 +381,7 @@ export function App() {
       {/* Main Content */}
       <main
         className={`relative z-10 flex-1 px-4 sm:px-6 pt-6 ${
-          showTabBar ? 'pb-24 md:pb-10' : 'pb-10'
+          showTabBar ? 'pb-24 lg:pb-10' : 'pb-10'
         }`}
       >
         {showWelcome ? (
@@ -372,33 +409,38 @@ export function App() {
           <LevelTest
             lang={lang}
             loadout={progress.loadout}
-            onComplete={(placement) => {
+            alreadyTaken={progress.placement !== null}
+            onComplete={(placement, bonusDiamonds) => {
               setProgress((prev) => ({
                 ...prev,
                 placement,
-                diamonds: prev.diamonds + (prev.placement ? 5 : 25),
+                diamonds: prev.diamonds + bonusDiamonds,
               }));
             }}
-            onExit={() => goHome('play')}
+            onExit={() => goHome('play', true)}
           />
         ) : overlay === 'cinema' ? (
           <StoryCinema
             lang={lang}
             playerName={progress.playerName}
             loadout={progress.loadout}
-            onClose={() => goHome('play')}
+            onClose={() => goHome('play', true)}
           />
         ) : activeQuest ? (
           <QuestPlayer
             quest={activeQuest}
             lang={lang}
             loadout={progress.loadout}
+            hasSuperWings={hasSuperWings}
+            alreadyCompleted={progress.completedIds.includes(activeQuest.id)}
+            hasEmeraldMagnet={hasEmeraldMagnet}
+            hasDiamondTurbo={hasDiamondTurbo}
             onExit={() => setActiveQuest(null)}
             onComplete={handleQuestComplete}
           />
         ) : activeTab === 'store' ? (
           <DiamondStore
-            key={storeSection}
+            key={`${storeSection}-${storeNavTick}`}
             lang={lang}
             initialSection={storeSection}
             diamonds={progress.diamonds}
@@ -411,7 +453,7 @@ export function App() {
             onEquip={handleEquipItem}
             onBuyPower={handleBuyPower}
             onBuyLore={handleBuyLore}
-            onExit={() => goHome('play')}
+            onExit={() => goHome('play', true)}
           />
         ) : activeTab === 'mult' ? (
           <MultiplicationArena
@@ -419,7 +461,7 @@ export function App() {
             speedrunSeconds={
               progress.unlockedPowers.includes('power-time-shield') ? 75 : 60
             }
-            onExit={() => goHome('play')}
+            onExit={() => goHome('play', true)}
             onEarnRewards={(emeralds, diamonds) =>
               setProgress((prev) => ({
                 ...prev,
@@ -438,7 +480,7 @@ export function App() {
             placement={progress.placement}
             onSelectQuest={setActiveQuest}
             onOpenMultArena={() => setActiveTab('mult')}
-            onOpenStore={() => setActiveTab('store')}
+            onOpenStore={() => openStoreSection('diamonds')}
             onOpenCinema={() => setOverlay('cinema')}
             onOpenLevelTest={() => setOverlay('leveltest')}
             onSwitchToMap={() => setActiveTab('map')}
@@ -446,9 +488,9 @@ export function App() {
         )}
       </main>
 
-      {/* Mobile & iPad Portrait Native Bottom Tab Bar */}
+      {/* Mobile & iPad Portrait Native Bottom Tab Bar (shown on < 1024px) */}
       {showTabBar && (
-        <nav className="md:hidden fixed bottom-0 left-0 right-0 z-30 backdrop-blur-xl bg-[#070d1d]/92 border-t border-slate-800/90 px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+        <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-30 backdrop-blur-xl bg-[#070d1d]/92 border-t border-slate-800/90 px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
           <div className="max-w-md mx-auto grid grid-cols-4 gap-1">
             {navItems.map((item) => {
               const active = activeTab === item.id;

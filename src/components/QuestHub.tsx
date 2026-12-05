@@ -364,8 +364,8 @@ export const QuestHub: React.FC<Props> = ({
                 </div>
                 <div className="text-xs text-slate-400">
                   {lang === 'sv'
-                    ? 'Lås upp Årskurs 6 och få en personlig stig'
-                    : 'Unlock Grade 6 & get your personalized path'}
+                    ? 'Se om du är redo för Årskurs 6 och få din personliga stig'
+                    : 'See if you’re ready for Grade 6 & get your personalized path'}
                 </div>
               </div>
             </div>

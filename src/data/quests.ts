@@ -172,8 +172,8 @@ export const QUESTS: Quest[] = [
           en: 'Build a connected diamond vault with AREA = 9 and PERIMETER = 16. (Tip: a 3×3 square only has perimeter 12, so stretch the shape out!)',
         },
         hint: {
-          sv: 'Prova att bygga ett L, ett T, eller en krokig korridor med 9 block och se hur omkretsen växer!',
-          en: 'Try building an L-shape, a T-shape, or a winding corridor with 9 blocks and watch the perimeter grow!',
+          sv: 'Bygg en 2 × 3 rektangel (6 block) och lägg till en svans med 3 block i rad — eller en 2 × 4 rektangel + 1 extra block!',
+          en: 'Build a 2 × 3 rectangle (6 blocks) with a 3-block tail — or a 2 × 4 rectangle (8 blocks) with 1 block sticking out!',
         },
         insight: {
           sv: 'Samma area kan ha helt olika omkrets! Ju fler hörn och kanter som sticker ut, desto större blir omkretsen.',
@@ -281,7 +281,7 @@ export const QUESTS: Quest[] = [
         type: 'chest-fraction',
         title: { sv: 'Boss-utmaning: 25% av en 16-kista', en: 'Boss Challenge: 25% of a 16-Slot Chest' },
         prompt: {
-          sv: 'Kistan har 16 platser (precis som en stack med snöbollar!). Fyll exakt 25% med diamanter.',
+          sv: 'Kistan har 16 platser (precis som en stack med Ender-pärlor!). Fyll exakt 25% med diamanter.',
           en: 'This chest has 16 slots (just like a stack of ender pearls!). Fill exactly 25% with diamonds.',
         },
         hint: {
@@ -346,7 +346,7 @@ export const QUESTS: Quest[] = [
       {
         id: 'wc-2',
         type: 'coord-explorer',
-        title: { sv: 'Se upp för (2, 4) vs (4, 2)!', en: 'Watch out: (2, 5) vs (5, 2)!' },
+        title: { sv: 'Se upp för (2, 5) vs (5, 2)!', en: 'Watch out: (2, 5) vs (5, 2)!' },
         prompt: {
           sv: 'Nu ligger en gömd portal vid (2, 5). Klicka på exakt rätt koordinat!',
           en: 'Now a hidden portal is located at (2, 5). Click the exact coordinate!',

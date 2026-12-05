@@ -54,6 +54,13 @@ const RARITY_STYLES = {
   legendary: 'bg-amber-500/20 text-amber-300 border-amber-400/50',
 };
 
+const RARITY_LABELS = {
+  common: { sv: 'Vanlig', en: 'Common' },
+  rare: { sv: 'Sällsynt', en: 'Rare' },
+  epic: { sv: 'Episk', en: 'Epic' },
+  legendary: { sv: 'Legendarisk', en: 'Legendary' },
+};
+
 export const DiamondStore: React.FC<Props> = ({
   lang,
   initialSection = 'diamonds',
@@ -291,7 +298,7 @@ export const DiamondStore: React.FC<Props> = ({
                             <span
                               className={`text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full border ${RARITY_STYLES[item.rarity]}`}
                             >
-                              {item.rarity}
+                              {RARITY_LABELS[item.rarity][lang]}
                             </span>
                             {!owned && (
                               <span className="inline-flex items-center gap-1 text-xs font-pixel font-bold text-cyan-300">

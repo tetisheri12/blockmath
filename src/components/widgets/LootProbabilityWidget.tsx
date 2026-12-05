@@ -124,32 +124,48 @@ export const LootProbabilityWidget: React.FC<Props> = ({
 
   return (
     <div className="flex flex-col items-center gap-5 select-none w-full">
-      {/* Bar chart with movable average line */}
-      <div className="relative w-full max-w-md h-52 p-4 pt-6 rounded-2xl bg-slate-900 border-2 border-slate-700 flex items-end justify-around gap-3">
-        {/* Horizontal Average Line */}
-        <div
-          className="absolute left-3 right-3 border-t-2 border-dashed border-amber-400 transition-all duration-200 pointer-events-none z-10 flex justify-end"
-          style={{ bottom: `${(value / maxVal) * 80 + 12}%` }}
-        >
-          <span className="-mt-6 px-2 py-0.5 rounded bg-amber-500 text-slate-950 font-mono text-xs font-extrabold">
-            {UI_TEXT.averageLine[lang]}: {value}
-          </span>
-        </div>
-
-        {towers.map((h, i) => (
-          <div key={i} className="flex flex-col items-center gap-1.5 flex-1 h-full justify-end">
-            <span className="font-mono text-xs font-bold text-indigo-300">
-              {h}
-            </span>
-            <div
-              className="w-11 sm:w-14 rounded-t-xl bg-gradient-to-t from-indigo-600 to-cyan-400 border-2 border-cyan-200/60 transition-all"
-              style={{ height: `${(h / maxVal) * 78}%` }}
-            />
-            <span className="text-[11px] font-bold text-slate-400">
-              {lang === 'sv' ? `Dag ${i + 1}` : `Day ${i + 1}`}
+      {/* Bar chart with mathematically aligned average line */}
+      <div className="w-full max-w-md p-4 pt-8 rounded-2xl bg-slate-900 border-2 border-slate-700 flex flex-col gap-2">
+        {/* Shared Plot Area: bars & average line share exact 0..100% height */}
+        <div className="relative h-40 w-full flex items-end justify-around gap-3 px-2 border-b border-slate-700/80">
+          {/* Horizontal Average Line */}
+          <div
+            className="absolute left-0 right-0 border-t-2 border-dashed border-amber-400 transition-all duration-200 pointer-events-none z-10 flex justify-end"
+            style={{ bottom: `${(value / maxVal) * 100}%` }}
+          >
+            <span className="-mt-6 px-2 py-0.5 rounded bg-amber-500 text-slate-950 font-mono text-xs font-extrabold shadow">
+              {UI_TEXT.averageLine[lang]}: {value}
             </span>
           </div>
-        ))}
+
+          {towers.map((h, i) => (
+            <div
+              key={i}
+              className="relative flex-1 h-full flex items-end justify-center"
+            >
+              <div
+                className="relative w-11 sm:w-14 rounded-t-xl bg-gradient-to-t from-indigo-600 to-cyan-400 border-2 border-b-0 border-cyan-200/60 transition-all flex justify-center"
+                style={{ height: `${(h / maxVal) * 100}%` }}
+              >
+                <span className="absolute -top-5 font-mono text-xs font-bold text-indigo-300">
+                  {h}
+                </span>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Day Labels Row */}
+        <div className="flex items-center justify-around gap-3 px-2">
+          {towers.map((_, i) => (
+            <span
+              key={i}
+              className="flex-1 text-center text-[11px] font-bold text-slate-400"
+            >
+              {lang === 'sv' ? `Dag ${i + 1}` : `Day ${i + 1}`}
+            </span>
+          ))}
+        </div>
       </div>
 
       {/* Controls for Average Guess */}

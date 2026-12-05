@@ -45,7 +45,11 @@ interface MasteryData {
 }
 
 function getTodayKey(): string {
-  return new Date().toISOString().slice(0, 10);
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
 }
 
 function getFilterKey(filter: TableFilter): string {
@@ -145,6 +149,7 @@ export const MultiplicationArena: React.FC<Props> = ({
   );
   const [typed, setTyped] = useState('');
   const [feedback, setFeedback] = useState<'idle' | 'correct' | 'wrong'>('idle');
+  const [missedCurrent, setMissedCurrent] = useState(false);
   const [showVisualHint, setShowVisualHint] = useState(false);
   const [score, setScore] = useState(0);
   const [answered, setAnswered] = useState(0);
@@ -209,6 +214,7 @@ export const MultiplicationArena: React.FC<Props> = ({
     setEarnedDiamondsInRound(0);
     setFarmLimitHit(false);
     setFeedback('idle');
+    setMissedCurrent(false);
     setShowVisualHint(false);
     setShaking(false);
     setBurstKey(0);
@@ -219,7 +225,9 @@ export const MultiplicationArena: React.FC<Props> = ({
 
   const finishRound = (finalScore: number) => {
     clearTimers();
-    const emeraldReward = Math.max(10, finalScore * 5);
+    const isOneTable = filter.kind === 'single' && filter.n === 1;
+    const emeraldReward =
+      isOneTable || finalScore <= 0 ? 0 : finalScore * 5;
 
     // Fair diamond calculation: prevent farming x1 or repeating the same table endlessly
     const today = getTodayKey();
@@ -285,6 +293,7 @@ export const MultiplicationArena: React.FC<Props> = ({
     const prevKey = `${question.a}x${question.b}`;
     setQuestion(generateQuestion(filter, prevKey));
     setFeedback('idle');
+    setMissedCurrent(false);
     setShowVisualHint(false);
     setTyped('');
     setTimeout(() => inputRef.current?.focus(), 30);
@@ -298,25 +307,28 @@ export const MultiplicationArena: React.FC<Props> = ({
     )}`;
 
     if (val === question.answer) {
-      const nextScore = score + 1;
+      const gainedPoint = !missedCurrent;
+      const nextScore = gainedPoint ? score + 1 : score;
       const nextAnswered = answered + 1;
       scoreRef.current = nextScore;
       setScore(nextScore);
       setAnswered(nextAnswered);
-      setCombo((c) => c + 1);
+      if (gainedPoint) setCombo((c) => c + 1);
       setFeedback('correct');
       setShaking(false);
       setBurstKey((k) => k + 1);
-      if (combo >= 2) playCoin();
+      if (gainedPoint && combo >= 2) playCoin();
       else playCorrect();
 
-      setMastery((prev) => ({
-        ...prev,
-        mastered: {
-          ...prev.mastered,
-          [factKey]: Math.min(5, (prev.mastered[factKey] ?? 0) + 1),
-        },
-      }));
+      if (gainedPoint) {
+        setMastery((prev) => ({
+          ...prev,
+          mastered: {
+            ...prev.mastered,
+            [factKey]: Math.min(5, (prev.mastered[factKey] ?? 0) + 1),
+          },
+        }));
+      }
 
       clearTimers();
       nextTimerRef.current = window.setTimeout(
@@ -325,6 +337,7 @@ export const MultiplicationArena: React.FC<Props> = ({
       );
     } else {
       setCombo(0);
+      setMissedCurrent(true);
       setFeedback('wrong');
       setShowVisualHint(true);
       setShaking(true);
@@ -375,18 +388,20 @@ export const MultiplicationArena: React.FC<Props> = ({
         <p className="text-slate-300 text-lg">
           {mode === 'practice'
             ? lang === 'sv'
-              ? `Du klarade ${score} av 10 multiplikationer!`
-              : `You solved ${score} out of 10 multiplications!`
+              ? `Du klarade ${score} av 10 på första försöket!`
+              : `You solved ${score} out of 10 on the first try!`
             : lang === 'sv'
-            ? `Du hann med ${score} rätt på 60 sekunder! (Rekord: ${mastery.bestSpeedrun})`
-            : `You scored ${score} right in 60 seconds! (Best: ${mastery.bestSpeedrun})`}
+            ? `Du hann med ${score} rätt på ${speedrunSeconds} sekunder! (Rekord: ${mastery.bestSpeedrun})`
+            : `You scored ${score} right in ${speedrunSeconds} seconds! (Best: ${mastery.bestSpeedrun})`}
         </p>
 
         <div className="flex flex-wrap items-center justify-center gap-3">
-          <div className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 font-pixel text-lg font-bold">
-            <Gem className="w-5 h-5" /> +{earnedInRound}{' '}
-            {lang === 'sv' ? 'Smaragder' : 'Emeralds'}
-          </div>
+          {earnedInRound > 0 && (
+            <div className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 font-pixel text-lg font-bold">
+              <Gem className="w-5 h-5" /> +{earnedInRound}{' '}
+              {lang === 'sv' ? 'Smaragder' : 'Emeralds'}
+            </div>
+          )}
           {earnedDiamondsInRound > 0 && (
             <div className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-cyan-500/20 border border-cyan-400/50 text-cyan-200 font-pixel text-lg font-bold">
               💎 +{earnedDiamondsInRound}{' '}

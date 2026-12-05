@@ -42,14 +42,26 @@ interface Props {
   quest: Quest;
   lang: Lang;
   loadout: MentorLoadout;
+  hasSuperWings?: boolean;
+  alreadyCompleted?: boolean;
+  hasEmeraldMagnet?: boolean;
+  hasDiamondTurbo?: boolean;
   onExit: () => void;
-  onComplete: (questId: string, reward: number) => void;
+  onComplete: (
+    questId: string,
+    earnedEmeralds: number,
+    earnedDiamonds: number
+  ) => void;
 }
 
 export const QuestPlayer: React.FC<Props> = ({
   quest,
   lang,
   loadout,
+  hasSuperWings = false,
+  alreadyCompleted = false,
+  hasEmeraldMagnet = false,
+  hasDiamondTurbo = false,
   onExit,
   onComplete,
 }) => {
@@ -218,20 +230,35 @@ export const QuestPlayer: React.FC<Props> = ({
     }
   };
 
+  const earnedEmeralds = alreadyCompleted
+    ? 0
+    : quest.emeraldReward + (hasEmeraldMagnet ? 20 : 0);
+  const baseDiamonds = Math.round(quest.emeraldReward * 0.6);
+  const earnedDiamonds = alreadyCompleted
+    ? 0
+    : hasDiamondTurbo
+    ? Math.round(baseDiamonds * 1.25)
+    : baseDiamonds;
+
   const handleNext = () => {
     if (stepIdx < quest.steps.length - 1) {
       setStepIdx((i) => i + 1);
     } else {
       setFinished(true);
       playCelebrate();
-      onComplete(quest.id, quest.emeraldReward);
+      onComplete(quest.id, earnedEmeralds, earnedDiamonds);
     }
   };
 
   if (finished) {
     return (
       <div className="max-w-xl mx-auto mt-8 p-8 rounded-[28px] workbench-surface border border-emerald-400/40 text-center flex flex-col items-center gap-5">
-        <ProfessorVoxelAvatar mood="celebrate" size="lg" loadout={loadout} />
+        <ProfessorVoxelAvatar
+          mood="celebrate"
+          size="lg"
+          loadout={loadout}
+          hasSuperWings={hasSuperWings}
+        />
         <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-emerald-300 bg-emerald-500/15 border border-emerald-400/30 px-3 py-1 rounded-full">
           <Trophy className="w-3.5 h-3.5" />
           {quest.title[lang]}
@@ -240,12 +267,23 @@ export const QuestPlayer: React.FC<Props> = ({
           {UI_TEXT.questCompleteTitle[lang]}
         </h2>
         <p className="text-slate-300 max-w-md">
-          {UI_TEXT.questCompleteDesc[lang]}
+          {alreadyCompleted
+            ? lang === 'sv'
+              ? 'Bra övat! Du har redan klarat detta uppdrag — testa ett nytt uppdrag för fler smaragder och diamanter!'
+              : 'Great practice! You already completed this quest — try a new quest for more emeralds and diamonds!'
+            : UI_TEXT.questCompleteDesc[lang]}
         </p>
-        <div className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 font-pixel text-xl font-bold shadow-[0_0_24px_rgba(16,185,129,0.2)]">
-          <Gem className="w-5 h-5" /> +{quest.emeraldReward}{' '}
-          {UI_TEXT.emeralds[lang]}
-        </div>
+        {!alreadyCompleted && (
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <div className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 font-pixel text-lg font-bold shadow-[0_0_24px_rgba(16,185,129,0.2)]">
+              <Gem className="w-5 h-5" /> +{earnedEmeralds}{' '}
+              {UI_TEXT.emeralds[lang]}
+            </div>
+            <div className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-cyan-500/20 border border-cyan-400/50 text-cyan-200 font-pixel text-lg font-bold">
+              💎 +{earnedDiamonds} {lang === 'sv' ? 'Diamanter' : 'Diamonds'}
+            </div>
+          </div>
+        )}
         <button
           type="button"
           onClick={onExit}
@@ -307,7 +345,12 @@ export const QuestPlayer: React.FC<Props> = ({
           <div className="p-5 sm:p-6 rounded-[24px] quest-card border border-slate-800 flex flex-col gap-4">
             {/* Mentor Header */}
             <div className="flex items-center gap-3.5">
-              <ProfessorVoxelAvatar mood={mentorMood} size="md" loadout={loadout} />
+              <ProfessorVoxelAvatar
+                mood={mentorMood}
+                size="md"
+                loadout={loadout}
+                hasSuperWings={hasSuperWings}
+              />
               <div>
                 <div className="text-[11px] font-bold uppercase tracking-widest text-sky-300">
                   Professor Voxel • {quest.lgrTag[lang]}

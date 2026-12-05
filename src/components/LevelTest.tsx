@@ -24,19 +24,22 @@ import { playCelebrate, playTap } from '../utils/sounds';
 interface Props {
   lang: Lang;
   loadout: MentorLoadout;
-  onComplete: (result: PlacementResult) => void;
+  alreadyTaken?: boolean;
+  onComplete: (result: PlacementResult, bonusDiamonds: number) => void;
   onExit: () => void;
 }
 
 export const LevelTest: React.FC<Props> = ({
   lang,
   loadout,
+  alreadyTaken = false,
   onComplete,
   onExit,
 }) => {
   const [idx, setIdx] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [result, setResult] = useState<PlacementResult | null>(null);
+  const [earnedBonus, setEarnedBonus] = useState(0);
   const [burstKey, setBurstKey] = useState(0);
 
   const q = DIAGNOSTIC_QUESTIONS[idx];
@@ -50,10 +53,16 @@ export const LevelTest: React.FC<Props> = ({
       setIdx((i) => i + 1);
     } else {
       const placement = buildPlacementResult(nextAnswers);
+      const answeredCount = Object.values(nextAnswers).filter(
+        (v) => v !== 'skip'
+      ).length;
+      const bonus =
+        answeredCount < 4 ? 0 : alreadyTaken ? 5 : 25;
+      setEarnedBonus(bonus);
       setResult(placement);
       setBurstKey((k) => k + 1);
       playCelebrate();
-      onComplete(placement);
+      onComplete(placement, bonus);
     }
   };
 
@@ -90,10 +99,18 @@ export const LevelTest: React.FC<Props> = ({
               {lang === 'sv' ? 'Resultat' : 'Score'}: {result.score}/
               {result.total}
             </span>
-            <span className="px-4 py-1.5 rounded-full bg-cyan-500/20 border border-cyan-400/50 text-cyan-200 font-pixel text-xs font-bold inline-flex items-center gap-1.5">
-              <Diamond className="w-3.5 h-3.5 fill-cyan-300" /> +25{' '}
-              {lang === 'sv' ? 'Bonusdiamanter!' : 'Bonus Diamonds!'}
-            </span>
+            {earnedBonus > 0 ? (
+              <span className="px-4 py-1.5 rounded-full bg-cyan-500/20 border border-cyan-400/50 text-cyan-200 font-pixel text-xs font-bold inline-flex items-center gap-1.5">
+                <Diamond className="w-3.5 h-3.5 fill-cyan-300" /> +{earnedBonus}{' '}
+                {lang === 'sv' ? 'Bonusdiamanter!' : 'Bonus Diamonds!'}
+              </span>
+            ) : (
+              <span className="px-4 py-1.5 rounded-full bg-slate-800 border border-slate-700 text-slate-300 text-xs font-bold">
+                {lang === 'sv'
+                  ? 'Svara på minst 4 frågor för bonusdiamanter'
+                  : 'Answer at least 4 questions for bonus diamonds'}
+              </span>
+            )}
           </div>
 
           {/* Generated Path Roadmap */}
