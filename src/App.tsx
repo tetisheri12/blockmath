@@ -491,24 +491,24 @@ export function App() {
 
       {/* Minimal, uncluttered Top Navbar — safe for 390px phones & iPad portrait/landscape */}
       <header className="sticky top-0 z-30 backdrop-blur-xl bg-[#070d1d]/85 border-b border-slate-800/70 pt-[env(safe-area-inset-top)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]">
-        <div className="max-w-5xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2">
-          {/* Brand */}
+        <div className="max-w-5xl mx-auto px-3 sm:px-6 h-16 sm:h-[68px] flex items-center justify-between gap-2">
+          {/* Brand (44px+ iPad touch target) */}
           <button
             type="button"
             onClick={() => goHome('play')}
-            className="flex items-center gap-2 text-left group shrink-0"
+            className="min-h-[44px] py-1 pr-2 flex items-center gap-2 text-left group shrink-0"
           >
             <img
               src="./icon.svg"
               alt="Professor Voxel"
-              className="w-9 h-9 rounded-xl shadow-[0_0_16px_rgba(56,189,248,0.3)] group-hover:scale-105 transition-transform"
+              className="w-10 h-10 rounded-xl shadow-[0_0_16px_rgba(56,189,248,0.3)] group-hover:scale-105 transition-transform"
             />
             <span className="hidden sm:inline font-pixel font-bold text-lg text-white tracking-tight">
               {UI_TEXT.appName[lang]}
             </span>
           </button>
 
-          {/* Desktop / iPad Landscape Segmented Tabs (only on >= 1024px so 768px portrait never crowds!) */}
+          {/* Desktop / iPad Landscape Segmented Tabs (44px+ touch targets) */}
           {showTabBar && (
             <nav className="hidden lg:flex items-center gap-1 p-1 rounded-full bg-slate-900/90 border border-slate-800 shrink-0">
               {navItems.map((item) => {
@@ -518,10 +518,10 @@ export function App() {
                     key={item.id}
                     type="button"
                     onClick={() => setActiveTab(item.id)}
-                    className={`px-4 py-1.5 rounded-full text-xs font-bold inline-flex items-center gap-1.5 transition-all ${
+                    className={`min-h-[44px] px-4 py-2 rounded-full text-sm font-bold inline-flex items-center gap-1.5 transition-all ${
                       active
                         ? 'bg-white text-slate-950 shadow-sm'
-                        : 'text-slate-400 hover:text-white'
+                        : 'text-slate-300 hover:text-white'
                     }`}
                   >
                     {item.icon}
@@ -1008,14 +1008,14 @@ export function App() {
                   key={item.id}
                   type="button"
                   onClick={() => setActiveTab(item.id)}
-                  className={`flex flex-col items-center justify-center gap-1 py-1.5 rounded-2xl transition-all ${
+                  className={`min-h-[48px] flex flex-col items-center justify-center gap-1 py-1.5 rounded-2xl transition-all ${
                     active
                       ? 'text-emerald-300 bg-emerald-500/15'
-                      : 'text-slate-400 hover:text-slate-200'
+                      : 'text-slate-300 hover:text-slate-100'
                   }`}
                 >
                   {item.icon}
-                  <span className="text-[11px] font-bold">{item.label}</span>
+                  <span className="text-xs font-bold">{item.label}</span>
                 </button>
               );
             })}

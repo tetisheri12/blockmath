@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowLeft, Diamond, Gem, Zap } from 'lucide-react';
+import { ArrowLeft, Zap } from 'lucide-react';
 import { BiText, Lang } from '../types';
 import { MentorLoadout } from '../data/store';
 import { StoryPowerId } from '../data/storyPowers';
@@ -378,8 +378,8 @@ interface Props {
   lang: Lang;
   loadout: MentorLoadout;
   storyPowers?: StoryPowerId[];
-  emeralds: number;
-  diamonds: number;
+  emeralds?: number;
+  diamonds?: number;
   dailyChargePct?: number;
   progressText: string;
   subtitleText?: string;
@@ -396,8 +396,6 @@ export const RealmOpeningPage: React.FC<Props> = ({
   lang,
   loadout,
   storyPowers = [],
-  emeralds,
-  diamonds,
   dailyChargePct = 0,
   progressText,
   subtitleText,
@@ -552,31 +550,18 @@ export const RealmOpeningPage: React.FC<Props> = ({
 
       {/* Foreground Responsive Content Layer — sized to fit 1 full iPad landscape screen */}
       <div className="relative z-10 lg:min-h-[560px] xl:min-h-[620px] p-4 sm:p-6 lg:p-7 flex flex-col justify-between gap-4">
-        {/* Top Bar: D1 Tactile White Pills (Path Map + Gems + Daily Charge) */}
+        {/* Top Bar: Clean Path Back + Daily Charge (no duplicate currency counters!) */}
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5 sm:gap-3">
-            <button
-              type="button"
-              onClick={onBack}
-              className="min-h-[46px] px-4 sm:px-5 py-2 rounded-full bg-white hover:bg-slate-100 text-[#2a2233] border-[3px] border-[#2a2233] shadow-[0_5px_0_#2a2233] active:translate-y-[3px] active:shadow-[0_2px_0_#2a2233] font-bold text-sm sm:text-base inline-flex items-center gap-1.5 transition-all"
-            >
-              <ArrowLeft className="w-5 h-5" />
-              {lang === 'sv' ? 'Karta' : 'Path'}
-            </button>
+          <button
+            type="button"
+            onClick={onBack}
+            className="min-h-[46px] px-4 sm:px-5 py-2 rounded-full bg-white hover:bg-slate-100 text-[#2a2233] border-[3px] border-[#2a2233] shadow-[0_5px_0_#2a2233] active:translate-y-[3px] active:shadow-[0_2px_0_#2a2233] font-bold text-sm sm:text-base inline-flex items-center gap-1.5 transition-all"
+          >
+            <ArrowLeft className="w-5 h-5" />
+            {lang === 'sv' ? 'Karta' : 'Path'}
+          </button>
 
-            <div className="min-h-[46px] px-4 sm:px-5 py-2 rounded-full bg-white text-[#2a2233] border-[3px] border-[#2a2233] shadow-[0_5px_0_#2a2233] font-bold text-sm sm:text-base inline-flex items-center gap-3">
-              <span className="inline-flex items-center gap-1">
-                <Gem className="w-4 h-4 text-emerald-600" />
-                {emeralds}
-              </span>
-              <span className="inline-flex items-center gap-1">
-                <Diamond className="w-4 h-4 text-cyan-600 fill-cyan-300" />
-                {diamonds}
-              </span>
-            </div>
-          </div>
-
-          <div className="min-h-[46px] px-4 py-2 rounded-full bg-white text-[#2a2233] border-[3px] border-[#2a2233] shadow-[0_5px_0_#2a2233] font-bold text-sm inline-flex items-center gap-1.5">
+          <div className="min-h-[46px] px-4 py-2 rounded-full bg-white text-[#2a2233] border-[3px] border-[#2a2233] shadow-[0_5px_0_#2a2233] font-bold text-sm sm:text-base inline-flex items-center gap-1.5">
             <Zap className="w-4 h-4 text-amber-500 fill-amber-400" />
             {lang === 'sv' ? 'Laddning' : 'Charge'}: {dailyChargePct}%
           </div>
@@ -614,13 +599,13 @@ export const RealmOpeningPage: React.FC<Props> = ({
 
         {/* Middle Hero Grid: Landscape Voxel+Bubble (Left) + Title & Start CTA (Right / Full below on portrait) */}
         <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 items-center gap-6 py-1">
-          {/* Landscape Only (lg+): Frameless Professor Voxel standing right on the planet + Speech Bubble */}
-          <div className="hidden lg:flex lg:col-span-6 flex-col items-start justify-end pl-10 pt-10 gap-3">
-            <div className="ml-6 max-w-[270px] px-4 py-2.5 rounded-2xl rounded-bl-sm bg-white text-[#2a2233] border-[3px] border-[#2a2233] shadow-[0_5px_0_#2a2233] text-sm font-bold leading-snug">
+          {/* Landscape Only (lg+): Frameless Professor Voxel + Speech Bubble positioned cleanly clear of his head */}
+          <div className="hidden lg:flex lg:col-span-6 flex-col items-start justify-end pl-8 pt-2 gap-4">
+            <div className="ml-8 max-w-[290px] px-4 py-3 rounded-2xl rounded-bl-sm bg-white text-[#2a2233] border-[3px] border-[#2a2233] shadow-[0_5px_0_#2a2233] text-base font-bold leading-snug">
               {quoteText}
             </div>
             <div
-              className="scale-125 origin-bottom-left ml-4"
+              className="ml-6"
               style={{
                 filter:
                   'drop-shadow(3px 0 0 #2a2233) drop-shadow(-3px 0 0 #2a2233) drop-shadow(0 3px 0 #2a2233)',
@@ -657,13 +642,13 @@ export const RealmOpeningPage: React.FC<Props> = ({
               {cfg.ctaLabel[lang]}
             </button>
 
-            {/* High-contrast twilight pills so progress is always crystal clear */}
+            {/* Solid opaque high-contrast pills so progress is razor-sharp over any planet edge */}
             <div className="flex flex-col items-center gap-2 mt-1">
-              <div className="px-4 py-1.5 rounded-full bg-[#151a28]/92 border-2 border-[#2a2233] text-white text-sm sm:text-base font-bold shadow-sm">
+              <div className="px-5 py-2 rounded-full bg-[#0f1422] border-[2.5px] border-[#2a2233] text-white text-base font-bold shadow-[0_4px_0_#2a2233]">
                 {progressText}
               </div>
               {subtitleText && (
-                <div className="px-4 py-1 rounded-full bg-[#151a28]/88 border border-white/20 text-slate-100 text-xs sm:text-sm font-semibold max-w-sm">
+                <div className="px-5 py-1.5 rounded-full bg-[#0f1422] border-2 border-slate-600 text-slate-100 text-sm sm:text-base font-bold max-w-sm shadow-[0_3px_0_#2a2233]">
                   {subtitleText}
                 </div>
               )}

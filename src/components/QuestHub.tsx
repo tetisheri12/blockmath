@@ -498,12 +498,12 @@ export const QuestHub: React.FC<Props> = ({
                           {stop.title[lang]}
                         </span>
                         {stop.kind === 'mine' && (
-                          <span className="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-amber-500/25 border border-amber-400/60 text-amber-200">
+                          <span className="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-amber-500/25 border border-amber-400/60 text-amber-200">
                             ⛏ {lang === 'sv' ? 'NYCKELJAKT' : 'KEY DIG'}
                           </span>
                         )}
                         {isCurrent && (
-                          <span className="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-amber-400 text-slate-950">
+                          <span className="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950">
                             {lang === 'sv' ? 'HÄR ÄR DU' : 'HERE'}
                           </span>
                         )}
@@ -620,14 +620,14 @@ export const QuestHub: React.FC<Props> = ({
             </button>
           </div>
 
-          {/* Mobile Story & Skills Check links */}
+          {/* Mobile Story & Skills Check links (44px+ touch targets, 14px text) */}
           <div className="flex sm:hidden items-center justify-center gap-3 pt-1">
             <button
               type="button"
               onClick={storyCompleted ? onOpenEndingFilm : onOpenCinema}
-              className="min-h-[40px] px-4 py-2 rounded-full bg-slate-900 border border-slate-800 text-violet-300 text-xs font-bold inline-flex items-center gap-1.5"
+              className="min-h-[44px] px-4 py-2 rounded-full bg-slate-900 border border-slate-800 text-violet-300 text-sm font-bold inline-flex items-center gap-1.5"
             >
-              <Film className="w-3.5 h-3.5" />
+              <Film className="w-4 h-4" />
               {storyCompleted
                 ? lang === 'sv'
                   ? 'Slutfilm'
@@ -639,9 +639,9 @@ export const QuestHub: React.FC<Props> = ({
             <button
               type="button"
               onClick={onOpenLevelTest}
-              className="min-h-[40px] px-4 py-2 rounded-full bg-slate-900 border border-slate-800 text-sky-300 text-xs font-bold inline-flex items-center gap-1.5"
+              className="min-h-[44px] px-4 py-2 rounded-full bg-slate-900 border border-slate-800 text-sky-300 text-sm font-bold inline-flex items-center gap-1.5"
             >
-              <Target className="w-3.5 h-3.5" />
+              <Target className="w-4 h-4" />
               {lang === 'sv' ? 'Nivåtest' : 'Skills Check'}
             </button>
           </div>
