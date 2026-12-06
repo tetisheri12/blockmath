@@ -103,10 +103,11 @@ export const StoryCinema: React.FC<Props> = ({
             <button
               type="button"
               onClick={onClose}
-              className="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 flex items-center justify-center"
-              aria-label="Close cinema"
+              className="min-h-[40px] px-3.5 py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 hover:text-white text-xs font-bold inline-flex items-center gap-1"
+              aria-label={lang === 'sv' ? 'Hoppa över film' : 'Skip film'}
             >
-              <X className="w-4 h-4" />
+              {lang === 'sv' ? 'Hoppa över' : 'Skip'}
+              <X className="w-3.5 h-3.5" />
             </button>
           </div>
         </div>
@@ -116,88 +117,122 @@ export const StoryCinema: React.FC<Props> = ({
           key={scene.id}
           className="relative h-64 sm:h-80 w-full bg-gradient-to-b from-[#08122b] via-[#0b1636] to-[#070d1d] flex items-center justify-center overflow-hidden animate-slide-up"
         >
-          {/* SCENE 1: THE VOXELVERSE (Cosmic orbits + 4 glowing planets/islands) */}
+          {/* SCENE 1: THE VOXELVERSE (Professor Voxel with all 5 powers guarding the Beacon!) */}
           {scene.id === 'voxelverse' && (
-            <svg viewBox="0 0 640 300" className="w-full h-full">
-              <defs>
-                <radialGradient id="sunHalo" cx="50%" cy="50%" r="50%">
-                  <stop offset="0%" stopColor="#34d399" stopOpacity="0.65" />
-                  <stop offset="55%" stopColor="#38bdf8" stopOpacity="0.18" />
-                  <stop offset="100%" stopColor="#070d1d" stopOpacity="0" />
-                </radialGradient>
-              </defs>
-              {/* Concentric Kurzgesagt Cosmic Orbits */}
-              <circle cx="320" cy="150" r="135" fill="none" stroke="rgba(56,189,248,0.22)" strokeWidth="2" strokeDasharray="8 8" className="animate-dash" />
-              <circle cx="320" cy="150" r="95" fill="none" stroke="rgba(167,139,250,0.25)" strokeWidth="2" />
-              <circle cx="320" cy="150" r="65" fill="url(#sunHalo)" className="animate-beacon" />
+            <div className="relative w-full h-full flex items-center justify-center">
+              <svg viewBox="0 0 640 300" className="absolute inset-0 w-full h-full">
+                <defs>
+                  <radialGradient id="sunHalo" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stopColor="#34d399" stopOpacity="0.65" />
+                    <stop offset="55%" stopColor="#38bdf8" stopOpacity="0.18" />
+                    <stop offset="100%" stopColor="#070d1d" stopOpacity="0" />
+                  </radialGradient>
+                </defs>
+                <circle cx="400" cy="150" r="135" fill="none" stroke="rgba(56,189,248,0.22)" strokeWidth="2" strokeDasharray="8 8" className="animate-dash" />
+                <circle cx="400" cy="150" r="95" fill="none" stroke="rgba(167,139,250,0.25)" strokeWidth="2" />
+                <circle cx="400" cy="150" r="65" fill="url(#sunHalo)" className="animate-beacon" />
 
-              {/* Central Great Emerald Beacon */}
-              <g className="animate-float-slow">
-                <polygon points="320,92 354,150 320,208 286,150" fill="#10b981" stroke="#a7f3d0" strokeWidth="2.5" />
-                <polygon points="320,92 354,150 320,208" fill="#6ee7b7" fillOpacity="0.55" />
-              </g>
+                {/* Central Great Emerald Beacon */}
+                <g className="animate-float-slow">
+                  <polygon points="400,92 434,150 400,208 366,150" fill="#10b981" stroke="#a7f3d0" strokeWidth="2.5" />
+                  <polygon points="400,92 434,150 400,208" fill="#6ee7b7" fillOpacity="0.55" />
+                </g>
 
-              {/* 4 Orbiting Geometric Realm Worlds */}
-              <g className="animate-float-fast">
-                <circle cx="155" cy="105" r="28" fill="#059669" stroke="#6ee7b7" strokeWidth="3" />
-                <polygon points="155,86 167,108 143,108" fill="#a7f3d0" />
-              </g>
-              <g className="animate-float-mid">
-                <circle cx="490" cy="95" r="24" fill="#d97706" stroke="#fde68a" strokeWidth="3" />
-                <rect x="480" y="88" width="20" height="14" rx="2" fill="#fef3c7" />
-              </g>
-              <g className="animate-float-mid">
-                <circle cx="170" cy="220" r="22" fill="#0284c7" stroke="#7dd3fc" strokeWidth="3" />
-                <circle cx="170" cy="220" r="8" fill="#f43f5e" />
-              </g>
-              <g className="animate-float-fast">
-                <circle cx="475" cy="215" r="26" fill="#6d28d9" stroke="#c4b5fd" strokeWidth="3" />
-                <text x="475" y="221" textAnchor="middle" fill="#e9d5ff" fontSize="14" fontFamily="monospace" fontWeight="bold">{'</>'}</text>
-              </g>
+                {/* Orbiting Realm Worlds */}
+                <g className="animate-float-fast">
+                  <circle cx="530" cy="95" r="24" fill="#059669" stroke="#6ee7b7" strokeWidth="3" />
+                  <polygon points="530,78 541,98 519,98" fill="#a7f3d0" />
+                </g>
+                <g className="animate-float-mid">
+                  <circle cx="520" cy="215" r="24" fill="#6d28d9" stroke="#c4b5fd" strokeWidth="3" />
+                  <text x="520" y="220" textAnchor="middle" fill="#e9d5ff" fontSize="13" fontFamily="monospace" fontWeight="bold">{'</>'}</text>
+                </g>
 
-              {/* Twinkling Stars */}
-              <circle cx="90" cy="50" r="3" fill="#fde68a" className="animate-twinkle" />
-              <circle cx="560" cy="55" r="3.5" fill="#7dd3fc" className="animate-twinkle" style={{ animationDelay: '0.6s' }} />
-              <circle cx="80" cy="250" r="2.5" fill="#a5b4fc" className="animate-twinkle" style={{ animationDelay: '1.2s' }} />
-              <circle cx="570" cy="255" r="3" fill="#6ee7b7" className="animate-twinkle" style={{ animationDelay: '1.7s' }} />
-            </svg>
+                <circle cx="90" cy="50" r="3" fill="#fde68a" className="animate-twinkle" />
+                <circle cx="560" cy="55" r="3.5" fill="#7dd3fc" className="animate-twinkle" style={{ animationDelay: '0.6s' }} />
+                <circle cx="80" cy="250" r="2.5" fill="#a5b4fc" className="animate-twinkle" style={{ animationDelay: '1.2s' }} />
+              </svg>
+
+              {/* Professor Voxel narrating right from Scene 1! */}
+              <div className="relative z-10 flex items-center gap-3 mr-auto pl-6 sm:pl-14">
+                <div
+                  style={{
+                    filter:
+                      'drop-shadow(2px 0 0 #0f172a) drop-shadow(-2px 0 0 #0f172a) drop-shadow(0 2px 0 #0f172a)',
+                  }}
+                >
+                  <ProfessorVoxelAvatar
+                    frameless
+                    mood="happy"
+                    size="xl"
+                    loadout={loadout}
+                    storyPowers={[
+                      'builder-shield',
+                      'balance-beam',
+                      'redstone-spark',
+                      'loop-breaker',
+                      'scale-lens',
+                    ]}
+                  />
+                </div>
+                <div className="hidden sm:block max-w-[190px] px-3.5 py-2.5 rounded-2xl rounded-bl-sm bg-white text-[#2a2233] border-[2.5px] border-[#2a2233] shadow-[0_4px_0_#2a2233] text-xs font-bold leading-snug">
+                  {lang === 'sv'
+                    ? 'Välkommen! Det här är vår Smaragdfyr!'
+                    : 'Welcome! This is our Great Emerald Beacon!'}
+                </div>
+              </div>
+            </div>
           )}
 
-          {/* SCENE 2: THE GLITCH STORM */}
+          {/* SCENE 2: THE GLITCH STORM (Professor loses his 5 powers!) */}
           {scene.id === 'glitch' && (
-            <svg viewBox="0 0 640 300" className="w-full h-full">
-              <defs>
-                <radialGradient id="glitchCore" cx="50%" cy="50%" r="50%">
-                  <stop offset="0%" stopColor="#f43f5e" stopOpacity="0.65" />
-                  <stop offset="55%" stopColor="#7c3aed" stopOpacity="0.28" />
-                  <stop offset="100%" stopColor="#070d1d" stopOpacity="0" />
-                </radialGradient>
-              </defs>
-              <circle cx="320" cy="150" r="130" fill="url(#glitchCore)" className="animate-beacon" />
-              {/* Jagged Glitch Rings */}
-              <circle cx="320" cy="150" r="110" fill="none" stroke="#fb7185" strokeWidth="3" strokeDasharray="16 10" className="animate-dash" />
-              <circle cx="320" cy="150" r="74" fill="none" stroke="#c084fc" strokeWidth="2.5" strokeDasharray="10 12" className="animate-dash" />
+            <div className="relative w-full h-full flex items-center justify-center">
+              <svg viewBox="0 0 640 300" className="absolute inset-0 w-full h-full">
+                <defs>
+                  <radialGradient id="glitchCore" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stopColor="#f43f5e" stopOpacity="0.65" />
+                    <stop offset="55%" stopColor="#7c3aed" stopOpacity="0.28" />
+                    <stop offset="100%" stopColor="#070d1d" stopOpacity="0" />
+                  </radialGradient>
+                </defs>
+                <circle cx="400" cy="150" r="130" fill="url(#glitchCore)" className="animate-beacon" />
+                <circle cx="400" cy="150" r="110" fill="none" stroke="#fb7185" strokeWidth="3" strokeDasharray="16 10" className="animate-dash" />
+                <circle cx="400" cy="150" r="74" fill="none" stroke="#c084fc" strokeWidth="2.5" strokeDasharray="10 12" className="animate-dash" />
 
-              {/* Shattered Crystal Shards flying outward */}
-              <g className="animate-float-fast">
-                <polygon points="210,80 226,95 210,115 196,95" fill="#34d399" stroke="#a7f3d0" strokeWidth="1.5" />
-              </g>
-              <g className="animate-float-mid">
-                <polygon points="435,75 450,92 435,112 420,92" fill="#38bdf8" stroke="#bae6fd" strokeWidth="1.5" />
-              </g>
-              <g className="animate-float-slow">
-                <polygon points="185,205 202,220 185,238 170,220" fill="#fbbf24" stroke="#fef3c7" strokeWidth="1.5" />
-              </g>
-              <g className="animate-float-fast">
-                <polygon points="455,200 472,216 455,236 440,216" fill="#c084fc" stroke="#f3e8ff" strokeWidth="1.5" />
-              </g>
+                <g className="animate-float-fast">
+                  <polygon points="290,80 306,95 290,115 276,95" fill="#34d399" stroke="#a7f3d0" strokeWidth="1.5" />
+                </g>
+                <g className="animate-float-mid">
+                  <polygon points="515,75 530,92 515,112 500,92" fill="#38bdf8" stroke="#bae6fd" strokeWidth="1.5" />
+                </g>
+                <g className="animate-float-slow">
+                  <polygon points="275,205 292,220 275,238 260,220" fill="#fbbf24" stroke="#fef3c7" strokeWidth="1.5" />
+                </g>
+                <g className="animate-float-fast">
+                  <polygon points="525,200 542,216 525,236 510,216" fill="#c084fc" stroke="#f3e8ff" strokeWidth="1.5" />
+                </g>
 
-              {/* Center Glitch Cubes */}
-              <g className="animate-shake">
-                <rect x="292" y="122" width="56" height="56" rx="10" fill="#1e1b4b" stroke="#f43f5e" strokeWidth="3.5" />
-                <text x="320" y="159" textAnchor="middle" fill="#fda4af" fontSize="28" fontFamily="monospace" fontWeight="bold">?!</text>
-              </g>
-            </svg>
+                <g className="animate-shake">
+                  <rect x="372" y="122" width="56" height="56" rx="10" fill="#1e1b4b" stroke="#f43f5e" strokeWidth="3.5" />
+                  <text x="400" y="159" textAnchor="middle" fill="#fda4af" fontSize="28" fontFamily="monospace" fontWeight="bold">?!</text>
+                </g>
+              </svg>
+
+              <div className="relative z-10 flex items-center gap-3 mr-auto pl-6 sm:pl-14">
+                <ProfessorVoxelAvatar
+                  frameless
+                  mood="thinking"
+                  size="lg"
+                  loadout={loadout}
+                  storyPowers={[]}
+                />
+                <div className="hidden sm:block max-w-[180px] px-3.5 py-2 rounded-2xl rounded-bl-sm bg-white text-[#2a2233] border-[2.5px] border-[#2a2233] shadow-[0_4px_0_#2a2233] text-xs font-bold leading-snug">
+                  {lang === 'sv'
+                    ? 'Åh nej! Mina 5 krafter är borta!'
+                    : 'Oh no! My 5 powers are gone!'}
+                </div>
+              </div>
+            </div>
           )}
 
           {/* SCENE 3: PROFESSOR VOXEL CALLS YOU */}

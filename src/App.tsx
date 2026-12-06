@@ -93,6 +93,8 @@ interface ProgressState {
   dailyMissionDate?: string;
   dailyChargeDate?: string;
   dailyChargePct?: number;
+  dailyChargeBonusDate?: string;
+  hasSeenIntroFilm?: boolean;
   completedIds: string[];
   ownedItems: string[];
   unlockedPowers: PowerId[];
@@ -171,6 +173,8 @@ function loadProgress(): ProgressState {
         dailyChargeDate: parsed.dailyChargeDate,
         dailyChargePct:
           typeof parsed.dailyChargePct === 'number' ? parsed.dailyChargePct : 0,
+        dailyChargeBonusDate: parsed.dailyChargeBonusDate,
+        hasSeenIntroFilm: Boolean(parsed.hasSeenIntroFilm),
         completedIds: parsed.completedIds ?? [],
         ownedItems: parsed.ownedItems ?? DEFAULT_OWNED,
         unlockedPowers: parsed.unlockedPowers ?? [],
@@ -343,10 +347,18 @@ export function App() {
     const today = getLocalTodayKey();
     setProgress((prev) => {
       const current = prev.dailyChargeDate === today ? prev.dailyChargePct ?? 0 : 0;
+      const nextCharge = Math.min(100, current + amount);
+      const awardFullBonus =
+        nextCharge >= 100 && prev.dailyChargeBonusDate !== today;
       return {
         ...prev,
+        emeralds: awardFullBonus ? prev.emeralds + 25 : prev.emeralds,
+        diamonds: awardFullBonus ? prev.diamonds + 15 : prev.diamonds,
         dailyChargeDate: today,
-        dailyChargePct: Math.min(100, current + amount),
+        dailyChargePct: nextCharge,
+        dailyChargeBonusDate: awardFullBonus
+          ? today
+          : prev.dailyChargeBonusDate,
       };
     });
   };
@@ -660,15 +672,21 @@ export function App() {
                 );
                 const curCharge =
                   prev.dailyChargeDate === today ? prev.dailyChargePct ?? 0 : 0;
+                const nextCharge = Math.min(100, curCharge + 50);
+                const awardFullBonus =
+                  nextCharge >= 100 && prev.dailyChargeBonusDate !== today;
                 return {
                   ...prev,
-                  emeralds: prev.emeralds + em,
-                  diamonds: prev.diamonds + dia,
+                  emeralds: prev.emeralds + em + (awardFullBonus ? 25 : 0),
+                  diamonds: prev.diamonds + dia + (awardFullBonus ? 15 : 0),
                   streak: dayStreak.streak,
                   lastActiveDate: dayStreak.lastActiveDate,
                   dailyMissionDate: today,
                   dailyChargeDate: today,
-                  dailyChargePct: Math.min(100, curCharge + 50),
+                  dailyChargePct: nextCharge,
+                  dailyChargeBonusDate: awardFullBonus
+                    ? today
+                    : prev.dailyChargeBonusDate,
                 };
               });
             }}
@@ -812,6 +830,15 @@ export function App() {
                 };
               });
             }}
+            onStoryContinue={() => {
+              const latestMineUnits = getClearedEquationMineUnits();
+              const latestEval = evaluateStoryPath(
+                progress.completedIds,
+                latestMineUnits,
+                Boolean(progress.storyCompleted)
+              );
+              openStopOpeningPage(latestEval.currentStop);
+            }}
             onExit={() => goHome('play', true)}
           />
         ) : overlay === 'power-restore' && pendingPowerScene ? (
@@ -858,11 +885,18 @@ export function App() {
             loadout={progress.loadout}
             storyPowers={earnedStoryPowers}
             onClose={() => {
-              if (overlay === 'cinema' && !progress.placement) {
-                setOverlay('leveltest');
-              } else {
-                goHome('play', true);
+              if (overlay === 'cinema') {
+                setProgress((prev) => ({
+                  ...prev,
+                  hasOnboarded: true,
+                  hasSeenIntroFilm: true,
+                }));
+                if (!progress.placement && !progress.hasSeenIntroFilm) {
+                  setOverlay('leveltest');
+                  return;
+                }
               }
+              goHome('play', true);
             }}
           />
         ) : activeQuest ? (

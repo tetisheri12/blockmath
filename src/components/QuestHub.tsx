@@ -477,11 +477,15 @@ export const QuestHub: React.FC<Props> = ({
                           ? 'bg-emerald-500 text-slate-950'
                           : isCurrent
                           ? 'bg-amber-400 text-slate-950'
+                          : stop.kind === 'mine'
+                          ? 'bg-amber-500/20 border border-amber-400/50 text-amber-300'
                           : 'bg-slate-800 text-slate-500'
                       }`}
                     >
                       {isDone ? (
                         '✓'
+                      ) : stop.kind === 'mine' ? (
+                        <Pickaxe className="w-4 h-4" />
                       ) : isLocked ? (
                         <Lock className="w-4 h-4" />
                       ) : (
@@ -493,6 +497,11 @@ export const QuestHub: React.FC<Props> = ({
                         <span className="text-sm sm:text-base font-bold text-white truncate">
                           {stop.title[lang]}
                         </span>
+                        {stop.kind === 'mine' && (
+                          <span className="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-amber-500/25 border border-amber-400/60 text-amber-200">
+                            ⛏ {lang === 'sv' ? 'NYCKELJAKT' : 'KEY DIG'}
+                          </span>
+                        )}
                         {isCurrent && (
                           <span className="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-amber-400 text-slate-950">
                             {lang === 'sv' ? 'HÄR ÄR DU' : 'HERE'}
@@ -517,43 +526,56 @@ export const QuestHub: React.FC<Props> = ({
           </div>
         </div>
 
-        {/* COMPACT SIDE PATHS: Daily Power Charge (Daily Mission + Tables) & Extra Mine */}
-        <div className="flex flex-col gap-2.5">
-          <div className="flex items-center justify-between px-1">
-            <h3 className="text-xs font-bold uppercase tracking-widest text-slate-400">
-              {lang === 'sv'
-                ? 'Sidostigar & Daglig kraftladdning'
-                : 'Side Paths & Daily Power Charge'}
-            </h3>
-            <span className="text-xs font-bold text-amber-300 inline-flex items-center gap-1">
-              <Zap className="w-3.5 h-3.5 fill-amber-400" />
+        {/* DAILY POWER CHARGE & SIDE PATHS (Clear, prominent & explains the 100% reward!) */}
+        <div className="p-5 rounded-3xl quest-card border border-amber-400/30 flex flex-col gap-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 className="font-pixel text-base sm:text-lg font-extrabold text-white inline-flex items-center gap-2">
+                <Zap className="w-5 h-5 text-amber-400 fill-amber-400" />
+                {lang === 'sv'
+                  ? 'Daglig kraftladdning'
+                  : 'Daily Power Charge'}
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-300 mt-0.5">
+                {dailyChargePct >= 100
+                  ? lang === 'sv'
+                    ? '✓ Fulladdad idag! Du fick +25 💚 och +15 💎 i bonus.'
+                    : '✓ Fully charged today! You earned +25 💚 and +15 💎 bonus.'
+                  : lang === 'sv'
+                  ? 'Nå 100% idag med Dagens Uppdrag & Tabellträning för +25 💚 +15 💎 i bonus!'
+                  : 'Reach 100% today with Daily Mission & Tables for a +25 💚 +15 💎 bonus!'}
+              </p>
+            </div>
+            <span className="px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/50 text-sm font-pixel font-extrabold text-amber-200">
               {dailyChargePct}%
             </span>
           </div>
 
-          <div className="w-full h-2.5 rounded-full bg-slate-900 border border-slate-800 overflow-hidden">
+          <div className="w-full h-3 rounded-full bg-slate-900 border border-slate-700 overflow-hidden">
             <div
               className="h-full bg-gradient-to-r from-amber-400 via-emerald-400 to-cyan-400 transition-all duration-500"
               style={{ width: `${Math.min(100, dailyChargePct)}%` }}
             />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <button
               type="button"
               onClick={onOpenDailyMission}
-              className="min-h-[56px] p-3.5 rounded-2xl quest-card border border-slate-800 hover:border-violet-400/50 text-left flex items-center gap-3 transition-colors"
+              className="voxel-btn min-h-[68px] p-4 rounded-2xl bg-violet-500/15 hover:bg-violet-500/25 border border-violet-400/45 text-left flex items-center gap-3 transition-colors"
             >
-              <Zap className="w-5 h-5 text-violet-300 shrink-0" />
+              <div className="w-10 h-10 rounded-xl bg-violet-500/25 text-violet-200 flex items-center justify-center shrink-0">
+                <Zap className="w-5 h-5" />
+              </div>
               <div className="min-w-0">
-                <div className="text-sm font-bold text-white truncate">
+                <div className="text-sm sm:text-base font-bold text-white truncate">
                   {lang === 'sv' ? 'Dagens Uppdrag' : 'Daily Mission'}
                 </div>
-                <div className="text-xs text-slate-400 truncate">
+                <div className="text-xs font-semibold text-violet-200 truncate">
                   {dailyDoneToday
                     ? lang === 'sv'
-                      ? '✓ Laddad idag'
-                      : '✓ Charged today'
+                      ? '✓ Klar idag'
+                      : '✓ Done today'
                     : lang === 'sv'
                     ? '+50% laddning'
                     : '+50% charge'}
@@ -564,14 +586,16 @@ export const QuestHub: React.FC<Props> = ({
             <button
               type="button"
               onClick={onOpenMultArena}
-              className="min-h-[56px] p-3.5 rounded-2xl quest-card border border-slate-800 hover:border-amber-400/50 text-left flex items-center gap-3 transition-colors"
+              className="voxel-btn min-h-[68px] p-4 rounded-2xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/45 text-left flex items-center gap-3 transition-colors"
             >
-              <Swords className="w-5 h-5 text-amber-300 shrink-0" />
+              <div className="w-10 h-10 rounded-xl bg-amber-500/25 text-amber-200 flex items-center justify-center shrink-0">
+                <Swords className="w-5 h-5" />
+              </div>
               <div className="min-w-0">
-                <div className="text-sm font-bold text-white truncate">
+                <div className="text-sm sm:text-base font-bold text-white truncate">
                   {lang === 'sv' ? 'Tabellträning' : 'Tables Training'}
                 </div>
-                <div className="text-xs text-slate-400 truncate">
+                <div className="text-xs font-semibold text-amber-200 truncate">
                   {lang === 'sv' ? '+50% laddning' : '+50% charge'}
                 </div>
               </div>
@@ -580,14 +604,16 @@ export const QuestHub: React.FC<Props> = ({
             <button
               type="button"
               onClick={onOpenEquationMine}
-              className="min-h-[56px] p-3.5 rounded-2xl quest-card border border-slate-800 hover:border-cyan-400/50 text-left flex items-center gap-3 transition-colors"
+              className="voxel-btn min-h-[68px] p-4 rounded-2xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/45 text-left flex items-center gap-3 transition-colors"
             >
-              <Pickaxe className="w-5 h-5 text-cyan-300 shrink-0" />
+              <div className="w-10 h-10 rounded-xl bg-cyan-500/25 text-cyan-200 flex items-center justify-center shrink-0">
+                <Pickaxe className="w-5 h-5" />
+              </div>
               <div className="min-w-0">
-                <div className="text-sm font-bold text-white truncate">
+                <div className="text-sm sm:text-base font-bold text-white truncate">
                   {lang === 'sv' ? 'Extra Gruva (5–7)' : 'Extra Mine (5–7)'}
                 </div>
-                <div className="text-xs text-slate-400 truncate">
+                <div className="text-xs font-semibold text-cyan-200 truncate">
                   {lang === 'sv' ? '& Djupgruvan' : '& Deep Mine'}
                 </div>
               </div>

@@ -107,6 +107,7 @@ interface Props {
   hasEmeraldMagnet?: boolean;
   hasDiamondTurbo?: boolean;
   onEarnRewards: (emeralds: number, diamonds: number) => void;
+  onStoryContinue?: () => void;
   onExit: () => void;
 }
 
@@ -115,6 +116,7 @@ export const EquationMine: React.FC<Props> = ({
   hasEmeraldMagnet = false,
   hasDiamondTurbo = false,
   onEarnRewards,
+  onStoryContinue,
   onExit,
 }) => {
   const [pathState, setPathState] = useState<PathProgress>(loadPathProgress);
@@ -911,6 +913,22 @@ export const EquationMine: React.FC<Props> = ({
               >
                 {lang === 'sv' ? 'Gruvkarta' : 'Mine Map'}
               </button>
+              {onStoryContinue &&
+                (resultSummary.unitId === 2 || resultSummary.unitId === 4) && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      clearEquationMineSession();
+                      onStoryContinue();
+                    }}
+                    className="voxel-btn min-h-[48px] px-6 py-2.5 rounded-full bg-[#c3b2ff] text-[#2a2233] border-[2.5px] border-[#2a2233] shadow-[0_4px_0_#2a2233] font-bold text-base inline-flex items-center gap-2"
+                  >
+                    {lang === 'sv'
+                      ? 'Nyckeldel hittad! Nästa stopp'
+                      : 'Key Piece Found! Next Story Stop'}
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                )}
               {nextUnit ? (
                 <button
                   type="button"
