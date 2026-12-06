@@ -1157,6 +1157,168 @@ function genLengthAndWeightUnits(): GeneratedQuestion {
   };
 }
 
+// --- MODERN CODING: FIND THE BUG / PRECISE SPEC / DOES CODE MATCH TASK? ---
+function genCodeReviewOrBug(): GeneratedQuestion {
+  const mode = pick(['off-by-one', 'edge-case', 'vague-spec'] as const);
+
+  if (mode === 'off-by-one') {
+    const target = randInt(4, 8);
+    const choices = shuffle([
+      {
+        id: 'fix-le',
+        label: {
+          sv: `Ändra i < ${target} till i <= ${target}`,
+          en: `Change i < ${target} to i <= ${target}`,
+        },
+      },
+      {
+        id: 'wrong-1',
+        label: {
+          sv: `Ändra i = 1 till i = 2`,
+          en: `Change i = 1 to i = 2`,
+        },
+      },
+      {
+        id: 'wrong-2',
+        label: {
+          sv: `Ta bort i++ ur loopen`,
+          en: `Remove i++ from the loop`,
+        },
+      },
+      {
+        id: 'wrong-3',
+        label: {
+          sv: `Koden bygger redan ${target} block`,
+          en: `The code already builds ${target} blocks`,
+        },
+      },
+    ]);
+    return {
+      id: `bug-obo-${Date.now()}-${Math.random()}`,
+      category: 'new-topic',
+      topicTag: { sv: 'Hitta buggen', en: 'Find the Bug' },
+      prompt: {
+        sv: `Uppgift: placera ${target} facklor. Koden kör: for (i = 1; i < ${target}; i++) placeTorch(); — men bara ${target - 1} facklor sätts ut! Hur fixar du buggen?`,
+        en: `Task: place ${target} torches. Code runs: for (i = 1; i < ${target}; i++) placeTorch(); — but only ${target - 1} torches are placed! How do you fix the bug?`,
+      },
+      hint: {
+        sv: `När i når ${target} blir i < ${target} falskt. Använd <= istället för <!`,
+        en: `When i reaches ${target}, i < ${target} is false. Use <= instead of <!`,
+      },
+      explanation: {
+        sv: `Med i <= ${target} körs loopen för 1, 2, ..., ${target} — exakt ${target} gånger!`,
+        en: `With i <= ${target}, the loop runs for 1, 2, ..., ${target} — exactly ${target} times!`,
+      },
+      choices,
+      correctId: 'fix-le',
+    };
+  }
+
+  if (mode === 'edge-case') {
+    const limit = pick([10, 15, 20, 50]);
+    const choices = shuffle([
+      {
+        id: 'fails-exact',
+        label: {
+          sv: `Nej — den missar när poängen är exakt ${limit} (borde vara >= ${limit})`,
+          en: `No — it fails when score is exactly ${limit} (should be >= ${limit})`,
+        },
+      },
+      {
+        id: 'works',
+        label: {
+          sv: `Ja, den stämmer för alla poäng`,
+          en: `Yes, it matches for every score`,
+        },
+      },
+      {
+        id: 'fails-high',
+        label: {
+          sv: `Nej — den missar poäng över ${limit + 10}`,
+          en: `No — it fails for scores above ${limit + 10}`,
+        },
+      },
+      {
+        id: 'fails-zero',
+        label: {
+          sv: `Nej — den ger pris till 0 poäng`,
+          en: `No — it gives a prize at 0 points`,
+        },
+      },
+    ]);
+    return {
+      id: `review-edge-${Date.now()}-${Math.random()}`,
+      category: 'new-topic',
+      topicTag: { sv: 'Kodgranskning', en: 'Code Review' },
+      prompt: {
+        sv: `Uppgift: "Öppna porten om spelaren har ${limit} ELLER FLER poäng." Koden säger: if (points > ${limit}) openGate(); — gör koden vad uppgiften säger?`,
+        en: `Task: "Open the gate if the player has ${limit} OR MORE points." The code says: if (points > ${limit}) openGate(); — does it match the task?`,
+      },
+      hint: {
+        sv: `Testa gränsfallet: vad händer om points = ${limit}?`,
+        en: `Test the edge case: what happens when points = ${limit}?`,
+      },
+      explanation: {
+        sv: `Vid exakt ${limit} poäng är ${limit} > ${limit} falskt! Rätt kod är points >= ${limit}.`,
+        en: `At exactly ${limit} points, ${limit} > ${limit} is false! The right condition is points >= ${limit}.`,
+      },
+      choices,
+      correctId: 'fails-exact',
+    };
+  }
+
+  // vague-spec
+  const choices = shuffle([
+    {
+      id: 'precise',
+      label: {
+        sv: 'Placera 1 fackla var 4:e block längs norra väggen, 2 block över golvet.',
+        en: 'Place 1 torch every 4 blocks along the north wall, 2 blocks above the floor.',
+      },
+    },
+    {
+      id: 'vague-a',
+      label: {
+        sv: 'Sätt facklor så att det blir lagom ljust.',
+        en: 'Put torches so it looks bright enough.',
+      },
+    },
+    {
+      id: 'vague-b',
+      label: {
+        sv: 'Placera några facklor nära väggen snabbt.',
+        en: 'Place a few torches near the wall quickly.',
+      },
+    },
+    {
+      id: 'vague-c',
+      label: {
+        sv: 'Gör rummet fint med ljus.',
+        en: 'Make the room nice with lights.',
+      },
+    },
+  ]);
+  return {
+    id: `spec-${Date.now()}-${Math.random()}`,
+    category: 'new-topic',
+    topicTag: { sv: 'Exakt instruktion', en: 'Precise Spec' },
+    prompt: {
+      sv: `Du sa "gör rummet ljust" och boten satte 40 facklor mitt på golvet! Vilken instruktion beskriver uppgiften EXAKT?`,
+      en: `You told the bot "make the room bright" and it put 40 torches in the middle of the floor! Which instruction describes the task PRECISELY?`,
+    },
+    hint: {
+      sv: 'En exakt specifikation anger antal, avstånd, vilken vägg och exakt höjd!',
+      en: 'A precise spec names exact count, spacing, which wall, and exact height!',
+    },
+    explanation: {
+      sv: 'Tydliga mått (var 4:e block, norra väggen, 2 block upp) gör att boten inte behöver gissa!',
+      en: 'Exact numbers (every 4 blocks, north wall, 2 blocks high) leave zero room for the bot to guess wrong!',
+    },
+    choices,
+    correctId: 'precise',
+  };
+}
+
 // --- BOSS WORD PROBLEM (Q8) ---
 function genBossWordProblem(level: 1 | 2 | 3): GeneratedQuestion {
   const items = randInt(3, level === 1 ? 4 : 6);
@@ -1220,6 +1382,7 @@ export function generateDailyMission(level: 1 | 2 | 3): GeneratedQuestion[] {
     () => genLineAndPieCharts(),
     () => genModeOnly(),
     () => genLengthAndWeightUnits(),
+    () => genCodeReviewOrBug(),
   ]);
 
   return [

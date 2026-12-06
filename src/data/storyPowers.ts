@@ -103,7 +103,7 @@ export const STORY_POWERS: StoryPowerDef[] = [
     id: 'loop-breaker',
     realmId: 'codelab',
     realmName: { sv: 'Rike 4: Kodlabbet', en: 'Realm 4: Code Lab' },
-    questIds: ['agent-coder', 'if-else-crafter', 'variable-lab'],
+    questIds: ['agent-coder', 'if-else-crafter', 'variable-lab', 'bug-hunter-spec'],
     name: { sv: 'Loop-brytaren', en: 'Loop Breaker' },
     shortName: { sv: 'Loop', en: 'Breaker' },
     color: '#38bdf8',

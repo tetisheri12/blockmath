@@ -3403,4 +3403,240 @@ export const QUESTS: Quest[] = [
       },
     ],
   },
+  {
+    id: 'bug-hunter-spec',
+    theme: 'violet',
+    icon: 'terminal',
+    title: {
+      sv: 'Buggsökaren: Hitta buggen & Beskriv exakt',
+      en: 'Bug Hunter: Find the Bug & Spec Precisely',
+    },
+    subtitle: {
+      sv: 'Granska kod som nästan är rätt, fixa otydliga bot-instruktioner och avgör om koden verkligen gör vad uppgiften säger!',
+      en: 'Spot bugs in almost-right code, fix vague bot instructions, and check if code truly matches the task!',
+    },
+    lgrTag: { sv: 'Kodgranskning & Felsökning • Åk 5–6', en: 'Debugging & Specs • Grade 5–6' },
+    codingBridge: { sv: 'Felsökning, specifikation & granskning', en: 'Debugging, specs & code review' },
+    vocab: [
+      { sv: 'Bugg (fel i kod)', en: 'Bug' },
+      { sv: 'Gränsfall', en: 'Edge case' },
+      { sv: 'Exakt instruktion', en: 'Precise specification' },
+    ],
+    emeraldReward: 75,
+    steps: [
+      {
+        id: 'bh-1',
+        type: 'code-logic',
+        title: {
+          sv: 'Hitta buggen: Koden är nästan rätt!',
+          en: 'Find the Bug: The Code Is Almost Right!',
+        },
+        prompt: {
+          sv: 'Uppgift: Bygg en bro som är EXAKT 5 block lång. Koden nedan körs utan felmeddelande — men bron blir bara 4 block lång! Var är buggen?',
+          en: 'Task: Build a bridge that is EXACTLY 5 blocks long. The code below runs without crashing — but builds only 4 blocks! Where is the bug?',
+        },
+        hint: {
+          sv: 'Räkna värdena på i: i = 1, 2, 3, 4. När i blir 5 är `i < 5` FALSKT så loopen slutar för tidigt!',
+          en: 'Count the values of i: i = 1, 2, 3, 4. When i reaches 5, `i < 5` is FALSE so the loop stops one step early!',
+        },
+        insight: {
+          sv: 'Klassisk "off-by-one"-bugg! `i < 5` stannar vid 4. Ändra till `i <= 5` (eller starta på `i = 0`) så byggs alla 5 block!',
+          en: 'Classic off-by-one bug! `i < 5` stops at 4. Changing it to `i <= 5` (or starting at `i = 0`) builds all 5 blocks!',
+        },
+        conceptCard: {
+          title: { sv: 'Tänk som en buggjägare', en: 'Think Like a Bug Hunter' },
+          bullets: [
+            {
+              sv: 'Kod som körs utan krasch kan ändå göra fel sak — räkna alltid första och sista steget!',
+              en: 'Code that runs without crashing can still be wrong — always check the first and last step!',
+            },
+          ],
+        },
+        codeLines: [
+          '// Goal: place 5 bridge blocks',
+          'for (let i = 1; i < 5; i++) {',
+          '  placeBlock("oak");',
+          '  moveForward();',
+          '}',
+        ],
+        questionLabel: { sv: 'Vad fixar buggen?', en: 'What fixes the bug?' },
+        choices: [
+          { id: 'le5', label: { sv: 'Ändra `i < 5` till `i <= 5`', en: 'Change `i < 5` to `i <= 5`' } },
+          { id: 'oak', label: { sv: 'Ändra `"oak"` till `"stone"`', en: 'Change `"oak"` to `"stone"`' } },
+          { id: 'i2', label: { sv: 'Starta på `i = 2` istället', en: 'Start at `i = 2` instead' } },
+          { id: 'no-bug', label: { sv: 'Ingen bugg — den bygger redan 5 block', en: 'No bug — it already builds 5 blocks' } },
+        ],
+        correctChoiceId: 'le5',
+      },
+      {
+        id: 'bh-2',
+        type: 'code-logic',
+        title: {
+          sv: 'Beskriv exakt: Fixa den otydliga instruktionen!',
+          en: 'Describe Precisely: Fix the Vague Instruction!',
+        },
+        prompt: {
+          sv: 'Du sa till Kodroboten: "Sätt upp 4 staket nära fåret." Roboten satte alla 4 staket på en rak rad och fåret sprang iväg! Vilken instruktion är TILLRÄCKLIGT EXAKT?',
+          en: 'You told the Code Agent: "Put 4 fences near the sheep." The Agent placed all 4 fences in a straight line and the sheep escaped! Which instruction is PRECISE enough?',
+        },
+        hint: {
+          sv: 'En robot eller AI gissar om du är vag! En exakt instruktion talar om form, storlek OCH var fåret ska vara.',
+          en: 'A bot or AI guesses if you are vague! A precise instruction specifies shape, size, AND where the sheep goes.',
+        },
+        insight: {
+          sv: 'Exakta specifikationer slår långa gissningar! När du anger exakt form (sluten 3×3-fyrkant) och position (fåret i mitten) kan boten inte missförstå.',
+          en: 'Precise specs beat vague wishes! Naming the exact shape (closed 3×3 square) and position (sheep inside the center) leaves zero room for misunderstanding.',
+        },
+        codeLines: [
+          'YOUR VAGUE PROMPT:',
+          '  "Put 4 fences near the sheep."',
+          '',
+          'WHAT THE BOT ACTUALLY BUILT:',
+          '  [Fence][Fence][Fence][Fence]   🐑 (escaped!)',
+        ],
+        questionLabel: { sv: 'Välj den exakta instruktionen:', en: 'Pick the precise instruction:' },
+        choices: [
+          {
+            id: 'vague1',
+            label: {
+              sv: 'Sätt upp fler staket och var snäll och skydda fåret.',
+              en: 'Put up more fences and please keep the sheep safe.',
+            },
+          },
+          {
+            id: 'exact',
+            label: {
+              sv: 'Bygg en sluten 3×3-fyrkant av staket med fåret i mittrutan, inga öppningar.',
+              en: 'Build a closed 3×3 square of fences with the sheep in the center tile, no gaps.',
+            },
+          },
+          {
+            id: 'vague2',
+            label: {
+              sv: 'Placera staket bredvid fåret så snabbt som möjligt.',
+              en: 'Place fences next to the sheep as fast as possible.',
+            },
+          },
+          {
+            id: 'vague3',
+            label: {
+              sv: 'Använd minst 10 staket någonstans på kartan.',
+              en: 'Use at least 10 fences somewhere on the map.',
+            },
+          },
+        ],
+        correctChoiceId: 'exact',
+      },
+      {
+        id: 'bh-3',
+        type: 'code-logic',
+        title: {
+          sv: 'Gör koden vad uppgiften säger?',
+          en: 'Does This Code Do What the Task Says?',
+        },
+        prompt: {
+          sv: 'Uppgift: "Ge en bonusdiamant till alla spelare som har 10 ELLER FLER smaragder." Granska koden nedan — gör den verkligen det?',
+          en: 'Task: "Give a bonus diamond to every player with 10 OR MORE emeralds." Review the code below — does it really do that?',
+        },
+        hint: {
+          sv: 'Testa gränsfallet `emeralds = 10`! Är `10 > 10` sant eller falskt?',
+          en: 'Test the edge case `emeralds = 10`! Is `10 > 10` true or false?',
+        },
+        insight: {
+          sv: 'Nej! `emeralds > 10` missar spelare med EXAKT 10 smaragder! För "10 eller fler" krävs `>= 10`. Att testa gränsfall är en superkraft!',
+          en: 'No! `emeralds > 10` skips players with EXACTLY 10 emeralds! "10 or more" requires `>= 10`. Checking edge cases is a superpower!',
+        },
+        codeLines: [
+          '// Task: bonus if 10 OR MORE emeralds',
+          'if (emeralds > 10) {',
+          '  giveBonusDiamond();',
+          '}',
+        ],
+        questionLabel: { sv: 'Gör koden vad uppgiften säger?', en: 'Does this code match the task?' },
+        choices: [
+          {
+            id: 'yes',
+            label: {
+              sv: 'Ja, den fungerar för alla tal.',
+              en: 'Yes, it works for every number.',
+            },
+          },
+          {
+            id: 'edge10',
+            label: {
+              sv: 'Nej — en spelare med exakt 10 smaragder får ingen diamant (borde vara >= 10).',
+              en: 'No — a player with exactly 10 emeralds gets nothing (should be >= 10).',
+            },
+          },
+          {
+            id: 'edge0',
+            label: {
+              sv: 'Nej — den ger diamanter till spelare med 0 smaragder.',
+              en: 'No — it gives diamonds to players with 0 emeralds.',
+            },
+          },
+          {
+            id: 'crash',
+            label: {
+              sv: 'Nej — koden kraschar för att `if` är felstavat.',
+              en: 'No — the code crashes because `if` is misspelled.',
+            },
+          },
+        ],
+        correctChoiceId: 'edge10',
+      },
+      {
+        id: 'bh-4',
+        type: 'code-logic',
+        title: {
+          sv: 'Hitta buggen: Fel ordning i if / else if!',
+          en: 'Find the Bug: Wrong Order in if / else if!',
+        },
+        prompt: {
+          sv: 'Uppgift: 20+ poäng = Guld, 10–19 poäng = Silver, under 10 = Brons. En spelare får 25 poäng — vad ger koden nedan och varför?',
+          en: 'Task: 20+ points = Gold, 10–19 = Silver, under 10 = Bronze. A player scores 25 — what does the code below give and why?',
+        },
+        hint: {
+          sv: 'Koden kollar uppifrån och ner! För 25 poäng: är `25 >= 10` sant? Då stannar den på första raden och hoppar över `else if`!',
+          en: 'Code checks top to bottom! For 25 points: is `25 >= 10` true? Then it stops at the first branch and skips `else if`!',
+        },
+        insight: {
+          sv: '25 >= 10 är SANT, så spelaren får bara Silver! Största gränsen (`>= 20`) måste alltid kollas FÖRST i en if/else-kedja.',
+          en: '25 >= 10 is TRUE, so the player only gets Silver! Always check the highest threshold (`>= 20`) FIRST in an if/else chain.',
+        },
+        codeLines: [
+          'if (points >= 10) {',
+          '  rank = "Silver";',
+          '} else if (points >= 20) {',
+          '  rank = "Gold";',
+          '} else {',
+          '  rank = "Bronze";',
+          '}',
+        ],
+        questionLabel: { sv: 'Vad händer vid 25 poäng?', en: 'What happens at 25 points?' },
+        choices: [
+          {
+            id: 'gold',
+            label: { sv: 'Spelaren får Guld — koden är helt rätt!', en: 'Player gets Gold — the code is right!' },
+          },
+          {
+            id: 'silver-bug',
+            label: {
+              sv: 'Bugg! Spelaren får Silver eftersom `>= 10` kollas före `>= 20`.',
+              en: 'Bug! Player gets Silver because `>= 10` is checked before `>= 20`.',
+            },
+          },
+          {
+            id: 'bronze',
+            label: { sv: 'Spelaren får Brons.', en: 'Player gets Bronze.' },
+          },
+          {
+            id: 'both',
+            label: { sv: 'Spelaren får både Silver och Guld.', en: 'Player gets both Silver and Gold.' },
+          },
+        ],
+        correctChoiceId: 'silver-bug',
+      },
+    ],
+  },
 ];

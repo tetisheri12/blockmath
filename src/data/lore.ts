@@ -74,7 +74,7 @@ export const REALM_LORE: RealmLore[] = [
     guardian: { sv: 'Väktare: Kodroboten Byte', en: 'Guardian: Code Agent Byte' },
     accent: 'violet',
     badgeColor: 'text-violet-300 bg-violet-500/15 border-violet-400/30',
-    questIds: ['agent-coder', 'if-else-crafter', 'variable-lab'],
+    questIds: ['agent-coder', 'if-else-crafter', 'variable-lab', 'bug-hunter-spec'],
   },
   {
     id: 'grade6',

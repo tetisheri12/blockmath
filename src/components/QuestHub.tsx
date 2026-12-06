@@ -168,7 +168,7 @@ const REALMS = [
       sv: 'Programmera Minecraft-roboten, if/else och variabler.',
       en: 'Program the Minecraft Agent, if/else, and variables.',
     },
-    questIds: ['agent-coder', 'if-else-crafter', 'variable-lab'],
+    questIds: ['agent-coder', 'if-else-crafter', 'variable-lab', 'bug-hunter-spec'],
   },
   {
     id: 'grade6',

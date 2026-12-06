@@ -110,7 +110,7 @@ export const STORY_PATH_STOPS: StoryPathStop[] = [
       sv: 'Upp till Kodlabbet — vi behöver Loop-brytaren för att stoppa Glitchen!',
       en: 'Up to Code Lab — we need the Loop Breaker to stop The Glitch!',
     },
-    questIds: ['agent-coder', 'if-else-crafter', 'variable-lab'],
+    questIds: ['agent-coder', 'if-else-crafter', 'variable-lab', 'bug-hunter-spec'],
     storyPowerId: 'loop-breaker',
   },
   {
