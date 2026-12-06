@@ -14,6 +14,12 @@ import {
 import { BotCommand, Lang, Quest } from '../types';
 import { UI_TEXT } from '../data/quests';
 import { MentorLoadout } from '../data/store';
+import {
+  FractionBarTool,
+  ManipulativeToolId,
+  NumberPiecesTool,
+  PartialProductTool,
+} from './MathManipulativesLab';
 import { ProfessorVoxelAvatar } from './MentorArt';
 import { CelebrationBurst } from './CelebrationBurst';
 import { playCelebrate, playCorrect, playWrong } from '../utils/sounds';
@@ -77,6 +83,7 @@ export const QuestPlayer: React.FC<Props> = ({
   const [wrongCount, setWrongCount] = useState(0);
   const [wrongMsg, setWrongMsg] = useState('');
   const [showHint, setShowHint] = useState(false);
+  const [showMathTool, setShowMathTool] = useState(false);
   const [finished, setFinished] = useState(false);
   const [completionSummary, setCompletionSummary] = useState<{
     wasReplay: boolean;
@@ -526,6 +533,21 @@ export const QuestPlayer: React.FC<Props> = ({
     (v) => v.sv.trim().toLowerCase() !== v.en.trim().toLowerCase()
   );
 
+  const recommendedTool: ManipulativeToolId | null =
+    quest.id === 'decimal-forge'
+      ? step.id === 'df-3'
+        ? 'partial-product'
+        : 'number-pieces'
+      : quest.id === 'written-methods-tower'
+      ? step.id === 'wm-2'
+        ? 'partial-product'
+        : 'number-pieces'
+      : quest.id === 'chest-fractions' || quest.id === 'grade6-percent-scale'
+      ? 'fractions'
+      : quest.id === 'speedrun-decimals'
+      ? 'number-pieces'
+      : null;
+
   return (
     <div className="max-w-6xl mx-auto flex flex-col gap-5 pb-24">
       {/* Top Quest Navigation & Step Progress (44px+ touch targets) */}
@@ -554,10 +576,40 @@ export const QuestPlayer: React.FC<Props> = ({
           ))}
         </div>
 
-        <span className="text-xs sm:text-sm font-mono font-bold px-3 py-1.5 rounded-full bg-slate-800/90 text-sky-300 border border-slate-700">
-          {UI_TEXT.stepOf[lang]} {stepIdx + 1}/{quest.steps.length}
-        </span>
+        <div className="flex items-center gap-2">
+          {recommendedTool && (
+            <button
+              type="button"
+              onClick={() => setShowMathTool((v) => !v)}
+              className={`min-h-[44px] px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold border transition-colors ${
+                showMathTool
+                  ? 'bg-emerald-400 text-slate-950 border-emerald-200'
+                  : 'bg-slate-800 hover:bg-slate-700 text-emerald-300 border-emerald-400/50'
+              }`}
+            >
+              {showMathTool
+                ? lang === 'sv'
+                  ? 'Dölj verktyg'
+                  : 'Hide Tool'
+                : lang === 'sv'
+                ? '🧰 Matteverktyg'
+                : '🧰 Math Tool'}
+            </button>
+          )}
+          <span className="text-xs sm:text-sm font-mono font-bold px-3 py-1.5 rounded-full bg-slate-800/90 text-sky-300 border border-slate-700">
+            {UI_TEXT.stepOf[lang]} {stepIdx + 1}/{quest.steps.length}
+          </span>
+        </div>
       </div>
+
+      {/* Collapsible Hands-On Math Tool Drawer */}
+      {recommendedTool && showMathTool && (
+        <div className="p-4 sm:p-5 rounded-3xl workbench-surface border border-emerald-400/45">
+          {recommendedTool === 'number-pieces' && <NumberPiecesTool lang={lang} />}
+          {recommendedTool === 'partial-product' && <PartialProductTool lang={lang} />}
+          {recommendedTool === 'fractions' && <FractionBarTool lang={lang} />}
+        </div>
+      )}
 
       {/* AI Quests Split-Screen Simulation Layout */}
       <div

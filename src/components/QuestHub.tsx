@@ -62,6 +62,7 @@ interface Props {
   onOpenLevelTest: () => void;
   onOpenDailyMission: () => void;
   onOpenEquationMine: () => void;
+  onOpenMathTools: () => void;
   onOpenRealmOpening: (realmId: RealmOpeningId) => void;
   dailyDoneToday: boolean;
 }
@@ -235,6 +236,7 @@ export const QuestHub: React.FC<Props> = ({
   onOpenLevelTest,
   onOpenDailyMission,
   onOpenEquationMine,
+  onOpenMathTools,
   onOpenRealmOpening,
   dailyDoneToday,
 }) => {
@@ -558,7 +560,7 @@ export const QuestHub: React.FC<Props> = ({
             />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <button
               type="button"
               onClick={onOpenDailyMission}
@@ -615,6 +617,26 @@ export const QuestHub: React.FC<Props> = ({
                 </div>
                 <div className="text-xs font-semibold text-cyan-200 truncate">
                   {lang === 'sv' ? '& Djupgruvan' : '& Deep Mine'}
+                </div>
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={onOpenMathTools}
+              className="voxel-btn min-h-[68px] p-4 rounded-2xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/45 text-left flex items-center gap-3 transition-colors"
+            >
+              <div className="w-10 h-10 rounded-xl bg-emerald-500/25 text-emerald-200 flex items-center justify-center shrink-0">
+                <Layers className="w-5 h-5" />
+              </div>
+              <div className="min-w-0">
+                <div className="text-sm sm:text-base font-bold text-white truncate">
+                  {lang === 'sv' ? 'Matteverktyg' : 'Math Tools'}
+                </div>
+                <div className="text-xs font-semibold text-emerald-200 truncate">
+                  {lang === 'sv'
+                    ? 'Bas-10, Delprodukter & Bråk'
+                    : 'Number Pieces, Area & Fractions'}
                 </div>
               </div>
             </button>

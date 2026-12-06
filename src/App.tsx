@@ -41,6 +41,7 @@ import {
 } from './components/RealmOpeningPage';
 import { PowerRestoreScene } from './components/PowerRestoreScene';
 import { GlitchFinalBattle } from './components/GlitchFinalBattle';
+import { MathManipulativesLab } from './components/MathManipulativesLab';
 import {
   getClearedEquationMineUnits,
   getEarnedStoryPowers,
@@ -217,7 +218,8 @@ type OverlayScreen =
   | 'mine'
   | 'realm-intro'
   | 'power-restore'
-  | 'final-battle';
+  | 'final-battle'
+  | 'tools';
 
 const REALM_QUEST_IDS: Record<Exclude<RealmOpeningId, 'equation-mine'>, string[]> = {
   overworld: ['base-builder', 'world-coords', 'mirror-angles'],
@@ -877,6 +879,11 @@ export function App() {
             }}
             onExit={() => goHome('play', true)}
           />
+        ) : overlay === 'tools' ? (
+          <MathManipulativesLab
+            lang={lang}
+            onExit={() => goHome('play', true)}
+          />
         ) : overlay === 'cinema' || overlay === 'ending' ? (
           <StoryCinema
             lang={lang}
@@ -984,6 +991,7 @@ export function App() {
             onOpenLevelTest={() => setOverlay('leveltest')}
             onOpenDailyMission={() => setOverlay('daily')}
             onOpenEquationMine={() => setOverlay('mine')}
+            onOpenMathTools={() => setOverlay('tools')}
             onOpenRealmOpening={(realmId) => {
               const matchingStop =
                 STORY_PATH_STOPS.find((s) => s.openingRealmId === realmId) ??
