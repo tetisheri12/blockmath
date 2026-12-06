@@ -2673,4 +2673,369 @@ export const QUESTS: Quest[] = [
       },
     ],
   },
+  {
+    id: 'decimal-forge',
+    theme: 'lime',
+    icon: 'gauge',
+    title: {
+      sv: 'Decimal-smedjan: Räkna & Överslag',
+      en: 'Decimal Forge: Arithmetic & Estimation',
+    },
+    subtitle: {
+      sv: 'Addera, subtrahera, multiplicera & dela decimaltal med olika många decimaler — plus överslagsräkning!',
+      en: 'Add, subtract, multiply & divide decimals with different decimal places — plus smart estimation!',
+    },
+    lgrTag: { sv: 'Decimaltal & Överslag • Åk 5–6', en: 'Decimals & Estimation • Grade 5–6' },
+    codingBridge: { sv: 'Flyttal (floats) & avrundning', en: 'Floating-point math & rounding' },
+    vocab: [
+      { sv: 'Decimaltal', en: 'Decimal' },
+      { sv: 'Överslagsräkning', en: 'Estimation' },
+      { sv: 'Hundradel', en: 'Hundredth' },
+    ],
+    emeraldReward: 65,
+    steps: [
+      {
+        id: 'df-1',
+        type: 'code-logic',
+        title: {
+          sv: 'Addera med olika antal decimaler',
+          en: 'Adding with Different Decimal Places',
+        },
+        prompt: {
+          sv: 'Du smälter ihop 3,4 kg järn och 1,25 kg guld. Ställ decimaltecknen rakt under varandra! Hur mycket väger tackan?',
+          en: 'You smelt 3.4 kg of iron and 1.25 kg of gold together. Line up the decimal points! What is the total weight?',
+        },
+        hint: {
+          sv: 'Skriv 3,4 som 3,40! Räkna sedan 3,40 + 1,25: 40 + 25 = 65 hundradelar.',
+          en: 'Write 3.4 as 3.40! Then add 3.40 + 1.25: 40 + 25 = 65 hundredths.',
+        },
+        insight: {
+          sv: '3,40 + 1,25 = 4,65 kg! Ett vanligt fel är att svara 4,29 genom att plussa 4 och 25 — men 4 tiondelar är 40 hundradelar!',
+          en: '3.40 + 1.25 = 4.65 kg! Adding a trailing zero (3.40) makes lining up tenths and hundredths effortless.',
+        },
+        conceptCard: {
+          title: { sv: 'Regel: Samma antal decimaler!', en: 'Rule: Line Up the Decimal Point!' },
+          bullets: [
+            {
+              sv: '3,4 är exakt samma sak som 3,40 (fyra tiondelar = 40 hundradelar).',
+              en: '3.4 is the exact same as 3.40 (4 tenths = 40 hundredths).',
+            },
+            {
+              sv: 'Ställ alltid decimaltecknen rakt under varandra innan du adderar.',
+              en: 'Always line up the decimal points vertically before adding.',
+            },
+          ],
+        },
+        codeLines: [
+          '  3.40   (3,4 = 3,40)',
+          '+ 1.25',
+          '------',
+          '  ?.??',
+        ],
+        questionLabel: { sv: 'Vad blir 3,4 + 1,25?', en: 'What is 3.4 + 1.25?' },
+        choices: [
+          { id: '429', label: { sv: '4,29 kg', en: '4.29 kg' } },
+          { id: '465', label: { sv: '4,65 kg', en: '4.65 kg' } },
+          { id: '459', label: { sv: '4,59 kg', en: '4.59 kg' } },
+          { id: '565', label: { sv: '5,65 kg', en: '5.65 kg' } },
+        ],
+        correctChoiceId: '465',
+      },
+      {
+        id: 'df-2',
+        type: 'code-logic',
+        title: {
+          sv: 'Subtrahera decimaltal med extra nolla',
+          en: 'Subtracting Decimals with a Trailing Zero',
+        },
+        prompt: {
+          sv: 'En brygd-tank har 5,2 liter magisk dryck. Du tappar upp 1,75 liter. Hur mycket finns kvar i tanken?',
+          en: 'A potion tank holds 5.2 liters. You bottle 1.75 liters. How much is left in the tank?',
+        },
+        hint: {
+          sv: 'Skriv 5,2 som 5,20! Räkna 5,20 − 1,75 (eller räkna upp från 1,75 till 5,20: +0,25 → 2,00, +3,20 → 5,20).',
+          en: 'Write 5.2 as 5.20! Compute 5.20 − 1.75 (or count up: 1.75 + 0.25 = 2.00, then +3.20 = 5.20).',
+        },
+        insight: {
+          sv: '5,20 − 1,75 = 3,45 liter! Kontroll: 3,45 + 1,75 = 5,20.',
+          en: '5.20 − 1.75 = 3.45 liters! Check: 3.45 + 1.75 = 5.20.',
+        },
+        codeLines: [
+          '  5.20   (5,2 = 5,20)',
+          '- 1.75',
+          '------',
+          '  ?.??',
+        ],
+        questionLabel: { sv: 'Vad blir 5,2 − 1,75?', en: 'What is 5.2 − 1.75?' },
+        choices: [
+          { id: '455', label: { sv: '4,55 L', en: '4.55 L' } },
+          { id: '355', label: { sv: '3,55 L', en: '3.55 L' } },
+          { id: '345', label: { sv: '3,45 L', en: '3.45 L' } },
+          { id: '445', label: { sv: '4,45 L', en: '4.45 L' } },
+        ],
+        correctChoiceId: '345',
+      },
+      {
+        id: 'df-3',
+        type: 'code-logic',
+        title: {
+          sv: 'Multiplicera & dela decimaltal',
+          en: 'Multiplying & Dividing Decimals',
+        },
+        prompt: {
+          sv: 'En energikristall väger 2,4 gram. Hur mycket väger 3 likadana kristaller tillsammans?',
+          en: 'One energy crystal weighs 2.4 grams. How much do 3 identical crystals weigh together?',
+        },
+        hint: {
+          sv: 'Dela upp i heltal + tiondelar: (2 × 3) + (0,4 × 3) = 6 + 1,2!',
+          en: 'Split into wholes + tenths: (2 × 3) + (0.4 × 3) = 6 + 1.2!',
+        },
+        insight: {
+          sv: '2,4 × 3 = 7,2 g! Och omvänt gäller division: 7,2 ÷ 3 = 2,4 g.',
+          en: '2.4 × 3 = 7.2 g! And in reverse, division works the same way: 7.2 ÷ 3 = 2.4 g.',
+        },
+        conceptCard: {
+          title: { sv: 'Knep för × och ÷ med decimaltal', en: 'Trick for × and ÷ with Decimals' },
+          bullets: [
+            {
+              sv: 'Räkna utan komma först (24 × 3 = 72) och sätt tillbaka 1 decimal → 7,2!',
+              en: 'Multiply without the decimal first (24 × 3 = 72), then put 1 decimal back → 7.2!',
+            },
+            {
+              sv: 'Samma för division: 4,8 ÷ 4 → 48 ÷ 4 = 12 → 1,2!',
+              en: 'Same for division: 4.8 ÷ 4 → 48 ÷ 4 = 12 → 1.2!',
+            },
+          ],
+        },
+        codeLines: [
+          'crystalWeight = 2.4',
+          'count         = 3',
+          'totalWeight   = 2.4 * 3',
+        ],
+        questionLabel: { sv: 'Vad blir 2,4 × 3?', en: 'What is 2.4 × 3?' },
+        choices: [
+          { id: '62', label: { sv: '6,2 g', en: '6.2 g' } },
+          { id: '612', label: { sv: '6,12 g', en: '6.12 g' } },
+          { id: '72', label: { sv: '7,2 g', en: '7.2 g' } },
+          { id: '84', label: { sv: '8,4 g', en: '8.4 g' } },
+        ],
+        correctChoiceId: '72',
+      },
+      {
+        id: 'df-4',
+        type: 'code-logic',
+        title: {
+          sv: 'Överslagsräkning (Snabb uppskattning)',
+          en: 'Estimation (Quick Mental Check)',
+        },
+        prompt: {
+          sv: 'Du behöver köpa 6 fackelpaket som kostar 4,90 smaragder styck. Gör en ÖVERSLAGSRÄKNING — ungefär hur mycket kostar det?',
+          en: 'You need 6 torch packs costing 4.90 emeralds each. ESTIMATE — roughly how much will they cost?',
+        },
+        hint: {
+          sv: 'Avrunda 4,90 till närmaste heltal: 5! Räkna sedan 6 × 5.',
+          en: 'Round 4.90 to the nearest whole number: 5! Then calculate 6 × 5.',
+        },
+        insight: {
+          sv: '4,90 ≈ 5, så 6 × 4,90 ≈ 6 × 5 = 30 smaragder! Överslagsräkning avslöjar direkt om ett svar är rimligt.',
+          en: '4.90 ≈ 5, so 6 × 4.90 ≈ 6 × 5 = 30 emeralds! Estimation instantly catches decimal-point mistakes.',
+        },
+        codeLines: [
+          'price = 4.90   // ≈ 5',
+          'packs = 6',
+          'estimate = 6 * 5',
+        ],
+        questionLabel: { sv: 'Bästa överslaget för 6 × 4,90?', en: 'Best estimate for 6 × 4.90?' },
+        choices: [
+          { id: '24', label: { sv: '≈ 24 smaragder', en: '≈ 24 emeralds' } },
+          { id: '30', label: { sv: '≈ 30 smaragder', en: '≈ 30 emeralds' } },
+          { id: '36', label: { sv: '≈ 36 smaragder', en: '≈ 36 emeralds' } },
+          { id: '300', label: { sv: '≈ 300 smaragder', en: '≈ 300 emeralds' } },
+        ],
+        correctChoiceId: '30',
+      },
+    ],
+  },
+  {
+    id: 'written-methods-tower',
+    theme: 'amber',
+    icon: 'layers',
+    title: {
+      sv: 'Uppställningstornet: Skriftliga metoder',
+      en: 'Written Methods Tower: Columns & Powers of 10',
+    },
+    subtitle: {
+      sv: 'Bemästra uppställning (+/−/×), kort division och multiplikation/division med 10, 100 och 1000.',
+      en: 'Master column addition/subtraction, column multiplication, short division, and ×/÷ by 10, 100 & 1000.',
+    },
+    lgrTag: { sv: 'Skriftliga metoder • Åk 5–6', en: 'Written Methods • Grade 5–6' },
+    codingBridge: { sv: 'Platsvärde & bas-10-skift', en: 'Place value & base-10 shifts' },
+    vocab: [
+      { sv: 'Uppställning', en: 'Column method' },
+      { sv: 'Kort division', en: 'Short division' },
+      { sv: 'Växling / Minnessiffra', en: 'Borrowing / Carrying' },
+    ],
+    emeraldReward: 70,
+    steps: [
+      {
+        id: 'wm-1',
+        type: 'code-logic',
+        title: {
+          sv: 'Uppställning: Subtraktion med växling över noll',
+          en: 'Column Subtraction: Borrowing Across Zero',
+        },
+        prompt: {
+          sv: 'Tornet har 604 stenblock. Du använder 278 block till en bro. Ställ upp 604 − 278. Hur många block finns kvar?',
+          en: 'The tower holds 604 stone blocks. You use 278 blocks for a bridge. Compute 604 − 278 in columns. How many remain?',
+        },
+        hint: {
+          sv: 'Ental: 14 − 8 = 6. Tiotal (efter växling från 600): 9 − 7 = 2. Hundratal: 5 − 2 = 3!',
+          en: 'Ones: 14 − 8 = 6. Tens (after borrowing from 600): 9 − 7 = 2. Hundreds: 5 − 2 = 3!',
+        },
+        insight: {
+          sv: '604 − 278 = 326 block! Snabbkoll med addition: 326 + 278 = 604 ✓.',
+          en: '604 − 278 = 326 blocks! Quick check by addition: 326 + 278 = 604 ✓.',
+        },
+        conceptCard: {
+          title: { sv: 'Växla över noll i uppställning', en: 'Borrowing Across Zero' },
+          bullets: [
+            {
+              sv: '600 blir 5 hundratal + 10 tiotal. Växla 1 tiotal till entalen → 5 hundratal, 9 tiotal, 14 ental!',
+              en: '600 becomes 5 hundreds + 10 tens. Borrow 1 ten for the ones → 5 hundreds, 9 tens, 14 ones!',
+            },
+          ],
+        },
+        codeLines: [
+          '  5  9  14',
+          '  6  0  4',
+          '- 2  7  8',
+          '---------',
+          '  ?  ?  ?',
+        ],
+        questionLabel: { sv: 'Vad blir 604 − 278?', en: 'What is 604 − 278?' },
+        choices: [
+          { id: '336', label: { sv: '336 block', en: '336 blocks' } },
+          { id: '326', label: { sv: '326 block', en: '326 blocks' } },
+          { id: '426', label: { sv: '426 block', en: '426 blocks' } },
+          { id: '374', label: { sv: '374 block', en: '374 blocks' } },
+        ],
+        correctChoiceId: '326',
+      },
+      {
+        id: 'wm-2',
+        type: 'code-logic',
+        title: {
+          sv: 'Uppställning: Multiplikation med minnessiffra',
+          en: 'Column Multiplication with Carrying',
+        },
+        prompt: {
+          sv: 'Varje våning i tornet har 37 facklor och tornet har 6 våningar. Räkna ut 37 × 6 med uppställning!',
+          en: 'Each floor of the tower has 37 torches and there are 6 floors. Compute 37 × 6 using column multiplication!',
+        },
+        hint: {
+          sv: 'Ental: 6 × 7 = 42 (skriv 2, spara 4 i minnet). Tiotal: 6 × 3 = 18, plus 4 = 22!',
+          en: 'Ones: 6 × 7 = 42 (write 2, carry 4). Tens: 6 × 3 = 18, plus 4 = 22!',
+        },
+        insight: {
+          sv: '37 × 6 = 222 facklor! Samma som (30 × 6) + (7 × 6) = 180 + 42 = 222.',
+          en: '37 × 6 = 222 torches! Same as (30 × 6) + (7 × 6) = 180 + 42 = 222.',
+        },
+        codeLines: [
+          '    (4)    <- carry / minnessiffra',
+          '    3 7',
+          '  ×   6',
+          '  -----',
+          '  ? ? 2',
+        ],
+        questionLabel: { sv: 'Vad blir 37 × 6?', en: 'What is 37 × 6?' },
+        choices: [
+          { id: '182', label: { sv: '182', en: '182' } },
+          { id: '212', label: { sv: '212', en: '212' } },
+          { id: '222', label: { sv: '222', en: '222' } },
+          { id: '242', label: { sv: '242', en: '242' } },
+        ],
+        correctChoiceId: '222',
+      },
+      {
+        id: 'wm-3',
+        type: 'code-logic',
+        title: {
+          sv: 'Kort division (Siffra för siffra)',
+          en: 'Short Division (Digit by Digit)',
+        },
+        prompt: {
+          sv: '168 smaragder ska delas lika mellan 4 kistor. Använd kort division: 168 ÷ 4 = ?',
+          en: '168 emeralds must be split equally among 4 chests. Use short division: 168 ÷ 4 = ?',
+        },
+        hint: {
+          sv: '4 går inte i 1 → ta 16! 16 ÷ 4 = 4. Sedan 8 ÷ 4 = 2. Sätt ihop siffrorna!',
+          en: '4 does not go into 1 → take 16! 16 ÷ 4 = 4. Then 8 ÷ 4 = 2. Put the digits together!',
+        },
+        insight: {
+          sv: '168 ÷ 4 = 42 smaragder per kista! Kontroll: 42 × 4 = 168 ✓.',
+          en: '168 ÷ 4 = 42 emeralds per chest! Check: 42 × 4 = 168 ✓.',
+        },
+        codeLines: [
+          '16 ÷ 4 = 4',
+          ' 8 ÷ 4 = 2',
+          '----------',
+          '168 ÷ 4 = ??',
+        ],
+        questionLabel: { sv: 'Vad blir 168 ÷ 4?', en: 'What is 168 ÷ 4?' },
+        choices: [
+          { id: '38', label: { sv: '38', en: '38' } },
+          { id: '41', label: { sv: '41', en: '41' } },
+          { id: '42', label: { sv: '42', en: '42' } },
+          { id: '44', label: { sv: '44', en: '44' } },
+        ],
+        correctChoiceId: '42',
+      },
+      {
+        id: 'wm-4',
+        type: 'code-logic',
+        title: {
+          sv: 'Multiplicera & dela med 10, 100 och 1000',
+          en: 'Multiply & Divide by 10, 100 and 1000',
+        },
+        prompt: {
+          sv: 'En kartskala delar sträckan 350 med 1000. Flytta decimaltecknet 3 steg åt vänster! Vad blir 350 ÷ 1000?',
+          en: 'A map scale divides 350 by 1000. Shift the decimal point 3 places left! What is 350 ÷ 1000?',
+        },
+        hint: {
+          sv: '350 ÷ 10 = 35 → ÷ 100 = 3,5 → ÷ 1000 = 0,35!',
+          en: '350 ÷ 10 = 35 → ÷ 100 = 3.5 → ÷ 1000 = 0.35!',
+        },
+        insight: {
+          sv: '350 ÷ 1000 = 0,35! Antalet nollor i 10, 100 eller 1000 visar exakt hur många steg decimaltecknet flyttas (höger vid ×, vänster vid ÷).',
+          en: '350 ÷ 1000 = 0.35! The number of zeros in 10, 100, or 1000 tells you how many places to shift (right for ×, left for ÷).',
+        },
+        conceptCard: {
+          title: { sv: '10 / 100 / 1000-regeln', en: 'The 10 / 100 / 1000 Shift Rule' },
+          bullets: [
+            {
+              sv: '× 10 / 100 / 1000 → talet blir STÖRRE (flytta decimaltecknet 1, 2 eller 3 steg åt höger).',
+              en: '× 10 / 100 / 1000 → number gets BIGGER (shift decimal 1, 2, or 3 places right).',
+            },
+            {
+              sv: '÷ 10 / 100 / 1000 → talet blir MINDRE (flytta decimaltecknet 1, 2 eller 3 steg åt vänster).',
+              en: '÷ 10 / 100 / 1000 → number gets SMALLER (shift decimal 1, 2, or 3 places left).',
+            },
+          ],
+        },
+        codeLines: [
+          '350 ÷ 10   = 35',
+          '350 ÷ 100  = 3.5',
+          '350 ÷ 1000 = ?.??',
+        ],
+        questionLabel: { sv: 'Vad blir 350 ÷ 1000?', en: 'What is 350 ÷ 1000?' },
+        choices: [
+          { id: '35', label: { sv: '3,5', en: '3.5' } },
+          { id: '035', label: { sv: '0,35', en: '0.35' } },
+          { id: '0035', label: { sv: '0,035', en: '0.035' } },
+          { id: '3500', label: { sv: '3500', en: '3500' } },
+        ],
+        correctChoiceId: '035',
+      },
+    ],
+  },
 ];

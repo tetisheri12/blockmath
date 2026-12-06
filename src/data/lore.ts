@@ -58,7 +58,7 @@ export const REALM_LORE: RealmLore[] = [
     guardian: { sv: 'Väktare: Gnist-ingenjör Kip', en: 'Guardian: Spark Engineer Kip' },
     accent: 'sky',
     badgeColor: 'text-sky-300 bg-sky-500/15 border-sky-400/30',
-    questIds: ['redstone-logic', 'speedrun-decimals', 'pattern-crafter'],
+    questIds: ['redstone-logic', 'speedrun-decimals', 'decimal-forge', 'pattern-crafter'],
   },
   {
     id: 'codelab',
@@ -90,7 +90,7 @@ export const REALM_LORE: RealmLore[] = [
     guardian: { sv: 'Väktare: Mästare Nova', en: 'Guardian: Master Nova' },
     accent: 'amber',
     badgeColor: 'text-amber-300 bg-amber-500/20 border-amber-400/50',
-    questIds: ['grade6-algebra', 'grade6-percent-scale', 'grade6-angles-procode'],
+    questIds: ['grade6-algebra', 'grade6-percent-scale', 'written-methods-tower', 'grade6-angles-procode'],
   },
   {
     id: 'chapter2',

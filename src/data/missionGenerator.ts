@@ -488,6 +488,398 @@ function genSpeed(): GeneratedQuestion {
   };
 }
 
+// --- DECIMAL ARITHMETIC & ESTIMATION (Överslagsräkning) ---
+function fmtDecSv(n: number): string {
+  return String(Number(n.toFixed(2))).replace('.', ',');
+}
+function fmtDecEn(n: number): string {
+  return String(Number(n.toFixed(2)));
+}
+
+function makeDecimalChoices(
+  correct: number,
+  wrongCandidates: number[]
+): { choices: { id: string; label: BiText }[]; correctId: string } {
+  const used = new Set<string>([fmtDecEn(correct)]);
+  const vals: number[] = [correct];
+  for (const w of wrongCandidates) {
+    const rounded = Number(w.toFixed(2));
+    if (rounded >= 0 && !used.has(fmtDecEn(rounded))) {
+      used.add(fmtDecEn(rounded));
+      vals.push(rounded);
+    }
+    if (vals.length >= 4) break;
+  }
+  while (vals.length < 4) {
+    const alt = Number((correct + vals.length * 0.5).toFixed(2));
+    if (!used.has(fmtDecEn(alt))) {
+      used.add(fmtDecEn(alt));
+      vals.push(alt);
+    }
+  }
+  const shuffled = shuffle(vals);
+  return {
+    choices: shuffled.map((v) => ({
+      id: `d-${fmtDecEn(v)}`,
+      label: { sv: fmtDecSv(v), en: fmtDecEn(v) },
+    })),
+    correctId: `d-${fmtDecEn(correct)}`,
+  };
+}
+
+function genDecimalArithmetic(): GeneratedQuestion {
+  const mode = pick(['add', 'sub', 'mul', 'div'] as const);
+  if (mode === 'add') {
+    const a = randInt(2, 7) + randInt(1, 8) / 10; // 1 decimal
+    const b = randInt(1, 5) + pick([15, 25, 35, 45, 65, 75]) / 100; // 2 decimals
+    const ans = Number((a + b).toFixed(2));
+    const { choices, correctId } = makeDecimalChoices(ans, [
+      ans - 0.36,
+      ans + 0.1,
+      ans + 1,
+      ans - 0.1,
+    ]);
+    return {
+      id: `dec-add-${Date.now()}-${Math.random()}`,
+      category: 'new-topic',
+      topicTag: { sv: 'Decimaltal (+)', en: 'Decimal Addition' },
+      prompt: {
+        sv: `Räkna ut ${fmtDecSv(a)} + ${fmtDecSv(b)}. (Tips: skriv med lika många decimaler!)`,
+        en: `Calculate ${fmtDecEn(a)} + ${fmtDecEn(b)}. (Tip: line up the decimal points!)`,
+      },
+      hint: {
+        sv: `Skriv ${fmtDecSv(a)} som ${fmtDecSv(a)}0 och addera tiondelar och hundradelar var för sig.`,
+        en: `Write ${fmtDecEn(a)} as ${fmtDecEn(a)}0 and add tenths and hundredths carefully.`,
+      },
+      explanation: {
+        sv: `${fmtDecSv(a)}0 + ${fmtDecSv(b)} = ${fmtDecSv(ans)}!`,
+        en: `${fmtDecEn(a)}0 + ${fmtDecEn(b)} = ${fmtDecEn(ans)}!`,
+      },
+      choices,
+      correctId,
+    };
+  }
+  if (mode === 'sub') {
+    const a = randInt(4, 9) + pick([2, 3, 4, 5, 6]) / 10;
+    const b = randInt(1, 3) + pick([25, 35, 45, 75]) / 100;
+    const ans = Number((a - b).toFixed(2));
+    const { choices, correctId } = makeDecimalChoices(ans, [
+      ans + 0.1,
+      ans + 1,
+      ans - 0.1,
+      ans + 0.5,
+    ]);
+    return {
+      id: `dec-sub-${Date.now()}-${Math.random()}`,
+      category: 'new-topic',
+      topicTag: { sv: 'Decimaltal (−)', en: 'Decimal Subtraction' },
+      prompt: {
+        sv: `Räkna ut ${fmtDecSv(a)} − ${fmtDecSv(b)}.`,
+        en: `Calculate ${fmtDecEn(a)} − ${fmtDecEn(b)}.`,
+      },
+      hint: {
+        sv: `Skriv ${fmtDecSv(a)} som ${fmtDecSv(a)}0 innan du subtraherar ${fmtDecSv(b)}.`,
+        en: `Write ${fmtDecEn(a)} as ${fmtDecEn(a)}0 before subtracting ${fmtDecEn(b)}.`,
+      },
+      explanation: {
+        sv: `${fmtDecSv(a)}0 − ${fmtDecSv(b)} = ${fmtDecSv(ans)}!`,
+        en: `${fmtDecEn(a)}0 − ${fmtDecEn(b)} = ${fmtDecEn(ans)}!`,
+      },
+      choices,
+      correctId,
+    };
+  }
+  if (mode === 'mul') {
+    const tenths = pick([12, 14, 15, 23, 24, 32, 35]);
+    const a = tenths / 10;
+    const k = randInt(2, 4);
+    const ans = Number((a * k).toFixed(1));
+    const { choices, correctId } = makeDecimalChoices(ans, [
+      ans - 1,
+      ans + 1,
+      ans + 0.4,
+      ans - 0.2,
+    ]);
+    return {
+      id: `dec-mul-${Date.now()}-${Math.random()}`,
+      category: 'new-topic',
+      topicTag: { sv: 'Decimaltal (×)', en: 'Decimal Multiplication' },
+      prompt: {
+        sv: `Räkna ut ${fmtDecSv(a)} × ${k}.`,
+        en: `Calculate ${fmtDecEn(a)} × ${k}.`,
+      },
+      hint: {
+        sv: `Räkna ${tenths} × ${k} = ${tenths * k} och sätt tillbaka 1 decimal!`,
+        en: `Calculate ${tenths} × ${k} = ${tenths * k}, then put 1 decimal place back!`,
+      },
+      explanation: {
+        sv: `${fmtDecSv(a)} × ${k} = ${fmtDecSv(ans)}!`,
+        en: `${fmtDecEn(a)} × ${k} = ${fmtDecEn(ans)}!`,
+      },
+      choices,
+      correctId,
+    };
+  }
+  // divide decimal
+  const k = pick([2, 3, 4, 5]);
+  const resTenths = randInt(11, 24);
+  const a = Number(((resTenths * k) / 10).toFixed(1));
+  const ans = Number((resTenths / 10).toFixed(1));
+  const { choices, correctId } = makeDecimalChoices(ans, [
+    ans + 0.2,
+    ans - 0.2,
+    ans + 1,
+    ans + 0.5,
+  ]);
+  return {
+    id: `dec-div-${Date.now()}-${Math.random()}`,
+    category: 'new-topic',
+    topicTag: { sv: 'Decimaltal (÷)', en: 'Decimal Division' },
+    prompt: {
+      sv: `Räkna ut ${fmtDecSv(a)} ÷ ${k}.`,
+      en: `Calculate ${fmtDecEn(a)} ÷ ${k}.`,
+    },
+    hint: {
+      sv: `Dela ${Math.round(a * 10)} med ${k} och sätt tillbaka 1 decimal!`,
+      en: `Divide ${Math.round(a * 10)} by ${k}, then put 1 decimal place back!`,
+    },
+    explanation: {
+      sv: `${fmtDecSv(a)} ÷ ${k} = ${fmtDecSv(ans)}!`,
+      en: `${fmtDecEn(a)} ÷ ${k} = ${fmtDecEn(ans)}!`,
+    },
+    choices,
+    correctId,
+  };
+}
+
+function genEstimation(): GeneratedQuestion {
+  const isMul = Math.random() > 0.5;
+  if (isMul) {
+    const whole = randInt(4, 9);
+    const dec = Number((whole - 0.1).toFixed(1));
+    const k = randInt(3, 8);
+    const ans = whole * k;
+    const { choices, correctId } = makeNumericChoices(ans, [
+      k,
+      -k,
+      10,
+      -10,
+      whole,
+    ]);
+    return {
+      id: `est-m-${Date.now()}-${Math.random()}`,
+      category: 'new-topic',
+      topicTag: { sv: 'Överslagsräkning', en: 'Estimation' },
+      prompt: {
+        sv: `Gör en ÖVERSLAGSRÄKNING: ungefär hur mycket är ${fmtDecSv(dec)} × ${k}?`,
+        en: `ESTIMATE: roughly how much is ${fmtDecEn(dec)} × ${k}?`,
+      },
+      hint: {
+        sv: `Avrunda ${fmtDecSv(dec)} till ${whole} och räkna ${whole} × ${k}!`,
+        en: `Round ${fmtDecEn(dec)} to ${whole} and calculate ${whole} × ${k}!`,
+      },
+      explanation: {
+        sv: `${fmtDecSv(dec)} ≈ ${whole}, så ${fmtDecSv(dec)} × ${k} ≈ ${ans}!`,
+        en: `${fmtDecEn(dec)} ≈ ${whole}, so ${fmtDecEn(dec)} × ${k} ≈ ${ans}!`,
+      },
+      choices,
+      correctId,
+    };
+  }
+  const aBase = pick([20, 30, 40, 50]);
+  const bBase = pick([10, 20, 30, 40]);
+  const a = Number((aBase - 0.2).toFixed(1));
+  const b = Number((bBase + 0.3).toFixed(1));
+  const ans = aBase + bBase;
+  const { choices, correctId } = makeNumericChoices(ans, [10, -10, 20, -20]);
+  return {
+    id: `est-a-${Date.now()}-${Math.random()}`,
+    category: 'new-topic',
+    topicTag: { sv: 'Överslagsräkning', en: 'Estimation' },
+    prompt: {
+      sv: `Gör en ÖVERSLAGSRÄKNING: ungefär vad är ${fmtDecSv(a)} + ${fmtDecSv(b)}?`,
+      en: `ESTIMATE: roughly what is ${fmtDecEn(a)} + ${fmtDecEn(b)}?`,
+    },
+    hint: {
+      sv: `Avrunda till närmaste tiotal: ${aBase} + ${bBase}!`,
+      en: `Round to the nearest ten: ${aBase} + ${bBase}!`,
+    },
+    explanation: {
+      sv: `${fmtDecSv(a)} + ${fmtDecSv(b)} ≈ ${aBase} + ${bBase} = ${ans}!`,
+      en: `${fmtDecEn(a)} + ${fmtDecEn(b)} ≈ ${aBase} + ${bBase} = ${ans}!`,
+    },
+    choices,
+    correctId,
+  };
+}
+
+// --- WRITTEN METHODS & POWERS OF 10 (10 / 100 / 1000) ---
+function genWrittenMethods(): GeneratedQuestion {
+  const mode = pick(['col-add', 'col-sub', 'col-mul', 'short-div', 'pow10'] as const);
+
+  if (mode === 'col-add') {
+    const a = randInt(245, 589);
+    const b = randInt(167, 388);
+    const ans = a + b;
+    const { choices, correctId } = makeNumericChoices(ans, [10, -10, 100, -100]);
+    return {
+      id: `wm-add-${Date.now()}-${Math.random()}`,
+      category: 'new-topic',
+      topicTag: { sv: 'Uppställning (+)', en: 'Column Addition' },
+      prompt: {
+        sv: `Räkna med uppställning: ${a} + ${b} = ?`,
+        en: `Use column addition: ${a} + ${b} = ?`,
+      },
+      hint: {
+        sv: `Addera ental, tiotal och hundratal för sig — glöm inte minnessiffran!`,
+        en: `Add ones, tens, and hundreds — don't forget to carry!`,
+      },
+      explanation: {
+        sv: `${a} + ${b} = ${ans}!`,
+        en: `${a} + ${b} = ${ans}!`,
+      },
+      choices,
+      correctId,
+    };
+  }
+
+  if (mode === 'col-sub') {
+    const a = randInt(502, 809);
+    const b = randInt(165, 389);
+    const ans = a - b;
+    const { choices, correctId } = makeNumericChoices(ans, [10, -10, 100, -100]);
+    return {
+      id: `wm-sub-${Date.now()}-${Math.random()}`,
+      category: 'new-topic',
+      topicTag: { sv: 'Uppställning (−)', en: 'Column Subtraction' },
+      prompt: {
+        sv: `Räkna med uppställning: ${a} − ${b} = ?`,
+        en: `Use column subtraction: ${a} − ${b} = ?`,
+      },
+      hint: {
+        sv: `Växla från tiotal/hundratal när den övre siffran är mindre än den undre.`,
+        en: `Borrow from tens/hundreds whenever the top digit is smaller.`,
+      },
+      explanation: {
+        sv: `${a} − ${b} = ${ans}! (Koll: ${ans} + ${b} = ${a})`,
+        en: `${a} − ${b} = ${ans}! (Check: ${ans} + ${b} = ${a})`,
+      },
+      choices,
+      correctId,
+    };
+  }
+
+  if (mode === 'col-mul') {
+    const a = randInt(24, 68);
+    const b = randInt(4, 8);
+    const ans = a * b;
+    const { choices, correctId } = makeNumericChoices(ans, [b, -b, 10, -10, 20]);
+    return {
+      id: `wm-mul-${Date.now()}-${Math.random()}`,
+      category: 'new-topic',
+      topicTag: { sv: 'Uppställning (×)', en: 'Column Multiplication' },
+      prompt: {
+        sv: `Räkna med uppställning: ${a} × ${b} = ?`,
+        en: `Use column multiplication: ${a} × ${b} = ?`,
+      },
+      hint: {
+        sv: `Dela upp: (${Math.floor(a / 10) * 10} × ${b}) + (${a % 10} × ${b})!`,
+        en: `Split it: (${Math.floor(a / 10) * 10} × ${b}) + (${a % 10} × ${b})!`,
+      },
+      explanation: {
+        sv: `${a} × ${b} = ${ans}!`,
+        en: `${a} × ${b} = ${ans}!`,
+      },
+      choices,
+      correctId,
+    };
+  }
+
+  if (mode === 'short-div') {
+    const d = pick([3, 4, 5, 6]);
+    const q = randInt(22, 68);
+    const dividend = d * q;
+    const { choices, correctId } = makeNumericChoices(q, [1, -1, 10, -10, 2]);
+    return {
+      id: `wm-div-${Date.now()}-${Math.random()}`,
+      category: 'new-topic',
+      topicTag: { sv: 'Kort division', en: 'Short Division' },
+      prompt: {
+        sv: `Använd kort division: ${dividend} ÷ ${d} = ?`,
+        en: `Use short division: ${dividend} ÷ ${d} = ?`,
+      },
+      hint: {
+        sv: `Börja från vänster med hundratal/tiotal och för över eventuell rest till nästa siffra!`,
+        en: `Start from the left digit and carry any remainder to the next digit!`,
+      },
+      explanation: {
+        sv: `${dividend} ÷ ${d} = ${q}! (Koll: ${q} × ${d} = ${dividend})`,
+        en: `${dividend} ÷ ${d} = ${q}! (Check: ${q} × ${d} = ${dividend})`,
+      },
+      choices,
+      correctId,
+    };
+  }
+
+  // × / ÷ by 10, 100, 1000
+  const isTimes = Math.random() > 0.5;
+  const pow = pick([10, 100, 1000]);
+  if (isTimes) {
+    const base = pick([2.4, 3.7, 4.5, 0.65, 1.25]);
+    const ans = Number((base * pow).toFixed(2));
+    const { choices, correctId } = makeDecimalChoices(ans, [
+      ans / 10,
+      ans * 10,
+      ans / 100,
+    ]);
+    return {
+      id: `pow-m-${Date.now()}-${Math.random()}`,
+      category: 'new-topic',
+      topicTag: { sv: '× 10 / 100 / 1000', en: '× 10 / 100 / 1000' },
+      prompt: {
+        sv: `Räkna ut ${fmtDecSv(base)} × ${pow}.`,
+        en: `Calculate ${fmtDecEn(base)} × ${pow}.`,
+      },
+      hint: {
+        sv: `Flytta decimaltecknet lika många steg åt höger som antalet nollor i ${pow}!`,
+        en: `Shift the decimal point right by the number of zeros in ${pow}!`,
+      },
+      explanation: {
+        sv: `${fmtDecSv(base)} × ${pow} = ${fmtDecSv(ans)}!`,
+        en: `${fmtDecEn(base)} × ${pow} = ${fmtDecEn(ans)}!`,
+      },
+      choices,
+      correctId,
+    };
+  }
+  const base = pick([45, 350, 720, 84, 1250]);
+  const ans = Number((base / pow).toFixed(3));
+  const { choices, correctId } = makeDecimalChoices(ans, [
+    ans * 10,
+    ans / 10,
+    ans * 100,
+  ]);
+  return {
+    id: `pow-d-${Date.now()}-${Math.random()}`,
+    category: 'new-topic',
+    topicTag: { sv: '÷ 10 / 100 / 1000', en: '÷ 10 / 100 / 1000' },
+    prompt: {
+      sv: `Räkna ut ${base} ÷ ${pow}.`,
+      en: `Calculate ${base} ÷ ${pow}.`,
+    },
+    hint: {
+      sv: `Flytta decimaltecknet lika många steg åt vänster som antalet nollor i ${pow}!`,
+      en: `Shift the decimal point left by the number of zeros in ${pow}!`,
+    },
+    explanation: {
+      sv: `${base} ÷ ${pow} = ${fmtDecSv(ans)}!`,
+      en: `${base} ÷ ${pow} = ${fmtDecEn(ans)}!`,
+    },
+    choices,
+    correctId,
+  };
+}
+
 // --- BOSS WORD PROBLEM (Q8) ---
 function genBossWordProblem(level: 1 | 2 | 3): GeneratedQuestion {
   const items = randInt(3, level === 1 ? 4 : 6);
@@ -544,6 +936,9 @@ export function generateDailyMission(level: 1 | 2 | 3): GeneratedQuestion[] {
     () => genUnitConversion(level),
     () => genVolume(level),
     () => genRounding(),
+    () => genDecimalArithmetic(),
+    () => genEstimation(),
+    () => genWrittenMethods(),
   ]);
 
   return [

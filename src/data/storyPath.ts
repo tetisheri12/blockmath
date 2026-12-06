@@ -89,7 +89,12 @@ export const STORY_PATH_STOPS: StoryPathStop[] = [
       sv: 'Mot Redstone-citadellet för att väcka min Redstone-gnista!',
       en: 'Head to Redstone Citadel to rekindle my Redstone Spark!',
     },
-    questIds: ['redstone-logic', 'speedrun-decimals', 'pattern-crafter'],
+    questIds: [
+      'redstone-logic',
+      'speedrun-decimals',
+      'decimal-forge',
+      'pattern-crafter',
+    ],
     storyPowerId: 'redstone-spark',
   },
   {
@@ -133,7 +138,12 @@ export const STORY_PATH_STOPS: StoryPathStop[] = [
       sv: 'Sista kraften! Klättra upp till Mästartoppen och hämta min Skal-lins!',
       en: 'The final power! Climb Summit Peaks to win back my Scale Lens!',
     },
-    questIds: ['grade6-algebra', 'grade6-percent-scale', 'grade6-angles-procode'],
+    questIds: [
+      'grade6-algebra',
+      'grade6-percent-scale',
+      'written-methods-tower',
+      'grade6-angles-procode',
+    ],
     storyPowerId: 'scale-lens',
   },
   {

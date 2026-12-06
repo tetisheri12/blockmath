@@ -156,7 +156,7 @@ const REALMS = [
       sv: 'Binära lampor, decimaltal, hastighet och mönster.',
       en: 'Binary lamps, decimals, speed, and sequences.',
     },
-    questIds: ['redstone-logic', 'speedrun-decimals', 'pattern-crafter'],
+    questIds: ['redstone-logic', 'speedrun-decimals', 'decimal-forge', 'pattern-crafter'],
   },
   {
     id: 'codelab',
@@ -176,7 +176,7 @@ const REALMS = [
       sv: 'Tuffare ekvationer, procentrabatter, skala 1:50 & funktioner.',
       en: 'Tougher equations, % discounts, 1:50 map scale & functions.',
     },
-    questIds: ['grade6-algebra', 'grade6-percent-scale', 'grade6-angles-procode'],
+    questIds: ['grade6-algebra', 'grade6-percent-scale', 'written-methods-tower', 'grade6-angles-procode'],
   },
   {
     id: 'chapter2',

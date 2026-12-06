@@ -222,9 +222,9 @@ type OverlayScreen =
 const REALM_QUEST_IDS: Record<Exclude<RealmOpeningId, 'equation-mine'>, string[]> = {
   overworld: ['base-builder', 'world-coords', 'mirror-angles'],
   market: ['chest-fractions', 'stack-master', 'trading-scale', 'loot-probability'],
-  citadel: ['redstone-logic', 'speedrun-decimals', 'pattern-crafter'],
+  citadel: ['redstone-logic', 'speedrun-decimals', 'decimal-forge', 'pattern-crafter'],
   codelab: ['agent-coder', 'if-else-crafter', 'variable-lab'],
-  grade6: ['grade6-algebra', 'grade6-percent-scale', 'grade6-angles-procode'],
+  grade6: ['grade6-algebra', 'grade6-percent-scale', 'written-methods-tower', 'grade6-angles-procode'],
   chapter2: [
     'frost-negatives',
     'data-vault',
