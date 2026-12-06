@@ -880,6 +880,283 @@ function genWrittenMethods(): GeneratedQuestion {
   };
 }
 
+// --- TIME CALCULATIONS (Elapsed time & clock addition) ---
+function fmtClock(totalMins: number): string {
+  const h = Math.floor(totalMins / 60) % 24;
+  const m = totalMins % 60;
+  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+}
+
+function genTimeCalculation(): GeneratedQuestion {
+  const isElapsed = Math.random() > 0.5;
+  if (isElapsed) {
+    const startH = randInt(8, 15);
+    const startM = pick([35, 40, 45, 50]);
+    const durMins = pick([45, 55, 75, 85, 95, 105]);
+    const startTotal = startH * 60 + startM;
+    const endTotal = startTotal + durMins;
+    const { choices, correctId } = makeNumericChoices(
+      durMins,
+      [10, -10, 15, -15, 20],
+      { sv: 'min', en: 'min' }
+    );
+    return {
+      id: `time-el-${Date.now()}-${Math.random()}`,
+      category: 'new-topic',
+      topicTag: { sv: 'Tidsberäkning', en: 'Time Calculation' },
+      prompt: {
+        sv: `Gruvtåget avgår kl ${fmtClock(startTotal)} och kommer fram kl ${fmtClock(endTotal)}. Hur många MINUTER tar resan?`,
+        en: `The minecart leaves at ${fmtClock(startTotal)} and arrives at ${fmtClock(endTotal)}. How many MINUTES is the trip?`,
+      },
+      hint: {
+        sv: `Hoppa först till hel timme (${60 - startM} min), räkna sedan resten fram till ${fmtClock(endTotal)}!`,
+        en: `Jump to the next whole hour first (${60 - startM} min), then count the rest up to ${fmtClock(endTotal)}!`,
+      },
+      explanation: {
+        sv: `Från ${fmtClock(startTotal)} till ${fmtClock(endTotal)} är exakt ${durMins} minuter!`,
+        en: `From ${fmtClock(startTotal)} to ${fmtClock(endTotal)} is exactly ${durMins} minutes!`,
+      },
+      choices,
+      correctId,
+    };
+  }
+
+  const startH = randInt(9, 17);
+  const startM = pick([25, 35, 40, 45, 50]);
+  const addM = pick([25, 30, 35, 45, 50]);
+  const startTotal = startH * 60 + startM;
+  const endTotal = startTotal + addM;
+  const ansStr = fmtClock(endTotal);
+  const wrongs = [
+    fmtClock(endTotal + 10),
+    fmtClock(endTotal - 10),
+    fmtClock(endTotal + 60),
+  ];
+  const all = shuffle([ansStr, ...wrongs]);
+  return {
+    id: `time-add-${Date.now()}-${Math.random()}`,
+    category: 'new-topic',
+    topicTag: { sv: 'Tidsberäkning', en: 'Time Calculation' },
+    prompt: {
+      sv: `Klockan är ${fmtClock(startTotal)}. Vad är klockan om ${addM} minuter?`,
+      en: `It is ${fmtClock(startTotal)}. What time will it be in ${addM} minutes?`,
+    },
+    hint: {
+      sv: `Lägg först till ${60 - startM} min för att nå hel timme (${fmtClock((startH + 1) * 60)}), lägg sedan till resten!`,
+      en: `Add ${60 - startM} min first to reach the whole hour (${fmtClock((startH + 1) * 60)}), then add the rest!`,
+    },
+    explanation: {
+      sv: `${fmtClock(startTotal)} + ${addM} min = ${ansStr}!`,
+      en: `${fmtClock(startTotal)} + ${addM} min = ${ansStr}!`,
+    },
+    choices: all.map((t) => ({ id: `t-${t}`, label: { sv: t, en: t } })),
+    correctId: `t-${ansStr}`,
+  };
+}
+
+// --- LINE & PIE CHARTS ---
+function genLineAndPieCharts(): GeneratedQuestion {
+  const isPie = Math.random() > 0.5;
+  if (isPie) {
+    const total = pick([40, 60, 80, 100, 120]);
+    const pct = pick([10, 25, 50]);
+    const ans = Math.round((total * pct) / 100);
+    const { choices, correctId } = makeNumericChoices(ans, [5, -5, 10, -10, 4]);
+    return {
+      id: `pie-${Date.now()}-${Math.random()}`,
+      category: 'new-topic',
+      topicTag: { sv: 'Cirkeldiagram', en: 'Pie Chart' },
+      prompt: {
+        sv: `Ett cirkeldiagram visar totalt ${total} föremål. En sektor motsvarar ${pct}%. Hur många föremål är det?`,
+        en: `A pie chart shows ${total} items in total. One slice is ${pct}%. How many items is that?`,
+      },
+      hint: {
+        sv:
+          pct === 50
+            ? `50% är hälften — dela ${total} med 2!`
+            : pct === 25
+            ? `25% är en fjärdedel — dela ${total} med 4!`
+            : `10% är en tiondel — dela ${total} med 10!`,
+        en:
+          pct === 50
+            ? `50% is half — divide ${total} by 2!`
+            : pct === 25
+            ? `25% is a quarter — divide ${total} by 4!`
+            : `10% is a tenth — divide ${total} by 10!`,
+      },
+      explanation: {
+        sv: `${pct}% av ${total} = ${ans}!`,
+        en: `${pct}% of ${total} = ${ans}!`,
+      },
+      choices,
+      correctId,
+    };
+  }
+
+  // Line chart change across days
+  const mon = randInt(6, 14);
+  const tue = mon + randInt(3, 8);
+  const wed = tue + randInt(4, 10);
+  const thu = wed - randInt(2, 6);
+  const diff = wed - mon;
+  const { choices, correctId } = makeNumericChoices(diff, [2, -2, 4, -4, 6]);
+  return {
+    id: `line-${Date.now()}-${Math.random()}`,
+    category: 'new-topic',
+    topicTag: { sv: 'Linjediagram', en: 'Line Chart' },
+    prompt: {
+      sv: `Ett linjediagram visar smaragder per dag: Mån ${mon}, Tis ${tue}, Ons ${wed}, Tor ${thu}. Med hur mycket ökade antalet från Måndag till Onsdag?`,
+      en: `A line chart shows emeralds per day: Mon ${mon}, Tue ${tue}, Wed ${wed}, Thu ${thu}. By how much did it increase from Monday to Wednesday?`,
+    },
+    hint: {
+      sv: `Ta värdet på Onsdag (${wed}) minus värdet på Måndag (${mon})!`,
+      en: `Subtract Monday’s value (${mon}) from Wednesday’s value (${wed})!`,
+    },
+    explanation: {
+      sv: `${wed} − ${mon} = ${diff} smaragder i ökning!`,
+      en: `${wed} − ${mon} = ${diff} emeralds increase!`,
+    },
+    choices,
+    correctId,
+  };
+}
+
+// --- MODE (TYPVÄRDE) ---
+function genModeOnly(): GeneratedQuestion {
+  const modeVal = randInt(3, 12);
+  const others = [modeVal - 2, modeVal - 1, modeVal + 1, modeVal + 3].filter(
+    (v) => v > 0
+  );
+  const list = shuffle([
+    modeVal,
+    modeVal,
+    modeVal,
+    others[0],
+    others[1],
+    others[2],
+    others[0],
+  ]);
+  const { choices, correctId } = makeNumericChoices(modeVal, [
+    1,
+    -1,
+    2,
+    -2,
+    3,
+  ]);
+  return {
+    id: `mode-${Date.now()}-${Math.random()}`,
+    category: 'new-topic',
+    topicTag: { sv: 'Typvärde (Mode)', en: 'Mode (Typvärde)' },
+    prompt: {
+      sv: `Här är 7 tärningskast/fynd: [${list.join(', ')}]. Vad är TYPVÄRDET (det vanligaste talet)?`,
+      en: `Here are 7 loot drops: [${list.join(', ')}]. What is the MODE (most frequent number)?`,
+    },
+    hint: {
+      sv: `Räkna vilket tal som förekommer FLEST gånger i listan!`,
+      en: `Count which number appears the MOST times in the list!`,
+    },
+    explanation: {
+      sv: `Talet ${modeVal} förekommer 3 gånger — flest av alla — så typvärdet är ${modeVal}!`,
+      en: `The number ${modeVal} appears 3 times — more than any other — so the mode is ${modeVal}!`,
+    },
+    choices,
+    correctId,
+  };
+}
+
+// --- LENGTH & WEIGHT UNITS (mm, cm, dm, m, km & g, hg, kg, ton) ---
+function genLengthAndWeightUnits(): GeneratedQuestion {
+  const kind = pick(['m-to-dm', 'dm-to-cm', 'kg-to-hg', 'hg-to-g', 'ton-to-kg'] as const);
+  if (kind === 'm-to-dm') {
+    const m = pick([1.5, 2.4, 3.5, 4.2, 6]);
+    const ans = Math.round(m * 10);
+    const { choices, correctId } = makeNumericChoices(ans, [10, -10, ans * 9, 5], { sv: 'dm', en: 'dm' });
+    return {
+      id: `len-mdm-${Date.now()}-${Math.random()}`,
+      category: 'new-topic',
+      topicTag: { sv: 'Längdenheter', en: 'Length Units' },
+      prompt: {
+        sv: `Hur många decimeter (dm) är ${fmtDecSv(m)} meter (m)?`,
+        en: `How many decimeters (dm) is ${fmtDecEn(m)} meters (m)?`,
+      },
+      hint: { sv: '1 m = 10 dm!', en: '1 m = 10 dm!' },
+      explanation: { sv: `${fmtDecSv(m)} m × 10 = ${ans} dm!`, en: `${fmtDecEn(m)} m × 10 = ${ans} dm!` },
+      choices,
+      correctId,
+    };
+  }
+  if (kind === 'dm-to-cm') {
+    const dm = randInt(3, 14);
+    const ans = dm * 10;
+    const { choices, correctId } = makeNumericChoices(ans, [10, -10, 50, -20], { sv: 'cm', en: 'cm' });
+    return {
+      id: `len-dcm-${Date.now()}-${Math.random()}`,
+      category: 'new-topic',
+      topicTag: { sv: 'Längdenheter', en: 'Length Units' },
+      prompt: {
+        sv: `Hur många centimeter (cm) är ${dm} decimeter (dm)?`,
+        en: `How many centimeters (cm) is ${dm} decimeters (dm)?`,
+      },
+      hint: { sv: '1 dm = 10 cm!', en: '1 dm = 10 cm!' },
+      explanation: { sv: `${dm} dm × 10 = ${ans} cm!`, en: `${dm} dm × 10 = ${ans} cm!` },
+      choices,
+      correctId,
+    };
+  }
+  if (kind === 'kg-to-hg') {
+    const kg = pick([1.5, 2.5, 3, 4.5, 7]);
+    const ans = Math.round(kg * 10);
+    const { choices, correctId } = makeNumericChoices(ans, [10, -10, 5, -5], { sv: 'hg', en: 'hg' });
+    return {
+      id: `wt-kghg-${Date.now()}-${Math.random()}`,
+      category: 'new-topic',
+      topicTag: { sv: 'Viktenheter', en: 'Weight Units' },
+      prompt: {
+        sv: `Hur många hektogram (hg) är ${fmtDecSv(kg)} kg?`,
+        en: `How many hectograms (hg) is ${fmtDecEn(kg)} kg?`,
+      },
+      hint: { sv: '1 kg = 10 hg!', en: '1 kg = 10 hg!' },
+      explanation: { sv: `${fmtDecSv(kg)} kg × 10 = ${ans} hg!`, en: `${fmtDecEn(kg)} kg × 10 = ${ans} hg!` },
+      choices,
+      correctId,
+    };
+  }
+  if (kind === 'hg-to-g') {
+    const hg = randInt(2, 9);
+    const ans = hg * 100;
+    const { choices, correctId } = makeNumericChoices(ans, [100, -100, 50, 200], { sv: 'g', en: 'g' });
+    return {
+      id: `wt-hgg-${Date.now()}-${Math.random()}`,
+      category: 'new-topic',
+      topicTag: { sv: 'Viktenheter', en: 'Weight Units' },
+      prompt: {
+        sv: `Hur många gram (g) är ${hg} hektogram (hg)?`,
+        en: `How many grams (g) is ${hg} hectograms (hg)?`,
+      },
+      hint: { sv: '1 hg = 100 g!', en: '1 hg = 100 g!' },
+      explanation: { sv: `${hg} hg × 100 = ${ans} g!`, en: `${hg} hg × 100 = ${ans} g!` },
+      choices,
+      correctId,
+    };
+  }
+  const ton = pick([1.5, 2, 2.5, 3.5, 4]);
+  const ans = Math.round(ton * 1000);
+  const { choices, correctId } = makeNumericChoices(ans, [500, -500, 1000, 200], { sv: 'kg', en: 'kg' });
+  return {
+    id: `wt-tkg-${Date.now()}-${Math.random()}`,
+    category: 'new-topic',
+    topicTag: { sv: 'Viktenheter', en: 'Weight Units' },
+    prompt: {
+      sv: `En stenlast väger ${fmtDecSv(ton)} ton. Hur många kilogram (kg) är det?`,
+      en: `A stone cart weighs ${fmtDecEn(ton)} metric tons. How many kilograms (kg) is that?`,
+    },
+    hint: { sv: '1 ton = 1000 kg!', en: '1 metric ton = 1000 kg!' },
+    explanation: { sv: `${fmtDecSv(ton)} ton × 1000 = ${ans} kg!`, en: `${fmtDecEn(ton)} ton × 1000 = ${ans} kg!` },
+    choices,
+    correctId,
+  };
+}
+
 // --- BOSS WORD PROBLEM (Q8) ---
 function genBossWordProblem(level: 1 | 2 | 3): GeneratedQuestion {
   const items = randInt(3, level === 1 ? 4 : 6);
@@ -939,6 +1216,10 @@ export function generateDailyMission(level: 1 | 2 | 3): GeneratedQuestion[] {
     () => genDecimalArithmetic(),
     () => genEstimation(),
     () => genWrittenMethods(),
+    () => genTimeCalculation(),
+    () => genLineAndPieCharts(),
+    () => genModeOnly(),
+    () => genLengthAndWeightUnits(),
   ]);
 
   return [

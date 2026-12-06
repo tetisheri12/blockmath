@@ -52,6 +52,7 @@ export const STORY_POWERS: StoryPowerDef[] = [
       'chest-fractions',
       'stack-master',
       'trading-scale',
+      'clock-and-scales',
       'loot-probability',
     ],
     name: { sv: 'Balansstaven', en: 'Balance Beam' },

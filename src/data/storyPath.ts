@@ -59,6 +59,7 @@ export const STORY_PATH_STOPS: StoryPathStop[] = [
       'chest-fractions',
       'stack-master',
       'trading-scale',
+      'clock-and-scales',
       'loot-probability',
     ],
     storyPowerId: 'balance-beam',
@@ -161,6 +162,7 @@ export const STORY_PATH_STOPS: StoryPathStop[] = [
     questIds: [
       'frost-negatives',
       'data-vault',
+      'chart-observatory',
       'master-measurements',
       'boss-runaway-loop',
     ],

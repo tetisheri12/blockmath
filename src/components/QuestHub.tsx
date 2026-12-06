@@ -146,6 +146,7 @@ const REALMS = [
       'chest-fractions',
       'stack-master',
       'trading-scale',
+      'clock-and-scales',
       'loot-probability',
     ],
   },
@@ -190,6 +191,7 @@ const REALMS = [
     questIds: [
       'frost-negatives',
       'data-vault',
+      'chart-observatory',
       'master-measurements',
       'boss-runaway-loop',
     ],

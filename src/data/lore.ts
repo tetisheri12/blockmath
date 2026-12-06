@@ -42,7 +42,7 @@ export const REALM_LORE: RealmLore[] = [
     guardian: { sv: 'Väktare: Handlaren Luna', en: 'Guardian: Merchant Luna' },
     accent: 'amber',
     badgeColor: 'text-amber-300 bg-amber-500/15 border-amber-400/30',
-    questIds: ['chest-fractions', 'stack-master', 'trading-scale', 'loot-probability'],
+    questIds: ['chest-fractions', 'stack-master', 'trading-scale', 'clock-and-scales', 'loot-probability'],
   },
   {
     id: 'citadel',
@@ -106,7 +106,7 @@ export const REALM_LORE: RealmLore[] = [
     guardian: { sv: 'Slutboss: THE GLITCH (while true)', en: 'Final Boss: THE GLITCH (while true)' },
     accent: 'rose',
     badgeColor: 'text-rose-300 bg-rose-500/20 border-rose-400/50',
-    questIds: ['frost-negatives', 'data-vault', 'master-measurements', 'boss-runaway-loop'],
+    questIds: ['frost-negatives', 'data-vault', 'chart-observatory', 'master-measurements', 'boss-runaway-loop'],
   },
 ];
 

@@ -3038,4 +3038,369 @@ export const QUESTS: Quest[] = [
       },
     ],
   },
+  {
+    id: 'clock-and-scales',
+    theme: 'amber',
+    icon: 'gauge',
+    title: {
+      sv: 'Klocktornet & Mått: Tid, Längd & Vikt',
+      en: 'Clocktower & Scales: Time, Length & Weight',
+    },
+    subtitle: {
+      sv: 'Räkna tid över hel timme, klockslag och omvandla längd (mm, cm, dm, m, km) och vikt (g, hg, kg, ton).',
+      en: 'Calculate elapsed time, clock times, and convert length (mm, cm, dm, m, km) and weight (g, hg, kg, ton).',
+    },
+    lgrTag: { sv: 'Tid, Längd & Vikt • Åk 5–6', en: 'Time, Length & Weight • Grade 5–6' },
+    codingBridge: { sv: 'Tidsstämplar & enhetskonvertering', en: 'Timestamps & unit conversion' },
+    vocab: [
+      { sv: 'Tidsskillnad', en: 'Elapsed time' },
+      { sv: 'Decimeter (dm)', en: 'Decimeter (dm)' },
+      { sv: 'Hektogram (hg)', en: 'Hectogram (hg)' },
+    ],
+    emeraldReward: 65,
+    steps: [
+      {
+        id: 'cs-1',
+        type: 'code-logic',
+        title: {
+          sv: 'Tidsskillnad över hel timme',
+          en: 'Elapsed Time Across the Hour',
+        },
+        prompt: {
+          sv: 'Byns tåg avgår kl 09:45 och kommer fram kl 11:20. Hur lång är resan?',
+          en: 'The village minecart leaves at 09:45 and arrives at 11:20. How long is the trip?',
+        },
+        hint: {
+          sv: 'Hoppa till hel timme! 09:45 → 10:00 (15 min), 10:00 → 11:00 (1 tim), 11:00 → 11:20 (20 min). Lägg ihop!',
+          en: 'Jump to the whole hour! 09:45 → 10:00 (15 min), 10:00 → 11:00 (1 h), 11:00 → 11:20 (20 min). Add them up!',
+        },
+        insight: {
+          sv: '15 min + 1 tim + 20 min = 1 tim 35 min (95 minuter)! Att hoppa via hela timmar gör tidsräkning superlätt.',
+          en: '15 min + 1 h + 20 min = 1 h 35 min (95 minutes)! Jumping to whole hours makes elapsed time super clear.',
+        },
+        conceptCard: {
+          title: { sv: 'Hopp-metoden för tid', en: 'The Hour-Jump Method' },
+          bullets: [
+            {
+              sv: '1 timme = 60 minuter (INTE 100!).',
+              en: '1 hour = 60 minutes (NOT 100!).',
+            },
+            {
+              sv: 'Hoppa först till närmaste hela timme, räkna hela timmar, lägg till slutminuterna.',
+              en: 'Jump to the next whole hour first, count whole hours, then add the remaining minutes.',
+            },
+          ],
+        },
+        codeLines: [
+          '09:45 -> 10:00  (+15 min)',
+          '10:00 -> 11:00  (+1 h)',
+          '11:00 -> 11:20  (+20 min)',
+          'Total = ?',
+        ],
+        questionLabel: { sv: 'Hur lång är resan?', en: 'How long is the trip?' },
+        choices: [
+          { id: '125', label: { sv: '1 tim 25 min', en: '1 h 25 min' } },
+          { id: '135', label: { sv: '1 tim 35 min', en: '1 h 35 min' } },
+          { id: '175', label: { sv: '1 tim 75 min', en: '1 h 75 min' } },
+          { id: '215', label: { sv: '2 tim 15 min', en: '2 h 15 min' } },
+        ],
+        correctChoiceId: '135',
+      },
+      {
+        id: 'cs-2',
+        type: 'code-logic',
+        title: {
+          sv: 'Lägga till minuter på klockan',
+          en: 'Adding Minutes to a Clock Time',
+        },
+        prompt: {
+          sv: 'Ugnen startar kl 14:35 och ska smälta malm i 45 minuter. Vad är klockan när malmen är klar?',
+          en: 'The furnace starts at 14:35 and smelts ore for 45 minutes. What time is it when the ore finishes?',
+        },
+        hint: {
+          sv: '14:35 + 25 min = 15:00. Hur många minuter återstår av de 45 minuterna? 45 − 25 = 20 min!',
+          en: '14:35 + 25 min = 15:00. How many minutes are left out of 45? 45 − 25 = 20 min!',
+        },
+        insight: {
+          sv: '14:35 + 25 min = 15:00, plus 20 min = 15:20! (Inte 14:80 — varje 60 minuter blir en ny timme.)',
+          en: '14:35 + 25 min = 15:00, plus 20 min = 15:20! (Every 60 minutes rolls over into a new hour.)',
+        },
+        codeLines: [
+          'start   = 14:35',
+          'smelt   = +45 min',
+          '14:35 + 25 min = 15:00',
+          '15:00 + 20 min = ??:??',
+        ],
+        questionLabel: { sv: 'När är malmen klar?', en: 'When does the ore finish?' },
+        choices: [
+          { id: '1510', label: { sv: '15:10', en: '15:10' } },
+          { id: '1520', label: { sv: '15:20', en: '15:20' } },
+          { id: '1525', label: { sv: '15:25', en: '15:25' } },
+          { id: '1480', label: { sv: '14:80', en: '14:80' } },
+        ],
+        correctChoiceId: '1520',
+      },
+      {
+        id: 'cs-3',
+        type: 'code-logic',
+        title: {
+          sv: 'Längdenheter: mm, cm, dm, m & km',
+          en: 'Length Units: mm, cm, dm, m & km',
+        },
+        prompt: {
+          sv: 'En brobjälke är 2,5 meter (m) lång. Hur många decimeter (dm) är 2,5 m?',
+          en: 'A bridge beam is 2.5 meters (m) long. How many decimeters (dm) is 2.5 m?',
+        },
+        hint: {
+          sv: '1 meter = 10 decimeter (dm). Multiplicera 2,5 × 10!',
+          en: '1 meter = 10 decimeters (dm). Multiply 2.5 × 10!',
+        },
+        insight: {
+          sv: '2,5 m = 25 dm = 250 cm = 2500 mm! Varje steg mellan m → dm → cm → mm är × 10.',
+          en: '2.5 m = 25 dm = 250 cm = 2500 mm! Every step m → dm → cm → mm multiplies by 10.',
+        },
+        conceptCard: {
+          title: { sv: 'Längdtrappan (× 10 per steg)', en: 'The Length Ladder (× 10 per step)' },
+          bullets: [
+            { sv: '1 km = 1000 m', en: '1 km = 1000 m' },
+            { sv: '1 m = 10 dm = 100 cm = 1000 mm', en: '1 m = 10 dm = 100 cm = 1000 mm' },
+          ],
+        },
+        codeLines: [
+          '1 m   = 10 dm',
+          '2.5 m = 2.5 * 10 dm',
+          '      = ?? dm',
+        ],
+        questionLabel: { sv: 'Hur många dm är 2,5 m?', en: 'How many dm is 2.5 m?' },
+        choices: [
+          { id: '25', label: { sv: '25 dm', en: '25 dm' } },
+          { id: '250', label: { sv: '250 dm', en: '250 dm' } },
+          { id: '025', label: { sv: '0,25 dm', en: '0.25 dm' } },
+          { id: '2500', label: { sv: '2500 dm', en: '2500 dm' } },
+        ],
+        correctChoiceId: '25',
+      },
+      {
+        id: 'cs-4',
+        type: 'code-logic',
+        title: {
+          sv: 'Viktenheter: g, hg, kg & ton',
+          en: 'Weight Units: g, hg, kg & ton',
+        },
+        prompt: {
+          sv: 'Du köper 6 hg (hektogram) gyllene äpplen och 400 g (gram) bär. Hur mycket väger allt i KILOGRAM (kg)?',
+          en: 'You buy 6 hg (hectograms) of golden apples and 400 g (grams) of berries. How much is the total in KILOGRAMS (kg)?',
+        },
+        hint: {
+          sv: '1 hg = 100 g, så 6 hg = 600 g! Lägg ihop 600 g + 400 g = 1000 g = ? kg.',
+          en: '1 hg = 100 g, so 6 hg = 600 g! Add 600 g + 400 g = 1000 g = ? kg.',
+        },
+        insight: {
+          sv: '6 hg + 400 g = 600 g + 400 g = 1000 g = 1 kg! Och 1000 kg = 1 ton.',
+          en: '6 hg + 400 g = 600 g + 400 g = 1000 g = 1 kg! And 1000 kg = 1 metric ton.',
+        },
+        conceptCard: {
+          title: { sv: 'Vikttrappan (g, hg, kg, ton)', en: 'The Weight Ladder (g, hg, kg, ton)' },
+          bullets: [
+            { sv: '1 hg = 100 g', en: '1 hg = 100 g' },
+            { sv: '1 kg = 10 hg = 1000 g', en: '1 kg = 10 hg = 1000 g' },
+            { sv: '1 ton = 1000 kg', en: '1 ton = 1000 kg' },
+          ],
+        },
+        codeLines: [
+          'apples  = 6 hg   (= 600 g)',
+          'berries = 400 g',
+          'total_g = 600 + 400 = 1000 g',
+          'total_kg = ? kg',
+        ],
+        questionLabel: { sv: 'Total vikt i kilogram?', en: 'Total weight in kilograms?' },
+        choices: [
+          { id: '1', label: { sv: '1 kg', en: '1 kg' } },
+          { id: '10', label: { sv: '10 kg', en: '10 kg' } },
+          { id: '01', label: { sv: '0,1 kg', en: '0.1 kg' } },
+          { id: '64', label: { sv: '6,4 kg', en: '6.4 kg' } },
+        ],
+        correctChoiceId: '1',
+      },
+    ],
+  },
+  {
+    id: 'chart-observatory',
+    theme: 'indigo',
+    icon: 'table',
+    title: {
+      sv: 'Diagram-observatoriet: Linje, Cirkel & Typvärde',
+      en: 'Chart Observatory: Line, Pie & Mode',
+    },
+    subtitle: {
+      sv: 'Läs linjediagram och cirkeldiagram, och hitta typvärdet (mode) i verkliga speldata!',
+      en: 'Read line charts and pie charts, and find the mode (typvärde) in real game data!',
+    },
+    lgrTag: { sv: 'Diagram & Typvärde • Åk 5–6', en: 'Charts & Mode • Grade 5–6' },
+    codingBridge: { sv: 'Datavisualisering & statistik', en: 'Data visualization & statistics' },
+    vocab: [
+      { sv: 'Linjediagram', en: 'Line chart' },
+      { sv: 'Cirkeldiagram', en: 'Pie chart' },
+      { sv: 'Typvärde', en: 'Mode' },
+    ],
+    emeraldReward: 70,
+    steps: [
+      {
+        id: 'co-1',
+        type: 'code-logic',
+        title: {
+          sv: 'Läsa ett linjediagram',
+          en: 'Reading a Line Chart',
+        },
+        prompt: {
+          sv: 'Linjediagrammet visar antalet smaragder som grävdes Mån–Fre. Mellan vilka två dagar ÖKADE antalet som mest?',
+          en: 'The line chart shows emeralds mined Mon–Fri. Between which two days did the count INCREASE the most?',
+        },
+        hint: {
+          sv: 'Jämför ökningarna: Mån→Tis (+4), Tis→Ons (+12), Ons→Tor (−3), Tor→Fre (+5). Vilket hopp är störst?',
+          en: 'Compare the jumps: Mon→Tue (+4), Tue→Wed (+12), Wed→Thu (−3), Thu→Fri (+5). Which jump is largest?',
+        },
+        insight: {
+          sv: 'Tis→Ons ökade från 10 till 22 (+12 smaragder)! I ett linjediagram syns den snabbaste ökningen som den brantaste uppförsbacken.',
+          en: 'Tue→Wed jumped from 10 to 22 (+12 emeralds)! On a line chart, the steepest upward slope is the biggest increase.',
+        },
+        codeLines: [
+          '25 |          * (22)          * (24)',
+          '20 |                 * (19)',
+          '15 |',
+          '10 |     * (10)',
+          ' 5 | * (6)',
+          '   +-----------------------------',
+          '    Mon  Tue  Wed   Thu   Fri',
+        ],
+        questionLabel: { sv: 'Största ökningen skedde mellan:', en: 'Biggest increase happened between:' },
+        choices: [
+          { id: 'mt', label: { sv: 'Mån → Tis', en: 'Mon → Tue' } },
+          { id: 'tw', label: { sv: 'Tis → Ons', en: 'Tue → Wed' } },
+          { id: 'wt', label: { sv: 'Ons → Tor', en: 'Wed → Thu' } },
+          { id: 'tf', label: { sv: 'Tor → Fre', en: 'Thu → Fri' } },
+        ],
+        correctChoiceId: 'tw',
+      },
+      {
+        id: 'co-2',
+        type: 'code-logic',
+        title: {
+          sv: 'Läsa ett cirkeldiagram (Andelar)',
+          en: 'Reading a Pie Chart (Shares)',
+        },
+        prompt: {
+          sv: 'Cirkeldiagrammet visar 80 fynd i gruvan: 50% kol, 25% järn, 15% guld och resten diamanter. Hur många JÄRN hittades?',
+          en: 'The pie chart shows 80 mine finds: 50% coal, 25% iron, 15% gold, and the rest diamonds. How many IRON were found?',
+        },
+        hint: {
+          sv: '25% är en fjärdedel (1/4) av hela cirkeln! Dela 80 med 4.',
+          en: '25% is one quarter (1/4) of the whole circle! Divide 80 by 4.',
+        },
+        insight: {
+          sv: '25% av 80 = 80 ÷ 4 = 20 järn! Och diamanterna är 100% − (50+25+15)% = 10% = 8 diamanter.',
+          en: '25% of 80 = 80 ÷ 4 = 20 iron! And diamonds are 100% − (50+25+15)% = 10% = 8 diamonds.',
+        },
+        conceptCard: {
+          title: { sv: 'Hela cirkeln = 100%', en: 'Whole Pie = 100%' },
+          bullets: [
+            { sv: '50% = hälften (÷ 2) • 25% = en fjärdedel (÷ 4) • 10% = en tiondel (÷ 10).', en: '50% = half (÷ 2) • 25% = quarter (÷ 4) • 10% = tenth (÷ 10).' },
+          ],
+        },
+        codeLines: [
+          'Total finds = 80  (100%)',
+          '  Coal     : 50%  (half)',
+          '  Iron     : 25%  (quarter)',
+          '  Gold     : 15%',
+          '  Diamonds : 10%',
+        ],
+        questionLabel: { sv: 'Hur många järn hittades (25% av 80)?', en: 'How many iron were found (25% of 80)?' },
+        choices: [
+          { id: '15', label: { sv: '15 järn', en: '15 iron' } },
+          { id: '20', label: { sv: '20 järn', en: '20 iron' } },
+          { id: '25', label: { sv: '25 järn', en: '25 iron' } },
+          { id: '40', label: { sv: '40 järn', en: '40 iron' } },
+        ],
+        correctChoiceId: '20',
+      },
+      {
+        id: 'co-3',
+        type: 'code-logic',
+        title: {
+          sv: 'Typvärde (Mode) — Det vanligaste värdet',
+          en: 'Mode (Typvärde) — Most Frequent Value',
+        },
+        prompt: {
+          sv: 'Sju skattkistor gav dessa antal diamanter: [4, 7, 5, 7, 9, 7, 4]. Vad är TYPVÄRDET (mode)?',
+          en: 'Seven loot chests dropped these diamond counts: [4, 7, 5, 7, 9, 7, 4]. What is the MODE (typvärde)?',
+        },
+        hint: {
+          sv: 'Räkna hur många gånger varje tal förekommer: 4 (2 ggr), 5 (1 ggr), 7 (3 ggr), 9 (1 ggr).',
+          en: 'Count how often each number appears: 4 (2 times), 5 (1 time), 7 (3 times), 9 (1 time).',
+        },
+        insight: {
+          sv: 'Typvärdet är 7 eftersom 7 förekommer flest gånger (3 gånger)! Kom ihåg: Typvärde = "typiskt vanligast".',
+          en: 'The mode is 7 because 7 appears the most times (3 times)! Remember: Mode = Most Often.',
+        },
+        conceptCard: {
+          title: { sv: 'Typvärde vs Median vs Medelvärde', en: 'Mode vs Median vs Mean' },
+          bullets: [
+            { sv: 'Typvärde (Mode) = värdet som förekommer FLEST gånger.', en: 'Mode = the value that appears MOST often.' },
+            { sv: 'Median = det mittersta värdet när listan är sorterad.', en: 'Median = the middle value when sorted.' },
+          ],
+        },
+        codeLines: [
+          'drops = [4, 7, 5, 7, 9, 7, 4]',
+          'count(4) = 2',
+          'count(5) = 1',
+          'count(7) = 3  <-- most often!',
+          'count(9) = 1',
+        ],
+        questionLabel: { sv: 'Vad är typvärdet (mode)?', en: 'What is the mode?' },
+        choices: [
+          { id: '4', label: { sv: '4', en: '4' } },
+          { id: '6', label: { sv: '6', en: '6' } },
+          { id: '7', label: { sv: '7', en: '7' } },
+          { id: '9', label: { sv: '9', en: '9' } },
+        ],
+        correctChoiceId: '7',
+      },
+      {
+        id: 'co-4',
+        type: 'code-logic',
+        title: {
+          sv: 'Typvärde från en frekvenstabell',
+          en: 'Mode from a Frequency Table',
+        },
+        prompt: {
+          sv: 'Tabellen visar hur många mål spelare gjorde i en turnering. Vilket antal mål är TYPVÄRDET?',
+          en: 'The table shows how many goals players scored in a tournament. Which goal count is the MODE?',
+        },
+        hint: {
+          sv: 'Titta i kolumnen "Antal spelare" — vilken rad har flest spelare? Svaret är antalet MÅL på den raden!',
+          en: 'Look at the "Players" column — which row has the most players? The answer is the GOALS value on that row!',
+        },
+        insight: {
+          sv: '6 spelare gjorde 2 mål — det är flest spelare! Så typvärdet är 2 mål (inte 6, som är antalet spelare).',
+          en: '6 players scored 2 goals — the highest frequency! So the mode is 2 goals (not 6, which is the player count).',
+        },
+        codeLines: [
+          'Goals | Players',
+          '------+--------',
+          '  0   |   2',
+          '  1   |   4',
+          '  2   |   6   <-- highest frequency',
+          '  3   |   3',
+        ],
+        questionLabel: { sv: 'Vilket antal mål är typvärdet?', en: 'Which goal count is the mode?' },
+        choices: [
+          { id: '1', label: { sv: '1 mål', en: '1 goal' } },
+          { id: '2', label: { sv: '2 mål', en: '2 goals' } },
+          { id: '3', label: { sv: '3 mål', en: '3 goals' } },
+          { id: '6', label: { sv: '6 mål', en: '6 goals' } },
+        ],
+        correctChoiceId: '2',
+      },
+    ],
+  },
 ];
