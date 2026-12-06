@@ -1,11 +1,9 @@
 import React, { useRef, useState } from 'react';
 import {
-  ArrowRight,
   Bot,
   Box,
   CheckCircle2,
   ChevronRight,
-  Code2,
   Compass,
   Cpu,
   Dices,
@@ -14,6 +12,7 @@ import {
   Gauge,
   Gem,
   Layers,
+  Lock,
   MapPin,
   Pickaxe,
   Play,
@@ -38,31 +37,33 @@ import { ProfessorVoxelAvatar } from './MentorArt';
 import { WorldMapExplorer } from './WorldMapExplorer';
 import { RealmOpeningId } from './RealmOpeningPage';
 import { STORY_POWERS, StoryPowerId } from '../data/storyPowers';
+import {
+  evaluateStoryPath,
+  StoryPathStop,
+} from '../data/storyPath';
 
 interface Props {
   lang: Lang;
   mode: 'play' | 'map';
   playerName: string;
   completedIds: string[];
+  clearedMineUnits: number[];
   loadout: MentorLoadout;
   storyPowers: StoryPowerId[];
-  clearedMineUnitsCount: number;
-  canStartFinalBattle: boolean;
+  dailyChargePct: number;
   storyCompleted: boolean;
   placement: PlacementResult | null;
   onSelectQuest: (quest: Quest) => void;
-  onStartQuestWithOpening: (quest: Quest) => void;
+  onOpenStop: (stop: StoryPathStop) => void;
   onOpenMultArena: () => void;
   onOpenStore: () => void;
   onOpenCinema: () => void;
   onOpenEndingFilm: () => void;
-  onOpenFinalBattle: () => void;
   onOpenLevelTest: () => void;
   onOpenDailyMission: () => void;
   onOpenEquationMine: () => void;
   onOpenRealmOpening: (realmId: RealmOpeningId) => void;
   dailyDoneToday: boolean;
-  onSwitchToMap: () => void;
 }
 
 const THEME_ACCENTS: Record<
@@ -219,25 +220,23 @@ export const QuestHub: React.FC<Props> = ({
   mode,
   playerName,
   completedIds,
+  clearedMineUnits,
   loadout,
   storyPowers,
-  clearedMineUnitsCount,
-  canStartFinalBattle,
+  dailyChargePct,
   storyCompleted,
   placement,
   onSelectQuest,
-  onStartQuestWithOpening,
+  onOpenStop,
   onOpenMultArena,
   onOpenStore,
   onOpenCinema,
   onOpenEndingFilm,
-  onOpenFinalBattle,
   onOpenLevelTest,
   onOpenDailyMission,
   onOpenEquationMine,
   onOpenRealmOpening,
   dailyDoneToday,
-  onSwitchToMap,
 }) => {
   // Default to Realm 1 (or Grade 6 if Level 3!) on the Map tab — NEVER dump 16 boxes at once!
   const [selectedRealm, setSelectedRealm] = useState<string>(
@@ -256,44 +255,38 @@ export const QuestHub: React.FC<Props> = ({
     }, 60);
   };
 
-  // Build active path quests (from Level Test or default starter path)
-  const pathIds = placement?.pathQuestIds ?? [
-    'base-builder',
-    'chest-fractions',
-    'world-coords',
-    'trading-scale',
-    'redstone-logic',
-    'agent-coder',
-  ];
-
-  const pathQuests = pathIds
-    .map((id) => QUESTS.find((q) => q.id === id))
-    .filter((q): q is Quest => Boolean(q));
-
-  const nextQuest =
-    pathQuests.find((q) => !completedIds.includes(q.id)) ??
-    pathQuests[0] ??
-    QUESTS[0];
-
-  const nextAccent = THEME_ACCENTS[nextQuest.theme];
+  const pathEval = evaluateStoryPath(
+    completedIds,
+    clearedMineUnits,
+    storyCompleted
+  );
 
   // =========================================================
-  // TAB 1: FOCUSED "PLAY" JOURNEY (Clean, airy, zero box-overload)
+  // TAB 1: UNIFIED LINEAR STORY PATH MAP (One Goal, Zero Competing Cards!)
   // =========================================================
   if (mode === 'play') {
+    const currentStop = pathEval.currentStop;
+    const completedStopsCount = pathEval.stops.filter(
+      (s) => s.status === 'done'
+    ).length;
+
     return (
-      <div className="max-w-3xl mx-auto flex flex-col gap-7 animate-slide-up">
-        {/* Open Borderless Mentor Header */}
+      <div className="max-w-3xl mx-auto flex flex-col gap-6 animate-slide-up">
+        {/* Compact Mentor Header + Story Power Count */}
         <div className="flex items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             <button
               type="button"
               onClick={onOpenStore}
               className="group relative"
-              title={lang === 'sv' ? 'Uppgradera Professor Voxel' : 'Upgrade Professor Voxel'}
+              title={
+                lang === 'sv'
+                  ? 'Ändra Professor Voxels utseende'
+                  : 'Customize Professor Voxel’s look'
+              }
             >
               <ProfessorVoxelAvatar
-                mood="happy"
+                mood={storyCompleted ? 'celebrate' : 'happy'}
                 size="md"
                 loadout={loadout}
                 storyPowers={storyPowers}
@@ -310,13 +303,17 @@ export const QuestHub: React.FC<Props> = ({
                     ? `Hej ${playerName}!`
                     : `Hey ${playerName}!`
                   : lang === 'sv'
-                  ? 'Redo för uppdrag?'
-                  : 'Ready for a quest?'}
+                  ? 'Rädda Smaragdfyren!'
+                  : 'Restore the Beacon!'}
               </h1>
-              <div className="flex flex-wrap items-center gap-2 mt-1 text-xs font-semibold text-slate-400">
+              <div className="flex flex-wrap items-center gap-2 mt-1 text-xs sm:text-sm font-semibold text-slate-400">
                 <span className="text-emerald-300 font-bold">
-                  {completedIds.length}/{QUESTS.length}{' '}
-                  {UI_TEXT.questsDone[lang]}
+                  {completedStopsCount}/{pathEval.stops.length}{' '}
+                  {lang === 'sv' ? 'stopp klara' : 'stops done'}
+                </span>
+                <span>•</span>
+                <span className="text-fuchsia-300 font-bold">
+                  {storyPowers.length}/5 {lang === 'sv' ? 'krafter' : 'powers'}
                 </span>
                 {placement && (
                   <>
@@ -335,361 +332,291 @@ export const QuestHub: React.FC<Props> = ({
           <div className="hidden sm:flex items-center gap-2">
             <button
               type="button"
-              onClick={onOpenCinema}
-              className="px-3.5 py-2 rounded-full bg-slate-900/80 hover:bg-slate-800 border border-slate-700/80 text-violet-300 text-xs font-bold inline-flex items-center gap-1.5"
+              onClick={storyCompleted ? onOpenEndingFilm : onOpenCinema}
+              className="min-h-[40px] px-3.5 py-2 rounded-full bg-slate-900/80 hover:bg-slate-800 border border-slate-700/80 text-violet-300 text-xs font-bold inline-flex items-center gap-1.5"
             >
               <Film className="w-3.5 h-3.5" />
-              {lang === 'sv' ? 'Story' : 'Story'}
+              {storyCompleted
+                ? lang === 'sv'
+                  ? 'Slutfilm'
+                  : 'Ending'
+                : lang === 'sv'
+                ? 'Introfilm'
+                : 'Story'}
             </button>
             <button
               type="button"
               onClick={onOpenLevelTest}
-              className="px-3.5 py-2 rounded-full bg-slate-900/80 hover:bg-slate-800 border border-slate-700/80 text-sky-300 text-xs font-bold inline-flex items-center gap-1.5"
+              className="min-h-[40px] px-3.5 py-2 rounded-full bg-slate-900/80 hover:bg-slate-800 border border-slate-700/80 text-sky-300 text-xs font-bold inline-flex items-center gap-1.5"
             >
               <Target className="w-3.5 h-3.5" />
-              {placement
-                ? lang === 'sv'
-                  ? 'Nytt test'
-                  : 'Retake Test'
-                : lang === 'sv'
-                ? 'Nivåtest'
-                : 'Level Test'}
+              {lang === 'sv' ? 'Nivåtest' : 'Skills Check'}
             </button>
           </div>
         </div>
 
-        {/* TODAY'S DAILY MISSION (Endless procedural Lgr22 generator: 5 core + 2 new topics + 1 Boss!) */}
-        <button
-          type="button"
-          onClick={onOpenDailyMission}
-          className="voxel-btn w-full text-left p-5 rounded-[24px] bg-gradient-to-r from-violet-500/20 via-indigo-950/90 to-emerald-950/70 border border-violet-400/45 flex items-center justify-between gap-4"
-        >
-          <div className="flex items-center gap-3.5 min-w-0">
-            <div className="w-12 h-12 rounded-2xl bg-violet-500/25 border border-violet-300/50 text-violet-200 flex items-center justify-center shrink-0">
-              <Zap className="w-6 h-6" />
-            </div>
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="font-pixel text-base sm:text-lg font-extrabold text-white">
-                  {lang === 'sv'
-                    ? 'Dagens Uppdrag (8 nya tal)'
-                    : 'Today’s Mission (8 Fresh Questions)'}
-                </span>
-                {dailyDoneToday && (
-                  <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">
-                    ✓ {lang === 'sv' ? 'Klar idag' : 'Done today'}
-                  </span>
-                )}
-              </div>
-              <p className="text-sm text-slate-300 mt-0.5">
-                {lang === 'sv'
-                  ? 'Negativa tal, median, volym, enheter, avrundning & 1 Boss-problem — nya tal varje gång!'
-                  : 'Negative numbers, median/mode, volume, units, rounding & 1 Boss problem — fresh numbers every run!'}
-              </p>
-            </div>
-          </div>
-          <ChevronRight className="w-6 h-6 text-violet-300 shrink-0" />
-        </button>
-
-        {/* EQUATION MINE (7-unit algebra course + endless Deep Mine, typed answers!) */}
-        <button
-          type="button"
-          onClick={onOpenEquationMine}
-          className="voxel-btn w-full min-h-[44px] text-left p-5 rounded-[24px] bg-gradient-to-r from-amber-500/20 via-slate-900/95 to-cyan-950/70 border border-amber-400/45 flex items-center justify-between gap-4"
-        >
-          <div className="flex items-center gap-3.5 min-w-0">
-            <div className="w-12 h-12 rounded-2xl bg-amber-500/25 border border-amber-300/50 text-amber-200 flex items-center justify-center shrink-0">
-              <Pickaxe className="w-6 h-6" />
-            </div>
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="font-pixel text-base sm:text-lg font-extrabold text-white">
-                  {lang === 'sv'
-                    ? 'Ekvationsgruvan (7 nivåer + Djupgruvan)'
-                    : 'Equation Mine (7 Units + Deep Mine)'}
-                </span>
-                <span className="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950">
-                  {lang === 'sv' ? 'NY' : 'NEW'}
-                </span>
-              </div>
-              <p className="text-sm sm:text-base text-slate-300 mt-0.5">
-                {lang === 'sv'
-                  ? 'Från x + 7 = 19 till två obekanta (x och y). Skriv svaret själv — ingen gissning!'
-                  : 'From x + 7 = 19 up to two unknowns (x & y). Type your answers — no tapping until green!'}
-              </p>
-            </div>
-          </div>
-          <ChevronRight className="w-6 h-6 text-amber-300 shrink-0" />
-        </button>
-
-        {/* STORY POWERS & FINAL BATTLE TRACKER (Separate from Store powers!) */}
-        <div className="p-5 rounded-[24px] quest-card border border-fuchsia-400/35 flex flex-col gap-3.5">
+        {/* ONE SINGLE PRIMARY GOAL CARD: Current Stop on the Story Path */}
+        <div className="p-6 sm:p-7 rounded-[28px] workbench-surface border border-amber-400/35 flex flex-col gap-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <Sparkles className="w-5 h-5 text-fuchsia-300" />
-              <span className="font-pixel text-base sm:text-lg font-extrabold text-white">
-                {storyCompleted
-                  ? lang === 'sv'
-                    ? 'Berättelsen klar! Smaragdfyren lyser!'
-                    : 'Story Complete! The Beacon Shines!'
-                  : lang === 'sv'
-                  ? 'Professorns 5 krafter & Slutstriden'
-                  : 'Professor’s 5 Powers & Final Battle'}
-              </span>
-            </div>
-            <span className="text-xs sm:text-sm font-bold text-fuchsia-200">
-              {storyPowers.length}/5 {lang === 'sv' ? 'krafter' : 'powers'} •{' '}
-              {lang === 'sv' ? 'Gruvan' : 'Mine'} {clearedMineUnitsCount}/4
+            <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-widest text-amber-300">
+              <Sparkles className="w-4 h-4" />
+              {pathEval.allDone
+                ? lang === 'sv'
+                  ? 'Berättelsen är klar!'
+                  : 'Story Complete!'
+                : lang === 'sv'
+                ? `Nästa stopp (${currentStop.order}/9)`
+                : `Your Next Stop (${currentStop.order}/9)`}
+            </span>
+            <span className="text-xs font-bold px-3 py-1 rounded-full bg-slate-900 border border-slate-700 text-emerald-300">
+              {lang === 'sv' ? 'Belöning:' : 'Reward:'}{' '}
+              {currentStop.rewardLabel[lang]}
             </span>
           </div>
 
-          <div className="flex flex-wrap gap-2">
-            {STORY_POWERS.map((p) => {
-              const has = storyPowers.includes(p.id);
-              return (
-                <span
-                  key={p.id}
-                  className={`px-3 py-1 rounded-full text-xs font-bold border ${
-                    has
-                      ? 'text-[#2a2233] border-[#2a2233]'
-                      : 'bg-slate-900/90 text-slate-400 border-slate-700'
-                  }`}
-                  style={has ? { backgroundColor: p.accentBg } : undefined}
-                >
-                  {has ? '✓ ' : '🔒 '}
-                  {p.name[lang]}
-                </span>
-              );
-            })}
+          <div>
+            <h2 className="font-pixel text-2xl sm:text-3xl font-extrabold text-white leading-tight">
+              {pathEval.allDone
+                ? lang === 'sv'
+                  ? 'Smaragdfyren lyser igen!'
+                  : 'The Emerald Beacon Shines!'
+                : currentStop.title[lang]}
+            </h2>
+            <p className="mt-1.5 text-sm sm:text-base text-slate-200 leading-relaxed">
+              {pathEval.allDone
+                ? lang === 'sv'
+                  ? 'Du återställde alla 5 krafter och besegrade Glitchen! Dagens Laddning och Djupgruvan är alltid öppna.'
+                  : 'You restored all 5 powers and defeated The Glitch! Daily Charge and Deep Mine stay open whenever you want more.'
+                : currentStop.whyNext[lang]}
+            </p>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-            {canStartFinalBattle ? (
-              <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
+          <div className="flex flex-wrap items-center gap-3 pt-1">
+            {pathEval.allDone ? (
+              <>
                 <button
                   type="button"
-                  onClick={onOpenFinalBattle}
-                  className="voxel-btn min-h-[44px] px-5 py-2 rounded-full bg-gradient-to-r from-fuchsia-400 to-amber-300 text-slate-950 font-pixel font-extrabold text-sm inline-flex items-center gap-2"
+                  onClick={onOpenEndingFilm}
+                  className="voxel-btn min-h-[48px] px-6 py-3 rounded-full bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-pixel font-extrabold text-base inline-flex items-center gap-2"
                 >
-                  <Skull className="w-4 h-4" />
-                  {storyCompleted
-                    ? lang === 'sv'
-                      ? 'Spela slutstriden igen'
-                      : 'Replay Final Battle'
-                    : lang === 'sv'
-                    ? 'Starta Slutstriden mot Glitchen!'
-                    : 'Start Final Battle: The Glitch!'}
+                  <Film className="w-4 h-4" />
+                  {lang === 'sv' ? 'Se slutfilmen' : 'Watch Ending Film'}
                 </button>
-                {storyCompleted && (
-                  <button
-                    type="button"
-                    onClick={onOpenEndingFilm}
-                    className="min-h-[44px] px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-600 text-emerald-200 font-bold text-sm inline-flex items-center gap-1.5"
-                  >
-                    <Film className="w-4 h-4" />
-                    {lang === 'sv' ? 'Se slutfilmen' : 'Watch Ending Film'}
-                  </button>
-                )}
-              </div>
+                <button
+                  type="button"
+                  onClick={onOpenEquationMine}
+                  className="voxel-btn min-h-[48px] px-5 py-3 rounded-full bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-pixel font-extrabold text-sm inline-flex items-center gap-2"
+                >
+                  <Pickaxe className="w-4 h-4" />
+                  {lang === 'sv' ? 'Djupgruvan' : 'Deep Mine'}
+                </button>
+              </>
             ) : (
-              <p className="text-xs sm:text-sm text-slate-300">
-                {lang === 'sv'
-                  ? 'Klara Rike 1–5 (5 krafter) + Ekvationsgruvan nivå 1–4 för att låsa upp slutstriden mot Glitchen.'
-                  : 'Finish Realms 1–5 (all 5 powers) + Equation Mine units 1–4 to unlock the Final Battle against The Glitch.'}
-              </p>
+              <button
+                type="button"
+                onClick={() => onOpenStop(currentStop)}
+                className="voxel-btn w-full sm:w-auto min-h-[52px] px-8 py-3 rounded-full bg-[#c3b2ff] hover:brightness-105 text-[#2a2233] border-[3px] border-[#2a2233] shadow-[0_5px_0_#2a2233] font-bold text-lg inline-flex items-center justify-center gap-2"
+                style={{ fontFamily: "'Fredoka', 'Space Grotesk', sans-serif" }}
+              >
+                <Play className="w-5 h-5 fill-current" />
+                {lang === 'sv' ? 'Öppna uppdraget' : 'Open Mission'}
+              </button>
             )}
           </div>
         </div>
 
-        {/* ONE HERO CARD: "UP NEXT" MISSION */}
-        <div className="p-6 sm:p-8 rounded-[28px] workbench-surface border border-sky-400/30 flex flex-col gap-5">
-          <div className="flex items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-widest text-sky-300">
-              <Sparkles className="w-4 h-4" />
-              {lang === 'sv' ? 'Nästa på din stig' : 'Up Next On Your Path'}
-            </span>
-            <span className="text-xs font-bold text-slate-400">
-              {nextQuest.lgrTag[lang]}
-            </span>
-          </div>
-
-          <div className="flex items-start gap-4">
-            <div
-              className={`w-14 h-14 rounded-2xl border flex items-center justify-center shrink-0 ${nextAccent.iconBg}`}
-            >
-              <QuestIcon icon={nextQuest.icon} />
-            </div>
-            <div>
-              <h2 className="font-pixel text-2xl sm:text-3xl font-extrabold text-white leading-tight">
-                {nextQuest.title[lang]}
-              </h2>
-              <p className="mt-1.5 text-sm sm:text-base text-slate-300 leading-relaxed">
-                {nextQuest.subtitle[lang]}
-              </p>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
-            <div className="flex items-center gap-3 text-sm font-bold text-emerald-300">
-              {completedIds.includes(nextQuest.id) ? (
-                <span className="inline-flex items-center gap-1 text-emerald-300">
-                  <CheckCircle2 className="w-4 h-4" />
-                  {UI_TEXT.completed[lang]}
-                </span>
-              ) : (
-                <span className="inline-flex items-center gap-1">
-                  <Gem className="w-4 h-4" /> +{nextQuest.emeraldReward}
-                </span>
-              )}
-              <span className="text-slate-500">•</span>
-              <span className="text-sky-300 inline-flex items-center gap-1">
-                <Code2 className="w-4 h-4" /> {nextQuest.codingBridge[lang]}
-              </span>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => onStartQuestWithOpening(nextQuest)}
-              className={`voxel-btn w-full sm:w-auto px-7 py-3.5 rounded-full font-pixel font-extrabold text-base inline-flex items-center justify-center gap-2 shadow-lg ${nextAccent.btn}`}
-            >
-              <Play className="w-4 h-4 fill-current" />
-              {completedIds.includes(nextQuest.id)
-                ? UI_TEXT.replayQuest[lang]
-                : UI_TEXT.startQuest[lang]}
-            </button>
-          </div>
-        </div>
-
-        {/* Clean Level Test Prompt (only if not taken yet) */}
-        {!placement && (
-          <button
-            type="button"
-            onClick={onOpenLevelTest}
-            className="w-full text-left px-5 py-4 rounded-2xl bg-sky-500/10 hover:bg-sky-500/15 border border-sky-400/30 flex items-center justify-between gap-3 transition-colors"
-          >
-            <div className="flex items-center gap-3">
-              <Target className="w-5 h-5 text-sky-300 shrink-0" />
-              <div>
-                <div className="text-sm font-bold text-white">
-                  {lang === 'sv'
-                    ? 'Gör 2-min nivåtestet (+25 💎)'
-                    : 'Take the 2-min Level Test (+25 💎)'}
-                </div>
-                <div className="text-xs text-slate-400">
-                  {lang === 'sv'
-                    ? 'Se om du är redo för Årskurs 6 och få din personliga stig'
-                    : 'See if you’re ready for Grade 6 & get your personalized path'}
-                </div>
-              </div>
-            </div>
-            <ChevronRight className="w-5 h-5 text-sky-300 shrink-0" />
-          </button>
-        )}
-
-        {/* Clean List: Your Journey Steps (no nested box walls!) */}
-        <div className="flex flex-col gap-3">
+        {/* THE 9-STOP LINEAR STORY PATH MAP */}
+        <div className="flex flex-col gap-2.5">
           <div className="flex items-center justify-between px-1">
             <h3 className="text-xs font-bold uppercase tracking-widest text-slate-400">
-              {placement
-                ? lang === 'sv'
-                  ? 'Din personliga stig'
-                  : 'Your Learning Path'
-                : lang === 'sv'
-                ? 'Rekommenderad stig'
-                : 'Recommended Path'}
+              {lang === 'sv'
+                ? 'Huvudstigen: 9 steg till Smaragdfyren'
+                : 'Story Path: 9 Stops to the Beacon'}
             </h3>
-            <button
-              type="button"
-              onClick={onSwitchToMap}
-              className="text-xs font-bold text-sky-300 hover:text-sky-200 inline-flex items-center gap-1"
-            >
-              {lang === 'sv' ? 'Alla 6 riken' : 'All 6 Realms'}
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
+            <div className="flex items-center gap-1">
+              {STORY_POWERS.map((p) => {
+                const has = storyPowers.includes(p.id);
+                return (
+                  <span
+                    key={p.id}
+                    title={p.name[lang]}
+                    className={`w-3 h-3 rounded-full border border-slate-900 ${
+                      has ? '' : 'bg-slate-700'
+                    }`}
+                    style={has ? { backgroundColor: p.color } : undefined}
+                  />
+                );
+              })}
+            </div>
           </div>
 
           <div className="rounded-3xl quest-card border border-slate-800/90 divide-y divide-slate-800/80 overflow-hidden">
-            {/* Optional Daily Times Table Warmup Row */}
-            <button
-              type="button"
-              onClick={onOpenMultArena}
-              className="w-full px-5 py-4 hover:bg-amber-500/10 flex items-center justify-between gap-3 transition-colors text-left"
-            >
-              <div className="flex items-center gap-3.5 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-300 flex items-center justify-center shrink-0">
-                  <Swords className="w-5 h-5" />
-                </div>
-                <div className="min-w-0">
-                  <div className="text-sm font-bold text-amber-200 truncate">
-                    {lang === 'sv'
-                      ? 'Daglig uppvärmning: Multiplikationsarenan'
-                      : 'Daily Warmup: Multiplication Arena'}
-                  </div>
-                  <div className="text-xs text-slate-400 truncate">
-                    {lang === 'sv'
-                      ? 'Tabeller 1–12 • 60s Speedrun & blockknep'
-                      : 'Times tables 1–12 • 60s Speedrun & block visuals'}
-                  </div>
-                </div>
-              </div>
-              <ChevronRight className="w-5 h-5 text-amber-300/80 shrink-0" />
-            </button>
+            {pathEval.stops.map(({ stop, status, doneCount, totalCount }) => {
+              const isLocked = status === 'locked';
+              const isCurrent = status === 'current';
+              const isDone = status === 'done';
 
-            {pathQuests.map((quest, idx) => {
-              const done = completedIds.includes(quest.id);
-              const isCurrent = quest.id === nextQuest.id;
               return (
                 <button
-                  key={quest.id}
+                  key={stop.id}
                   type="button"
-                  onClick={() => onSelectQuest(quest)}
-                  className="w-full px-5 py-4 hover:bg-slate-800/50 flex items-center justify-between gap-3 transition-colors text-left"
+                  disabled={isLocked}
+                  onClick={() => onOpenStop(stop)}
+                  className={`w-full px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 text-left transition-colors ${
+                    isCurrent
+                      ? 'bg-amber-500/12 hover:bg-amber-500/18'
+                      : isDone
+                      ? 'hover:bg-slate-800/50'
+                      : 'opacity-55 cursor-not-allowed'
+                  }`}
                 >
                   <div className="flex items-center gap-3.5 min-w-0">
                     <span
-                      className={`w-8 h-8 rounded-full font-pixel font-bold text-xs flex items-center justify-center shrink-0 ${
-                        done
+                      className={`w-9 h-9 rounded-xl font-pixel font-extrabold text-sm flex items-center justify-center shrink-0 ${
+                        isDone
                           ? 'bg-emerald-500 text-slate-950'
                           : isCurrent
-                          ? 'bg-sky-400 text-slate-950'
-                          : 'bg-slate-800 text-slate-400'
+                          ? 'bg-amber-400 text-slate-950'
+                          : 'bg-slate-800 text-slate-500'
                       }`}
                     >
-                      {done ? '✓' : idx + 1}
+                      {isDone ? (
+                        '✓'
+                      ) : isLocked ? (
+                        <Lock className="w-4 h-4" />
+                      ) : (
+                        stop.order
+                      )}
                     </span>
                     <div className="min-w-0">
-                      <div className="text-sm font-bold text-white truncate">
-                        {quest.title[lang]}
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-sm sm:text-base font-bold text-white truncate">
+                          {stop.title[lang]}
+                        </span>
+                        {isCurrent && (
+                          <span className="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-amber-400 text-slate-950">
+                            {lang === 'sv' ? 'HÄR ÄR DU' : 'HERE'}
+                          </span>
+                        )}
                       </div>
                       <div className="text-xs text-slate-400 truncate">
-                        {quest.lgrTag[lang]} • {quest.steps.length}{' '}
-                        {lang === 'sv' ? 'steg' : 'steps'}
+                        {stop.rewardLabel[lang]} • {doneCount}/{totalCount}
                       </div>
                     </div>
                   </div>
-                  <ChevronRight className="w-5 h-5 text-slate-500 shrink-0" />
+                  {!isLocked && (
+                    <ChevronRight
+                      className={`w-5 h-5 shrink-0 ${
+                        isCurrent ? 'text-amber-300' : 'text-slate-500'
+                      }`}
+                    />
+                  )}
                 </button>
               );
             })}
           </div>
+        </div>
 
-          {/* Mobile Story & Level Test quick links */}
-          <div className="flex sm:hidden items-center justify-center gap-3 pt-2">
+        {/* COMPACT SIDE PATHS: Daily Power Charge (Daily Mission + Tables) & Extra Mine */}
+        <div className="flex flex-col gap-2.5">
+          <div className="flex items-center justify-between px-1">
+            <h3 className="text-xs font-bold uppercase tracking-widest text-slate-400">
+              {lang === 'sv'
+                ? 'Sidostigar & Daglig kraftladdning'
+                : 'Side Paths & Daily Power Charge'}
+            </h3>
+            <span className="text-xs font-bold text-amber-300 inline-flex items-center gap-1">
+              <Zap className="w-3.5 h-3.5 fill-amber-400" />
+              {dailyChargePct}%
+            </span>
+          </div>
+
+          <div className="w-full h-2.5 rounded-full bg-slate-900 border border-slate-800 overflow-hidden">
+            <div
+              className="h-full bg-gradient-to-r from-amber-400 via-emerald-400 to-cyan-400 transition-all duration-500"
+              style={{ width: `${Math.min(100, dailyChargePct)}%` }}
+            />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <button
               type="button"
-              onClick={onOpenCinema}
-              className="px-4 py-2 rounded-full bg-slate-900 border border-slate-800 text-violet-300 text-xs font-bold inline-flex items-center gap-1.5"
+              onClick={onOpenDailyMission}
+              className="min-h-[56px] p-3.5 rounded-2xl quest-card border border-slate-800 hover:border-violet-400/50 text-left flex items-center gap-3 transition-colors"
+            >
+              <Zap className="w-5 h-5 text-violet-300 shrink-0" />
+              <div className="min-w-0">
+                <div className="text-sm font-bold text-white truncate">
+                  {lang === 'sv' ? 'Dagens Uppdrag' : 'Daily Mission'}
+                </div>
+                <div className="text-xs text-slate-400 truncate">
+                  {dailyDoneToday
+                    ? lang === 'sv'
+                      ? '✓ Laddad idag'
+                      : '✓ Charged today'
+                    : lang === 'sv'
+                    ? '+50% laddning'
+                    : '+50% charge'}
+                </div>
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={onOpenMultArena}
+              className="min-h-[56px] p-3.5 rounded-2xl quest-card border border-slate-800 hover:border-amber-400/50 text-left flex items-center gap-3 transition-colors"
+            >
+              <Swords className="w-5 h-5 text-amber-300 shrink-0" />
+              <div className="min-w-0">
+                <div className="text-sm font-bold text-white truncate">
+                  {lang === 'sv' ? 'Tabellträning' : 'Tables Training'}
+                </div>
+                <div className="text-xs text-slate-400 truncate">
+                  {lang === 'sv' ? '+50% laddning' : '+50% charge'}
+                </div>
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={onOpenEquationMine}
+              className="min-h-[56px] p-3.5 rounded-2xl quest-card border border-slate-800 hover:border-cyan-400/50 text-left flex items-center gap-3 transition-colors"
+            >
+              <Pickaxe className="w-5 h-5 text-cyan-300 shrink-0" />
+              <div className="min-w-0">
+                <div className="text-sm font-bold text-white truncate">
+                  {lang === 'sv' ? 'Extra Gruva (5–7)' : 'Extra Mine (5–7)'}
+                </div>
+                <div className="text-xs text-slate-400 truncate">
+                  {lang === 'sv' ? '& Djupgruvan' : '& Deep Mine'}
+                </div>
+              </div>
+            </button>
+          </div>
+
+          {/* Mobile Story & Skills Check links */}
+          <div className="flex sm:hidden items-center justify-center gap-3 pt-1">
+            <button
+              type="button"
+              onClick={storyCompleted ? onOpenEndingFilm : onOpenCinema}
+              className="min-h-[40px] px-4 py-2 rounded-full bg-slate-900 border border-slate-800 text-violet-300 text-xs font-bold inline-flex items-center gap-1.5"
             >
               <Film className="w-3.5 h-3.5" />
-              {lang === 'sv' ? 'Se Story' : 'Watch Story'}
+              {storyCompleted
+                ? lang === 'sv'
+                  ? 'Slutfilm'
+                  : 'Ending'
+                : lang === 'sv'
+                ? 'Introfilm'
+                : 'Story'}
             </button>
             <button
               type="button"
               onClick={onOpenLevelTest}
-              className="px-4 py-2 rounded-full bg-slate-900 border border-slate-800 text-sky-300 text-xs font-bold inline-flex items-center gap-1.5"
+              className="min-h-[40px] px-4 py-2 rounded-full bg-slate-900 border border-slate-800 text-sky-300 text-xs font-bold inline-flex items-center gap-1.5"
             >
               <Target className="w-3.5 h-3.5" />
-              {lang === 'sv' ? 'Nivåtest' : 'Level Test'}
+              {lang === 'sv' ? 'Nivåtest' : 'Skills Check'}
             </button>
           </div>
         </div>

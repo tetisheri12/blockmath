@@ -5,19 +5,14 @@ import {
   Check,
   Crown,
   Diamond,
-  Flame,
   Gem,
   Lock,
-  Magnet,
   Shirt,
   Sparkles,
-  Timer,
-  Zap,
 } from 'lucide-react';
 import { Lang } from '../types';
 import {
   EMERALD_POWERS,
-  EmeraldPower,
   LoreScrollId,
   MentorLoadout,
   PowerId,
@@ -27,6 +22,7 @@ import {
   StoreItem,
   getMentorRank,
 } from '../data/store';
+import { StoryPowerId } from '../data/storyPowers';
 import { ProfessorVoxelAvatar } from './MentorArt';
 import { CelebrationBurst } from './CelebrationBurst';
 import { playCelebrate, playCoin } from '../utils/sounds';
@@ -40,9 +36,9 @@ interface Props {
   unlockedPowers: PowerId[];
   unlockedLore: LoreScrollId[];
   loadout: MentorLoadout;
+  storyPowers?: StoryPowerId[];
   onBuy: (item: StoreItem) => void;
   onEquip: (item: StoreItem) => void;
-  onBuyPower: (power: EmeraldPower) => void;
   onBuyLore: (scroll: SecretLoreScroll) => void;
   onExit: () => void;
 }
@@ -70,9 +66,9 @@ export const DiamondStore: React.FC<Props> = ({
   unlockedPowers,
   unlockedLore,
   loadout,
+  storyPowers = [],
   onBuy,
   onEquip,
-  onBuyPower,
   onBuyLore,
   onExit,
 }) => {
@@ -80,9 +76,6 @@ export const DiamondStore: React.FC<Props> = ({
     initialSection
   );
   const [activeTab, setActiveTab] = useState<'hat' | 'outfit' | 'aura'>('hat');
-  const [emeraldSubTab, setEmeraldSubTab] = useState<'powers' | 'lore'>(
-    'powers'
-  );
   const [readingLoreId, setReadingLoreId] = useState<LoreScrollId | null>(null);
   const [confirmBuyId, setConfirmBuyId] = useState<string | null>(null);
   const [burstKey, setBurstKey] = useState(0);
@@ -115,14 +108,6 @@ export const DiamondStore: React.FC<Props> = ({
     triggerHype();
   };
 
-  const handleBuyPower = (power: EmeraldPower) => {
-    if (emeralds < power.price) return;
-    setConfirmBuyId(null);
-    onBuyPower(power);
-    playCelebrate();
-    triggerHype();
-  };
-
   const handleBuyLore = (scroll: SecretLoreScroll) => {
     if (emeralds < scroll.price) return;
     setConfirmBuyId(null);
@@ -130,13 +115,6 @@ export const DiamondStore: React.FC<Props> = ({
     setReadingLoreId(scroll.id);
     playCelebrate();
     triggerHype();
-  };
-
-  const renderPowerIcon = (icon: EmeraldPower['icon']) => {
-    if (icon === 'zap') return <Zap className="w-5 h-5" />;
-    if (icon === 'timer') return <Timer className="w-5 h-5" />;
-    if (icon === 'magnet') return <Magnet className="w-5 h-5" />;
-    return <Flame className="w-5 h-5" />;
   };
 
   return (
@@ -182,7 +160,7 @@ export const DiamondStore: React.FC<Props> = ({
             }`}
           >
             <Gem className="w-4 h-4" />
-            {lang === 'sv' ? 'Smaragdvalvet' : 'Emerald Powers'} ({emeralds})
+            {lang === 'sv' ? 'Hemlig Lore' : 'Secret Lore'} ({emeralds})
           </button>
         </div>
       </div>
@@ -203,6 +181,7 @@ export const DiamondStore: React.FC<Props> = ({
               size="xl"
               loadout={loadout}
               hasSuperWings={hasSuperWings}
+              storyPowers={storyPowers}
             />
           </div>
 
@@ -216,8 +195,8 @@ export const DiamondStore: React.FC<Props> = ({
                   ? 'Använd diamanter för nya hattar, rustningar och robot-pet!'
                   : 'Spend diamonds on new hats, armor, and your Mini-Bot pet!'
                 : lang === 'sv'
-                ? 'Använd smaragder för riktiga superkrafter och hemlig Voxel-lore!'
-                : 'Spend emeralds on real superpowers and secret Voxelverse lore!'}
+                ? 'Lås upp hemliga skriftrullar om Voxelvärlden med smaragder! (Krafter vinner du på huvudstigen.)'
+                : 'Unlock secret Voxelverse lore scrolls with emeralds! (Powers are won on the main story path.)'}
             </p>
           </div>
 
@@ -385,123 +364,16 @@ export const DiamondStore: React.FC<Props> = ({
             </>
           ) : (
             <>
-              {/* Emerald Sub-Tabs: Superpowers vs Secret Lore */}
-              <div className="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  onClick={() => setEmeraldSubTab('powers')}
-                  className={`px-4 py-2 rounded-full text-xs sm:text-sm font-bold border inline-flex items-center gap-2 transition-all ${
-                    emeraldSubTab === 'powers'
-                      ? 'bg-emerald-400 text-slate-950 border-emerald-300'
-                      : 'bg-slate-900/80 text-slate-300 border-slate-700 hover:border-slate-500'
-                  }`}
-                >
-                  <Zap className="w-4 h-4" />
-                  {lang === 'sv' ? 'Superkrafter' : 'Superpowers'} (
-                  {unlockedPowers.length}/{EMERALD_POWERS.length})
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setEmeraldSubTab('lore')}
-                  className={`px-4 py-2 rounded-full text-xs sm:text-sm font-bold border inline-flex items-center gap-2 transition-all ${
-                    emeraldSubTab === 'lore'
-                      ? 'bg-emerald-400 text-slate-950 border-emerald-300'
-                      : 'bg-slate-900/80 text-slate-300 border-slate-700 hover:border-slate-500'
-                  }`}
-                >
+              <div className="flex items-center gap-2">
+                <span className="px-4 py-2 rounded-full text-xs sm:text-sm font-bold border bg-emerald-400 text-slate-950 border-emerald-300 inline-flex items-center gap-2">
                   <BookOpen className="w-4 h-4" />
                   {lang === 'sv' ? 'Hemlig Lore' : 'Secret Lore'} (
                   {unlockedLore.length}/{SECRET_LORE_SCROLLS.length})
-                </button>
+                </span>
               </div>
 
-              {/* EMERALD SUPERPOWERS GRID */}
-              {emeraldSubTab === 'powers' ? (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {EMERALD_POWERS.map((power) => {
-                    const owned = unlockedPowers.includes(power.id);
-                    const canAfford = emeralds >= power.price;
-
-                    return (
-                      <div
-                        key={power.id}
-                        className={`p-5 rounded-3xl quest-card border transition-all flex flex-col justify-between gap-4 ${
-                          owned
-                            ? 'border-emerald-400/70'
-                            : 'border-slate-800 hover:border-emerald-400/40'
-                        }`}
-                      >
-                        <div className="flex flex-col gap-3">
-                          <div className="flex items-center justify-between">
-                            <div className="w-11 h-11 rounded-2xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 flex items-center justify-center">
-                              {renderPowerIcon(power.icon)}
-                            </div>
-                            <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-300">
-                              {power.effectBadge[lang]}
-                            </span>
-                          </div>
-
-                          <div>
-                            <h3 className="font-pixel text-base font-bold text-white">
-                              {power.name[lang]}
-                            </h3>
-                            <p className="text-xs text-slate-300/90 mt-1 leading-relaxed">
-                              {power.desc[lang]}
-                            </p>
-                          </div>
-                        </div>
-
-                        <div className="pt-2 border-t border-slate-800/80 flex items-center justify-between">
-                          <span className="text-xs font-pixel font-bold text-emerald-300 inline-flex items-center gap-1">
-                            <Gem className="w-3.5 h-3.5" /> {power.price}
-                          </span>
-
-                          {owned ? (
-                            <span className="min-h-[44px] px-4 py-1.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-sm font-extrabold inline-flex items-center gap-1">
-                              <Check className="w-4 h-4" />
-                              {lang === 'sv' ? 'Aktiv!' : 'Active!'}
-                            </span>
-                          ) : canAfford ? (
-                            confirmBuyId === power.id ? (
-                              <div className="flex items-center gap-2">
-                                <button
-                                  type="button"
-                                  onClick={() => setConfirmBuyId(null)}
-                                  className="min-h-[44px] px-3 py-2 rounded-full bg-slate-800 text-slate-300 text-xs font-bold"
-                                >
-                                  {lang === 'sv' ? 'Avbryt' : 'Cancel'}
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => handleBuyPower(power)}
-                                  className="voxel-btn min-h-[44px] px-4 py-2 rounded-full bg-amber-400 text-slate-950 text-sm font-extrabold"
-                                >
-                                  {lang === 'sv' ? 'Köp nu?' : 'Buy this?'}
-                                </button>
-                              </div>
-                            ) : (
-                              <button
-                                type="button"
-                                onClick={() => setConfirmBuyId(power.id)}
-                                className="voxel-btn min-h-[44px] px-5 py-2 rounded-full bg-gradient-to-r from-emerald-400 to-teal-400 text-slate-950 text-sm font-extrabold"
-                              >
-                                {lang === 'sv' ? 'Lås upp kraft' : 'Unlock Power'}
-                              </button>
-                            )
-                          ) : (
-                            <span className="min-h-[44px] px-3.5 py-1.5 rounded-full bg-slate-900 border border-slate-800 text-slate-400 text-sm font-bold inline-flex items-center gap-1">
-                              <Lock className="w-3.5 h-3.5" />
-                              {power.price} 💚
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              ) : (
-                /* SECRET LORE SCROLLS */
-                <div className="flex flex-col gap-4">
+              {/* SECRET LORE SCROLLS */}
+              <div className="flex flex-col gap-4">
                   {SECRET_LORE_SCROLLS.map((scroll) => {
                     const owned = unlockedLore.includes(scroll.id);
                     const canAfford = emeralds >= scroll.price;
@@ -592,8 +464,7 @@ export const DiamondStore: React.FC<Props> = ({
                       </div>
                     );
                   })}
-                </div>
-              )}
+              </div>
             </>
           )}
         </section>

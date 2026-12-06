@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowLeft, ChevronLeft, ChevronRight, Diamond, Gem } from 'lucide-react';
+import { ArrowLeft, Diamond, Gem, Zap } from 'lucide-react';
 import { BiText, Lang } from '../types';
 import { MentorLoadout } from '../data/store';
 import { StoryPowerId } from '../data/storyPowers';
@@ -380,9 +380,13 @@ interface Props {
   storyPowers?: StoryPowerId[];
   emeralds: number;
   diamonds: number;
+  dailyChargePct?: number;
   progressText: string;
   subtitleText?: string;
-  onSelectRealm: (next: RealmOpeningId) => void;
+  customEyebrow?: string;
+  customTitleLine1?: string;
+  customTitleLine2?: string;
+  customQuote?: string;
   onStart: () => void;
   onBack: () => void;
 }
@@ -394,9 +398,13 @@ export const RealmOpeningPage: React.FC<Props> = ({
   storyPowers = [],
   emeralds,
   diamonds,
+  dailyChargePct = 0,
   progressText,
   subtitleText,
-  onSelectRealm,
+  customEyebrow,
+  customTitleLine1,
+  customTitleLine2,
+  customQuote,
   onStart,
   onBack,
 }) => {
@@ -405,16 +413,10 @@ export const RealmOpeningPage: React.FC<Props> = ({
     REALM_OPENINGS.findIndex((r) => r.id === realmId)
   );
   const cfg = REALM_OPENINGS[idx];
-
-  const goPrev = () => {
-    const prevIdx = (idx - 1 + REALM_OPENINGS.length) % REALM_OPENINGS.length;
-    onSelectRealm(REALM_OPENINGS[prevIdx].id);
-  };
-
-  const goNext = () => {
-    const nextIdx = (idx + 1) % REALM_OPENINGS.length;
-    onSelectRealm(REALM_OPENINGS[nextIdx].id);
-  };
+  const eyebrowText = customEyebrow ?? cfg.eyebrow[lang];
+  const line1 = customTitleLine1 ?? cfg.titleLine1[lang];
+  const line2 = customTitleLine2 ?? cfg.titleLine2[lang];
+  const quoteText = customQuote ?? cfg.voxelQuote[lang];
 
   const planetSceneSvg = (viewBox: string, className: string) => (
     <svg
@@ -550,7 +552,7 @@ export const RealmOpeningPage: React.FC<Props> = ({
 
       {/* Foreground Responsive Content Layer */}
       <div className="relative z-10 lg:min-h-[660px] p-4 sm:p-7 flex flex-col justify-between gap-5">
-        {/* Top Bar: D1 Tactile White Pills (Back + Gems + Prev/Next) */}
+        {/* Top Bar: D1 Tactile White Pills (Path Map + Gems + Daily Charge) */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 sm:gap-3">
             <button
@@ -559,7 +561,7 @@ export const RealmOpeningPage: React.FC<Props> = ({
               className="min-h-[46px] px-4 sm:px-5 py-2 rounded-full bg-white hover:bg-slate-100 text-[#2a2233] border-[3px] border-[#2a2233] shadow-[0_5px_0_#2a2233] active:translate-y-[3px] active:shadow-[0_2px_0_#2a2233] font-bold text-sm sm:text-base inline-flex items-center gap-1.5 transition-all"
             >
               <ArrowLeft className="w-5 h-5" />
-              {lang === 'sv' ? 'Tillbaka' : 'Back'}
+              {lang === 'sv' ? 'Karta' : 'Path'}
             </button>
 
             <div className="min-h-[46px] px-4 sm:px-5 py-2 rounded-full bg-white text-[#2a2233] border-[3px] border-[#2a2233] shadow-[0_5px_0_#2a2233] font-bold text-sm sm:text-base inline-flex items-center gap-3">
@@ -574,23 +576,9 @@ export const RealmOpeningPage: React.FC<Props> = ({
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={goPrev}
-              aria-label={lang === 'sv' ? 'Föregående rike' : 'Previous realm'}
-              className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-white hover:bg-slate-100 text-[#2a2233] border-[3px] border-[#2a2233] shadow-[0_5px_0_#2a2233] active:translate-y-[3px] active:shadow-[0_2px_0_#2a2233] flex items-center justify-center transition-all"
-            >
-              <ChevronLeft className="w-6 h-6" />
-            </button>
-            <button
-              type="button"
-              onClick={goNext}
-              aria-label={lang === 'sv' ? 'Nästa rike' : 'Next realm'}
-              className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-white hover:bg-slate-100 text-[#2a2233] border-[3px] border-[#2a2233] shadow-[0_5px_0_#2a2233] active:translate-y-[3px] active:shadow-[0_2px_0_#2a2233] flex items-center justify-center transition-all"
-            >
-              <ChevronRight className="w-6 h-6" />
-            </button>
+          <div className="min-h-[46px] px-4 py-2 rounded-full bg-white text-[#2a2233] border-[3px] border-[#2a2233] shadow-[0_5px_0_#2a2233] font-bold text-sm inline-flex items-center gap-1.5">
+            <Zap className="w-4 h-4 text-amber-500 fill-amber-400" />
+            {lang === 'sv' ? 'Laddning' : 'Charge'}: {dailyChargePct}%
           </div>
         </div>
 
@@ -619,7 +607,7 @@ export const RealmOpeningPage: React.FC<Props> = ({
               />
             </div>
             <div className="mb-10 sm:mb-14 max-w-[210px] sm:max-w-[260px] px-3.5 py-2 rounded-2xl rounded-bl-sm bg-white text-[#2a2233] border-[3px] border-[#2a2233] shadow-[0_4px_0_#2a2233] text-xs sm:text-sm font-bold leading-snug">
-              {cfg.voxelQuote[lang]}
+              {quoteText}
             </div>
           </div>
         </div>
@@ -629,7 +617,7 @@ export const RealmOpeningPage: React.FC<Props> = ({
           {/* Landscape Only (lg+): Frameless Professor Voxel standing right on the planet + Speech Bubble */}
           <div className="hidden lg:flex lg:col-span-6 flex-col items-start justify-end pl-10 pt-10 gap-3">
             <div className="ml-6 max-w-[270px] px-4 py-2.5 rounded-2xl rounded-bl-sm bg-white text-[#2a2233] border-[3px] border-[#2a2233] shadow-[0_5px_0_#2a2233] text-sm font-bold leading-snug">
-              {cfg.voxelQuote[lang]}
+              {quoteText}
             </div>
             <div
               className="scale-125 origin-bottom-left ml-4"
@@ -651,13 +639,13 @@ export const RealmOpeningPage: React.FC<Props> = ({
           {/* Right (or Bottom on Portrait/Phone): D1 Eyebrow + Giant Title + Tactile Start Pill + High-Contrast Progress */}
           <div className="lg:col-span-6 flex flex-col items-center text-center gap-3.5 px-2">
             <div className="text-xs sm:text-sm font-semibold tracking-[0.2em] uppercase text-[#cfd6ee]">
-              {cfg.eyebrow[lang]}
+              {eyebrowText}
             </div>
 
             <h1 className="text-4xl sm:text-6xl lg:text-[74px] font-bold text-white leading-[0.98] tracking-tight drop-shadow-[0_4px_0_#2a2233]">
-              {cfg.titleLine1[lang]}
+              {line1}
               <br />
-              {cfg.titleLine2[lang]}
+              {line2}
             </h1>
 
             <button
@@ -681,28 +669,6 @@ export const RealmOpeningPage: React.FC<Props> = ({
               )}
             </div>
           </div>
-        </div>
-
-        {/* Bottom Planet Switcher Strip (Explore all 7 Realm Opening Pages!) */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-1 pt-1 justify-start lg:justify-center">
-          {REALM_OPENINGS.map((r) => {
-            const active = r.id === cfg.id;
-            return (
-              <button
-                key={r.id}
-                type="button"
-                onClick={() => onSelectRealm(r.id)}
-                className={`min-h-[44px] px-4 py-1.5 rounded-full text-sm font-bold whitespace-nowrap border-[2.5px] border-[#2a2233] transition-all ${
-                  active
-                    ? 'text-[#2a2233] shadow-[0_4px_0_#2a2233] -translate-y-0.5'
-                    : 'bg-[#1a2030]/90 text-slate-100 hover:bg-[#2a334a]'
-                }`}
-                style={active ? { backgroundColor: r.buttonBg } : undefined}
-              >
-                {r.shortLabel[lang]}
-              </button>
-            );
-          })}
         </div>
       </div>
     </div>

@@ -9,6 +9,8 @@ import { playCelebrate } from '../utils/sounds';
 interface Props {
   powerId: StoryPowerId;
   earnedPowers: StoryPowerId[];
+  nextStopLabel?: string;
+  nextStopWhy?: string;
   lang: Lang;
   loadout: MentorLoadout;
   onContinue: () => void;
@@ -17,6 +19,8 @@ interface Props {
 export const PowerRestoreScene: React.FC<Props> = ({
   powerId,
   earnedPowers,
+  nextStopLabel,
+  nextStopWhy,
   lang,
   loadout,
   onContinue,
@@ -85,13 +89,26 @@ export const PowerRestoreScene: React.FC<Props> = ({
         })}
       </div>
 
+      {/* Next Stop Preview — Professor tells him what's next and why */}
+      {nextStopWhy && (
+        <div className="w-full max-w-md p-3.5 rounded-2xl bg-[#161b29]/90 border-2 border-[#2a2233] text-slate-100 text-sm sm:text-base font-semibold">
+          {nextStopLabel && (
+            <div className="text-xs uppercase tracking-wider text-amber-300 font-bold mb-0.5">
+              {lang === 'sv' ? 'Nästa på stigen:' : 'Up next on the path:'}{' '}
+              {nextStopLabel}
+            </div>
+          )}
+          <div>{nextStopWhy}</div>
+        </div>
+      )}
+
       <button
         type="button"
         onClick={onContinue}
-        className="mt-2 min-w-[200px] min-h-[56px] px-8 py-3 rounded-full border-[3px] border-[#2a2233] text-[#2a2233] font-bold text-xl shadow-[0_6px_0_#2a2233] active:translate-y-[3px] active:shadow-[0_2px_0_#2a2233] inline-flex items-center justify-center gap-2 transition-all"
+        className="mt-1 min-w-[220px] min-h-[56px] px-8 py-3 rounded-full border-[3px] border-[#2a2233] text-[#2a2233] font-bold text-xl shadow-[0_6px_0_#2a2233] active:translate-y-[3px] active:shadow-[0_2px_0_#2a2233] inline-flex items-center justify-center gap-2 transition-all"
         style={{ backgroundColor: power.accentBg }}
       >
-        {lang === 'sv' ? 'Fortsätt' : 'Continue'}
+        {lang === 'sv' ? 'Nästa uppdrag' : 'Next Mission'}
         <ArrowRight className="w-5 h-5" />
       </button>
     </div>

@@ -16,7 +16,6 @@ import { Lang, Quest } from './types';
 import { QUESTS, UI_TEXT } from './data/quests';
 import {
   DEFAULT_LOADOUT,
-  EmeraldPower,
   LoreScrollId,
   MentorLoadout,
   PowerId,
@@ -45,9 +44,13 @@ import { GlitchFinalBattle } from './components/GlitchFinalBattle';
 import {
   getClearedEquationMineUnits,
   getEarnedStoryPowers,
-  hasEquationMineUnits1To4,
   StoryPowerId,
 } from './data/storyPowers';
+import {
+  evaluateStoryPath,
+  STORY_PATH_STOPS,
+  StoryPathStop,
+} from './data/storyPath';
 import { AmbientSkyMotes } from './components/CelebrationBurst';
 import { PlacementResult } from './data/levelTest';
 
@@ -88,6 +91,8 @@ interface ProgressState {
   streak: number;
   lastActiveDate?: string;
   dailyMissionDate?: string;
+  dailyChargeDate?: string;
+  dailyChargePct?: number;
   completedIds: string[];
   ownedItems: string[];
   unlockedPowers: PowerId[];
@@ -163,6 +168,9 @@ function loadProgress(): ProgressState {
         streak: parsed.streak ?? 0,
         lastActiveDate: parsed.lastActiveDate,
         dailyMissionDate: parsed.dailyMissionDate,
+        dailyChargeDate: parsed.dailyChargeDate,
+        dailyChargePct:
+          typeof parsed.dailyChargePct === 'number' ? parsed.dailyChargePct : 0,
         completedIds: parsed.completedIds ?? [],
         ownedItems: parsed.ownedItems ?? DEFAULT_OWNED,
         unlockedPowers: parsed.unlockedPowers ?? [],
@@ -270,7 +278,8 @@ export function App() {
     hasActiveEquationMineSession() ? 'mine' : 'none'
   );
   const [openingRealm, setOpeningRealm] =
-    useState<RealmOpeningId>('equation-mine');
+    useState<RealmOpeningId>('overworld');
+  const [openingStop, setOpeningStop] = useState<StoryPathStop | null>(null);
   const [openingQuest, setOpeningQuest] = useState<Quest | null>(null);
   const [pendingPowerScene, setPendingPowerScene] =
     useState<StoryPowerId | null>(null);
@@ -330,18 +339,14 @@ export function App() {
     });
   };
 
-  const handleBuyPower = (power: EmeraldPower) => {
+  const addDailyCharge = (amount: number) => {
+    const today = getLocalTodayKey();
     setProgress((prev) => {
-      if (
-        prev.emeralds < power.price ||
-        prev.unlockedPowers.includes(power.id)
-      ) {
-        return prev;
-      }
+      const current = prev.dailyChargeDate === today ? prev.dailyChargePct ?? 0 : 0;
       return {
         ...prev,
-        emeralds: prev.emeralds - power.price,
-        unlockedPowers: [...prev.unlockedPowers, power.id],
+        dailyChargeDate: today,
+        dailyChargePct: Math.min(100, current + amount),
       };
     });
   };
@@ -452,7 +457,21 @@ export function App() {
   const hasDiamondTurbo = progress.unlockedPowers.includes('power-diamond-boost');
   const earnedStoryPowers = getEarnedStoryPowers(progress.completedIds);
   const clearedMineUnits = getClearedEquationMineUnits();
-  const mineUnits1To4Ready = hasEquationMineUnits1To4();
+  const todayKey = getLocalTodayKey();
+  const dailyChargePct =
+    progress.dailyChargeDate === todayKey ? progress.dailyChargePct ?? 0 : 0;
+  const pathEval = evaluateStoryPath(
+    progress.completedIds,
+    clearedMineUnits,
+    Boolean(progress.storyCompleted)
+  );
+
+  const openStopOpeningPage = (stop: StoryPathStop) => {
+    setOpeningStop(stop);
+    setOpeningRealm(stop.openingRealmId);
+    setOpeningQuest(null);
+    setOverlay('realm-intro');
+  };
 
   return (
     <div className="relative min-h-screen flex flex-col">
@@ -588,6 +607,7 @@ export function App() {
                 hasOnboarded: true,
               }));
               setShowWelcome(false);
+              setOverlay('cinema');
             }}
             onWatchStory={(name) => {
               setProgress((prev) => ({
@@ -620,7 +640,7 @@ export function App() {
                 diamonds: prev.diamonds + bonusDiamonds,
               }));
             }}
-            onExit={() => goHome('play', true)}
+            onExit={() => openStopOpeningPage(pathEval.currentStop)}
           />
         ) : overlay === 'daily' ? (
           <DailyMission
@@ -638,6 +658,8 @@ export function App() {
                   prev.streak,
                   prev.lastActiveDate
                 );
+                const curCharge =
+                  prev.dailyChargeDate === today ? prev.dailyChargePct ?? 0 : 0;
                 return {
                   ...prev,
                   emeralds: prev.emeralds + em,
@@ -645,6 +667,8 @@ export function App() {
                   streak: dayStreak.streak,
                   lastActiveDate: dayStreak.lastActiveDate,
                   dailyMissionDate: today,
+                  dailyChargeDate: today,
+                  dailyChargePct: Math.min(100, curCharge + 50),
                 };
               });
             }}
@@ -652,17 +676,45 @@ export function App() {
           />
         ) : overlay === 'realm-intro' ? (
           (() => {
-            if (openingRealm === 'equation-mine') {
-              const doneUnits = getEquationMineCompletedCount();
-              const currentDepth = Math.min(7, doneUnits + 1);
-              const progressText =
-                doneUnits >= 7
-                  ? lang === 'sv'
-                    ? 'Alla 7 nivåer klara • Djupgruvan öppen!'
-                    : 'All 7 units cleared • Deep Mine open!'
-                  : lang === 'sv'
-                  ? `Djup ${currentDepth} av 7`
-                  : `Depth ${currentDepth} of 7`;
+            const activeStop =
+              openingStop ??
+              STORY_PATH_STOPS.find((s) => s.openingRealmId === openingRealm) ??
+              pathEval.currentStop;
+
+            if (activeStop.kind === 'final') {
+              return (
+                <RealmOpeningPage
+                  realmId="chapter2"
+                  lang={lang}
+                  loadout={progress.loadout}
+                  storyPowers={earnedStoryPowers}
+                  emeralds={progress.emeralds}
+                  diamonds={progress.diamonds}
+                  dailyChargePct={dailyChargePct}
+                  customEyebrow={
+                    lang === 'sv'
+                      ? 'STOPP 9 AV 9 • SLUTSTRID'
+                      : 'STOP 9 OF 9 • FINAL BATTLE'
+                  }
+                  customTitleLine1="The"
+                  customTitleLine2="Glitch"
+                  customQuote={activeStop.whyNext[lang]}
+                  progressText={
+                    lang === 'sv'
+                      ? '5/5 krafter redo • 5 sköldar att krossa'
+                      : '5/5 powers ready • 5 shields to break'
+                  }
+                  onStart={() => setOverlay('final-battle')}
+                  onBack={() => goHome('play', true)}
+                />
+              );
+            }
+
+            if (activeStop.kind === 'mine' || openingRealm === 'equation-mine') {
+              const req = activeStop.requiredMineUnits ?? [1, 2, 3, 4];
+              const doneUnits = req.filter((u) =>
+                clearedMineUnits.includes(u)
+              ).length;
               return (
                 <RealmOpeningPage
                   realmId="equation-mine"
@@ -671,15 +723,29 @@ export function App() {
                   storyPowers={earnedStoryPowers}
                   emeralds={progress.emeralds}
                   diamonds={progress.diamonds}
-                  progressText={progressText}
-                  onSelectRealm={setOpeningRealm}
+                  dailyChargePct={dailyChargePct}
+                  customEyebrow={
+                    lang === 'sv'
+                      ? `STOPP ${activeStop.order} AV 9 • NYCKELJAKT`
+                      : `STOP ${activeStop.order} OF 9 • KEY DIG`
+                  }
+                  customQuote={activeStop.whyNext[lang]}
+                  progressText={
+                    lang === 'sv'
+                      ? `${doneUnits} av ${req.length} nivåer klara (${activeStop.rewardLabel.sv})`
+                      : `${doneUnits} of ${req.length} units done (${activeStop.rewardLabel.en})`
+                  }
                   onStart={() => setOverlay('mine')}
                   onBack={() => goHome('play', true)}
                 />
               );
             }
 
-            const qIds = REALM_QUEST_IDS[openingRealm];
+            const realmKey = openingRealm as Exclude<
+              RealmOpeningId,
+              'equation-mine'
+            >;
+            const qIds = REALM_QUEST_IDS[realmKey];
             const realmQuests = qIds
               .map((id) => QUESTS.find((q) => q.id === id))
               .filter((q): q is Quest => Boolean(q));
@@ -700,10 +766,12 @@ export function App() {
                 storyPowers={earnedStoryPowers}
                 emeralds={progress.emeralds}
                 diamonds={progress.diamonds}
+                dailyChargePct={dailyChargePct}
+                customQuote={activeStop.whyNext[lang]}
                 progressText={
                   lang === 'sv'
-                    ? `${doneCount} av ${realmQuests.length} kristaller tända`
-                    : `${doneCount} of ${realmQuests.length} crystals lit`
+                    ? `${doneCount} av ${realmQuests.length} uppdrag klara`
+                    : `${doneCount} of ${realmQuests.length} missions done`
                 }
                 subtitleText={
                   targetQuest
@@ -712,10 +780,6 @@ export function App() {
                       }`
                     : undefined
                 }
-                onSelectRealm={(next) => {
-                  setOpeningQuest(null);
-                  setOpeningRealm(next);
-                }}
                 onStart={() => {
                   if (targetQuest) {
                     setOpeningQuest(null);
@@ -754,6 +818,8 @@ export function App() {
           <PowerRestoreScene
             powerId={pendingPowerScene}
             earnedPowers={earnedStoryPowers}
+            nextStopLabel={pathEval.currentStop.title[lang]}
+            nextStopWhy={pathEval.currentStop.whyNext[lang]}
             lang={lang}
             loadout={progress.loadout}
             onContinue={() => {
@@ -765,7 +831,7 @@ export function App() {
                 ),
               }));
               setPendingPowerScene(null);
-              setOverlay('none');
+              openStopOpeningPage(pathEval.currentStop);
             }}
           />
         ) : overlay === 'final-battle' ? (
@@ -791,7 +857,13 @@ export function App() {
             playerName={progress.playerName}
             loadout={progress.loadout}
             storyPowers={earnedStoryPowers}
-            onClose={() => goHome('play', true)}
+            onClose={() => {
+              if (overlay === 'cinema' && !progress.placement) {
+                setOverlay('leveltest');
+              } else {
+                goHome('play', true);
+              }
+            }}
           />
         ) : activeQuest ? (
           <QuestPlayer
@@ -808,10 +880,13 @@ export function App() {
               saveSession({ questId: activeQuest.id, stepIdx: idx });
             }}
             onExit={() => {
+              const finishedId = activeQuest.id;
               saveSession(null);
               setActiveQuest(null);
               if (pendingPowerScene) {
                 setOverlay('power-restore');
+              } else if (progress.completedIds.includes(finishedId)) {
+                openStopOpeningPage(pathEval.currentStop);
               }
             }}
             onComplete={(id, em, dia) => {
@@ -830,9 +905,9 @@ export function App() {
             unlockedPowers={progress.unlockedPowers}
             unlockedLore={progress.unlockedLore}
             loadout={progress.loadout}
+            storyPowers={earnedStoryPowers}
             onBuy={handleBuyItem}
             onEquip={handleEquipItem}
-            onBuyPower={handleBuyPower}
             onBuyLore={handleBuyLore}
             onExit={() => goHome('play', true)}
           />
@@ -843,13 +918,16 @@ export function App() {
               progress.unlockedPowers.includes('power-time-shield') ? 75 : 60
             }
             onExit={() => goHome('play', true)}
-            onEarnRewards={(emeralds, diamonds) =>
+            onEarnRewards={(emeralds, diamonds) => {
               setProgress((prev) => ({
                 ...prev,
                 emeralds: prev.emeralds + emeralds,
                 diamonds: prev.diamonds + diamonds,
-              }))
-            }
+              }));
+              if (emeralds > 0 || diamonds > 0) {
+                addDailyCharge(50);
+              }
+            }}
           />
         ) : (
           <QuestHub
@@ -857,39 +935,30 @@ export function App() {
             mode={activeTab}
             playerName={progress.playerName}
             completedIds={progress.completedIds}
+            clearedMineUnits={clearedMineUnits}
             loadout={progress.loadout}
             storyPowers={earnedStoryPowers}
-            clearedMineUnitsCount={
-              [1, 2, 3, 4].filter((u) => clearedMineUnits.includes(u)).length
-            }
-            canStartFinalBattle={
-              earnedStoryPowers.length === 5 && mineUnits1To4Ready
-            }
+            dailyChargePct={dailyChargePct}
             storyCompleted={Boolean(progress.storyCompleted)}
             placement={progress.placement}
-            onOpenFinalBattle={() => setOverlay('final-battle')}
             onOpenEndingFilm={() => setOverlay('ending')}
             onSelectQuest={startQuest}
-            onStartQuestWithOpening={(quest) => {
-              setOpeningQuest(quest);
-              setOpeningRealm(findRealmForQuestId(quest.id));
-              setOverlay('realm-intro');
-            }}
+            onOpenStop={openStopOpeningPage}
             onOpenMultArena={() => setActiveTab('mult')}
             onOpenStore={() => openStoreSection('diamonds')}
             onOpenCinema={() => setOverlay('cinema')}
             onOpenLevelTest={() => setOverlay('leveltest')}
             onOpenDailyMission={() => setOverlay('daily')}
-            onOpenEquationMine={() => {
-              setOpeningRealm('equation-mine');
-              setOverlay('realm-intro');
-            }}
+            onOpenEquationMine={() => setOverlay('mine')}
             onOpenRealmOpening={(realmId) => {
+              const matchingStop =
+                STORY_PATH_STOPS.find((s) => s.openingRealmId === realmId) ??
+                null;
+              setOpeningStop(matchingStop);
               setOpeningRealm(realmId);
               setOverlay('realm-intro');
             }}
             dailyDoneToday={progress.dailyMissionDate === getLocalTodayKey()}
-            onSwitchToMap={() => setActiveTab('map')}
           />
         )}
       </main>
