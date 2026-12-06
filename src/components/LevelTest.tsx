@@ -237,14 +237,14 @@ export const LevelTest: React.FC<Props> = ({
           </div>
         )}
 
-        {/* 4 Choice Buttons */}
+        {/* 4 Choice Buttons (hover gated to hover-capable devices so iPad never shows sticky highlight) */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {q.choices.map((c) => (
             <button
-              key={c.id}
+              key={`${q.id}-${c.id}`}
               type="button"
               onClick={() => recordAndAdvance(c.id)}
-              className="voxel-btn px-5 py-4 rounded-2xl bg-slate-900/90 hover:bg-sky-500/20 border-2 border-slate-700 hover:border-sky-400 text-left font-pixel font-bold text-base sm:text-lg text-white transition-all"
+              className="voxel-btn min-h-[56px] px-5 py-4 rounded-2xl bg-slate-900/90 [@media(hover:hover)]:hover:bg-sky-500/20 border-2 border-slate-700 [@media(hover:hover)]:hover:border-sky-400 active:bg-sky-500/25 text-left font-pixel font-bold text-base sm:text-lg text-white transition-all"
             >
               {c.label[lang]}
             </button>

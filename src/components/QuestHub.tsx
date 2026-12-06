@@ -348,14 +348,16 @@ export const QuestHub: React.FC<Props> = ({
                 ? 'Introfilm'
                 : 'Story'}
             </button>
-            <button
-              type="button"
-              onClick={onOpenLevelTest}
-              className="min-h-[44px] px-4 py-2 rounded-full bg-slate-900/80 hover:bg-slate-800 border border-slate-700/80 text-sky-300 text-sm font-bold inline-flex items-center gap-1.5"
-            >
-              <Target className="w-4 h-4" />
-              {lang === 'sv' ? 'Nivåtest' : 'Skills Check'}
-            </button>
+            {!placement && (
+              <button
+                type="button"
+                onClick={onOpenLevelTest}
+                className="min-h-[44px] px-4 py-2 rounded-full bg-slate-900/80 hover:bg-slate-800 border border-slate-700/80 text-sky-300 text-sm font-bold inline-flex items-center gap-1.5"
+              >
+                <Target className="w-4 h-4" />
+                {lang === 'sv' ? 'Nivåtest' : 'Skills Check'}
+              </button>
+            )}
           </div>
         </div>
 
@@ -660,14 +662,16 @@ export const QuestHub: React.FC<Props> = ({
                 ? 'Introfilm'
                 : 'Story'}
             </button>
-            <button
-              type="button"
-              onClick={onOpenLevelTest}
-              className="min-h-[44px] px-4 py-2 rounded-full bg-slate-900 border border-slate-800 text-sky-300 text-sm font-bold inline-flex items-center gap-1.5"
-            >
-              <Target className="w-4 h-4" />
-              {lang === 'sv' ? 'Nivåtest' : 'Skills Check'}
-            </button>
+            {!placement && (
+              <button
+                type="button"
+                onClick={onOpenLevelTest}
+                className="min-h-[44px] px-4 py-2 rounded-full bg-slate-900 border border-slate-800 text-sky-300 text-sm font-bold inline-flex items-center gap-1.5"
+              >
+                <Target className="w-4 h-4" />
+                {lang === 'sv' ? 'Nivåtest' : 'Skills Check'}
+              </button>
+            )}
           </div>
         </div>
       </div>

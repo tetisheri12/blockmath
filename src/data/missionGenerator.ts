@@ -151,8 +151,8 @@ function genMedianOrMode(level: 1 | 2 | 3): GeneratedQuestion {
     category: 'new-topic',
     topicTag: { sv: 'Typvärde', en: 'Mode' },
     prompt: {
-      sv: `Du slog en tärning 5 gånger och fick: ${nums.join(', ')}. Vad är TYPVÄRDET (det tal som förekommer flest gånger)?`,
-      en: `You rolled a die 5 times and got: ${nums.join(', ')}. What is the MODE (the number that appears most often)?`,
+      sv: `Du fick 5 poäng i ett minispel: ${nums.join(', ')}. Vad är TYPVÄRDET (det tal som förekommer flest gånger)?`,
+      en: `You got 5 scores in a mini-game: ${nums.join(', ')}. What is the MODE (the number that appears most often)?`,
     },
     hint: {
       sv: 'Räkna vilket tal som dyker upp två gånger i listan!',
@@ -1048,8 +1048,8 @@ function genModeOnly(): GeneratedQuestion {
     category: 'new-topic',
     topicTag: { sv: 'Typvärde (Mode)', en: 'Mode (Typvärde)' },
     prompt: {
-      sv: `Här är 7 tärningskast/fynd: [${list.join(', ')}]. Vad är TYPVÄRDET (det vanligaste talet)?`,
-      en: `Here are 7 loot drops: [${list.join(', ')}]. What is the MODE (most frequent number)?`,
+      sv: `Här är 7 poäng från ett minispel: [${list.join(', ')}]. Vad är TYPVÄRDET (det vanligaste talet)?`,
+      en: `Here are 7 scores from a mini-game: [${list.join(', ')}]. What is the MODE (most frequent number)?`,
     },
     hint: {
       sv: `Räkna vilket tal som förekommer FLEST gånger i listan!`,
