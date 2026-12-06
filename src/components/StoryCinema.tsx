@@ -85,7 +85,7 @@ export const StoryCinema: React.FC<Props> = ({
             <button
               type="button"
               onClick={() => setPlaying((p) => !p)}
-              className="px-3 py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold inline-flex items-center gap-1.5"
+              className="min-h-[44px] px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-sm font-bold inline-flex items-center gap-1.5"
             >
               {playing ? (
                 <>
@@ -103,7 +103,7 @@ export const StoryCinema: React.FC<Props> = ({
             <button
               type="button"
               onClick={onClose}
-              className="min-h-[40px] px-3.5 py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 hover:text-white text-xs font-bold inline-flex items-center gap-1"
+              className="min-h-[44px] px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 hover:text-white text-sm font-bold inline-flex items-center gap-1.5"
               aria-label={lang === 'sv' ? 'Hoppa över film' : 'Skip film'}
             >
               {lang === 'sv' ? 'Hoppa över' : 'Skip'}
@@ -339,9 +339,9 @@ export const StoryCinema: React.FC<Props> = ({
                 type="button"
                 disabled={sceneIdx === 0}
                 onClick={() => setSceneIdx((i) => Math.max(0, i - 1))}
-                className="px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-700 disabled:opacity-40 border border-slate-700 text-slate-200 text-xs font-bold inline-flex items-center gap-1.5"
+                className="min-h-[44px] px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-700 disabled:opacity-40 border border-slate-700 text-slate-200 text-sm font-bold inline-flex items-center gap-1.5"
               >
-                <ArrowLeft className="w-3.5 h-3.5" />
+                <ArrowLeft className="w-4 h-4" />
                 {lang === 'sv' ? 'Föregående' : 'Prev'}
               </button>
 
@@ -352,9 +352,9 @@ export const StoryCinema: React.FC<Props> = ({
                     setSceneIdx(0);
                     setPlaying(true);
                   }}
-                  className="px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold inline-flex items-center gap-1.5"
+                  className="min-h-[44px] px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-sm font-bold inline-flex items-center gap-1.5"
                 >
-                  <RotateCcw className="w-3.5 h-3.5" />
+                  <RotateCcw className="w-4 h-4" />
                   {lang === 'sv' ? 'Se igen' : 'Replay'}
                 </button>
               )}
@@ -364,7 +364,7 @@ export const StoryCinema: React.FC<Props> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="voxel-btn px-7 py-3 rounded-full bg-gradient-to-r from-emerald-400 via-teal-400 to-sky-400 text-slate-950 font-pixel font-extrabold text-sm shadow-[0_6px_22px_rgba(52,211,153,0.35)] inline-flex items-center gap-2"
+                className="voxel-btn min-h-[48px] px-7 py-3 rounded-full bg-gradient-to-r from-emerald-400 via-teal-400 to-sky-400 text-slate-950 font-pixel font-extrabold text-base shadow-[0_6px_22px_rgba(52,211,153,0.35)] inline-flex items-center gap-2"
               >
                 <Sparkles className="w-4 h-4" />
                 {lang === 'sv' ? 'Utforska Voxelvärlden!' : 'Explore the Voxelverse!'}
@@ -373,7 +373,7 @@ export const StoryCinema: React.FC<Props> = ({
               <button
                 type="button"
                 onClick={() => setSceneIdx((i) => i + 1)}
-                className="voxel-btn px-6 py-2.5 rounded-full bg-gradient-to-r from-sky-400 to-indigo-400 text-slate-950 font-extrabold text-sm inline-flex items-center gap-1.5"
+                className="voxel-btn min-h-[48px] px-6 py-2.5 rounded-full bg-gradient-to-r from-sky-400 to-indigo-400 text-slate-950 font-extrabold text-base inline-flex items-center gap-1.5"
               >
                 {lang === 'sv' ? 'Nästa scen' : 'Next Scene'}
                 <ArrowRight className="w-4 h-4" />

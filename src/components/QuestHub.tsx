@@ -328,14 +328,14 @@ export const QuestHub: React.FC<Props> = ({
             </div>
           </div>
 
-          {/* Subtle Utility Pills */}
+          {/* Subtle Utility Pills (44px+ iPad targets) */}
           <div className="hidden sm:flex items-center gap-2">
             <button
               type="button"
               onClick={storyCompleted ? onOpenEndingFilm : onOpenCinema}
-              className="min-h-[40px] px-3.5 py-2 rounded-full bg-slate-900/80 hover:bg-slate-800 border border-slate-700/80 text-violet-300 text-xs font-bold inline-flex items-center gap-1.5"
+              className="min-h-[44px] px-4 py-2 rounded-full bg-slate-900/80 hover:bg-slate-800 border border-slate-700/80 text-violet-300 text-sm font-bold inline-flex items-center gap-1.5"
             >
-              <Film className="w-3.5 h-3.5" />
+              <Film className="w-4 h-4" />
               {storyCompleted
                 ? lang === 'sv'
                   ? 'Slutfilm'
@@ -347,9 +347,9 @@ export const QuestHub: React.FC<Props> = ({
             <button
               type="button"
               onClick={onOpenLevelTest}
-              className="min-h-[40px] px-3.5 py-2 rounded-full bg-slate-900/80 hover:bg-slate-800 border border-slate-700/80 text-sky-300 text-xs font-bold inline-flex items-center gap-1.5"
+              className="min-h-[44px] px-4 py-2 rounded-full bg-slate-900/80 hover:bg-slate-800 border border-slate-700/80 text-sky-300 text-sm font-bold inline-flex items-center gap-1.5"
             >
-              <Target className="w-3.5 h-3.5" />
+              <Target className="w-4 h-4" />
               {lang === 'sv' ? 'Nivåtest' : 'Skills Check'}
             </button>
           </div>

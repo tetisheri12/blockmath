@@ -256,14 +256,14 @@ export const MineNumberPad: React.FC<NumberPadProps> = ({
   const keys = ['7', '8', '9', '4', '5', '6', '1', '2', '3'];
 
   return (
-    <div className="w-full max-w-xs mx-auto grid grid-cols-3 gap-2 select-none">
+    <div className="w-full max-w-[300px] mx-auto grid grid-cols-3 gap-2.5 select-none">
       {keys.map((k) => (
         <button
           key={k}
           type="button"
           disabled={disabled}
           onClick={() => onDigit(k)}
-          className="voxel-btn min-h-[52px] rounded-xl bg-slate-800 hover:bg-slate-700 active:bg-slate-600 disabled:opacity-40 border border-slate-600 font-pixel text-2xl font-extrabold text-white"
+          className="voxel-btn min-h-[56px] sm:min-h-[60px] rounded-xl bg-slate-800 hover:bg-slate-700 active:bg-slate-600 disabled:opacity-40 border border-slate-600 font-pixel text-2xl font-extrabold text-white"
         >
           {k}
         </button>
@@ -274,7 +274,7 @@ export const MineNumberPad: React.FC<NumberPadProps> = ({
         disabled={disabled}
         onClick={onToggleMinus}
         aria-label={lang === 'sv' ? 'Minustecken' : 'Minus sign'}
-        className="voxel-btn min-h-[52px] rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 disabled:opacity-40 border border-cyan-400/50 font-pixel text-2xl font-extrabold text-cyan-200"
+        className="voxel-btn min-h-[56px] sm:min-h-[60px] rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 disabled:opacity-40 border border-cyan-400/50 font-pixel text-2xl font-extrabold text-cyan-200"
       >
         −
       </button>
@@ -283,7 +283,7 @@ export const MineNumberPad: React.FC<NumberPadProps> = ({
         type="button"
         disabled={disabled}
         onClick={() => onDigit('0')}
-        className="voxel-btn min-h-[52px] rounded-xl bg-slate-800 hover:bg-slate-700 active:bg-slate-600 disabled:opacity-40 border border-slate-600 font-pixel text-2xl font-extrabold text-white"
+        className="voxel-btn min-h-[56px] sm:min-h-[60px] rounded-xl bg-slate-800 hover:bg-slate-700 active:bg-slate-600 disabled:opacity-40 border border-slate-600 font-pixel text-2xl font-extrabold text-white"
       >
         0
       </button>
@@ -293,7 +293,7 @@ export const MineNumberPad: React.FC<NumberPadProps> = ({
         disabled={disabled}
         onClick={onBackspace}
         aria-label={lang === 'sv' ? 'Sudda' : 'Backspace'}
-        className="voxel-btn min-h-[52px] rounded-xl bg-slate-800 hover:bg-rose-500/25 disabled:opacity-40 border border-slate-600 text-slate-200 flex items-center justify-center"
+        className="voxel-btn min-h-[56px] sm:min-h-[60px] rounded-xl bg-slate-800 hover:bg-rose-500/25 disabled:opacity-40 border border-slate-600 text-slate-200 flex items-center justify-center"
       >
         <Delete className="w-6 h-6" />
       </button>

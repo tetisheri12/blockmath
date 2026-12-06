@@ -486,11 +486,11 @@ export function App() {
   };
 
   return (
-    <div className="relative min-h-screen flex flex-col">
+    <div className="relative min-h-[100dvh] flex flex-col">
       <AmbientSkyMotes />
 
-      {/* Minimal, uncluttered Top Navbar — safe for 390px phones & 768px portrait iPads */}
-      <header className="sticky top-0 z-30 backdrop-blur-xl bg-[#070d1d]/85 border-b border-slate-800/70 pt-[env(safe-area-inset-top)]">
+      {/* Minimal, uncluttered Top Navbar — safe for 390px phones & iPad portrait/landscape */}
+      <header className="sticky top-0 z-30 backdrop-blur-xl bg-[#070d1d]/85 border-b border-slate-800/70 pt-[env(safe-area-inset-top)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]">
         <div className="max-w-5xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2">
           {/* Brand */}
           <button
@@ -602,7 +602,7 @@ export function App() {
 
       {/* Main Content */}
       <main
-        className={`relative z-10 flex-1 px-4 sm:px-6 pt-6 ${
+        className={`relative z-10 flex-1 px-4 sm:px-6 pt-5 sm:pt-6 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] ${
           showTabBar ? 'pb-24 lg:pb-10' : 'pb-10'
         }`}
       >

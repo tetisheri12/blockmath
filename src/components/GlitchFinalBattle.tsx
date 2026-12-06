@@ -250,7 +250,7 @@ export const GlitchFinalBattle: React.FC<Props> = ({
     phase === 'shattered' ? shieldIdx + 1 : shieldIdx;
 
   return (
-    <div className="max-w-2xl mx-auto flex flex-col gap-5 pb-28">
+    <div className="max-w-4xl mx-auto flex flex-col gap-4 pb-28">
       {/* Top Bar */}
       <div className="flex items-center justify-between gap-2">
         <button
@@ -383,53 +383,61 @@ export const GlitchFinalBattle: React.FC<Props> = ({
         </div>
       )}
 
-      {/* PHASE 2: SOLVE THE HARDER REALM PROBLEM TO FIRE THE POWER */}
+      {/* PHASE 2: SOLVE THE HARDER REALM PROBLEM TO FIRE THE POWER (iPad split layout!) */}
       {(phase === 'solve' || phase === 'shattered') && (
-        <div className="p-5 sm:p-6 rounded-3xl workbench-surface border border-slate-700/80 flex flex-col gap-5">
-          <p className="text-base sm:text-lg text-slate-100 text-center leading-relaxed font-medium">
-            {shield.problemPrompt[lang]}
-          </p>
+        <div className="p-5 sm:p-6 rounded-3xl workbench-surface border border-slate-700/80 grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+          <div
+            className={`${
+              phase === 'solve' ? 'md:col-span-7' : 'md:col-span-12'
+            } flex flex-col gap-4`}
+          >
+            <p className="text-base sm:text-lg text-slate-100 text-center leading-relaxed font-medium">
+              {shield.problemPrompt[lang]}
+            </p>
 
-          {shield.equationLine && (
-            <div className="font-pixel text-2xl sm:text-3xl font-extrabold text-amber-300 text-center">
-              {shield.equationLine}
-            </div>
-          )}
+            {shield.equationLine && (
+              <div className="font-pixel text-2xl sm:text-3xl font-extrabold text-amber-300 text-center">
+                {shield.equationLine}
+              </div>
+            )}
 
-          <div className="flex justify-center">
-            <div
-              className={`min-w-[150px] min-h-[56px] px-6 py-2 rounded-2xl border-2 font-pixel text-3xl font-extrabold flex items-center justify-center ${
-                phase === 'shattered'
-                  ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200'
-                  : 'bg-slate-900 border-sky-400 text-white'
-              }`}
-            >
-              {inputVal === '' ? '?' : inputVal.replace('-', '−')}
+            <div className="flex justify-center">
+              <div
+                className={`min-w-[150px] min-h-[56px] px-6 py-2 rounded-2xl border-2 font-pixel text-3xl font-extrabold flex items-center justify-center ${
+                  phase === 'shattered'
+                    ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200'
+                    : 'bg-slate-900 border-sky-400 text-white'
+                }`}
+              >
+                {inputVal === '' ? '?' : inputVal.replace('-', '−')}
+              </div>
             </div>
+
+            {solveHint && phase === 'solve' && (
+              <div className="p-3.5 rounded-2xl bg-amber-500/15 border border-amber-400/50 text-amber-100 text-sm sm:text-base font-medium text-center">
+                {solveHint}
+              </div>
+            )}
+
+            {phase === 'shattered' && (
+              <div className="p-4 rounded-2xl bg-emerald-500/20 border border-emerald-400/50 text-emerald-100 text-base font-bold text-center flex items-center justify-center gap-2">
+                <CheckCircle2 className="w-5 h-5 text-emerald-300" />
+                {lang === 'sv'
+                  ? `${activePowerDef.name.sv} träffade rakt i prick!`
+                  : `${activePowerDef.name.en} scored a direct hit!`}
+              </div>
+            )}
           </div>
 
-          {solveHint && phase === 'solve' && (
-            <div className="p-3.5 rounded-2xl bg-amber-500/15 border border-amber-400/50 text-amber-100 text-sm sm:text-base font-medium text-center">
-              {solveHint}
-            </div>
-          )}
-
-          {phase === 'shattered' && (
-            <div className="p-4 rounded-2xl bg-emerald-500/20 border border-emerald-400/50 text-emerald-100 text-base font-bold text-center flex items-center justify-center gap-2">
-              <CheckCircle2 className="w-5 h-5 text-emerald-300" />
-              {lang === 'sv'
-                ? `${activePowerDef.name.sv} träffade rakt i prick!`
-                : `${activePowerDef.name.en} scored a direct hit!`}
-            </div>
-          )}
-
           {phase === 'solve' && (
-            <MineNumberPad
-              onDigit={handleDigit}
-              onToggleMinus={handleToggleMinus}
-              onBackspace={handleBackspace}
-              lang={lang}
-            />
+            <div className="md:col-span-5 flex items-center justify-center">
+              <MineNumberPad
+                onDigit={handleDigit}
+                onToggleMinus={handleToggleMinus}
+                onBackspace={handleBackspace}
+                lang={lang}
+              />
+            </div>
           )}
         </div>
       )}
@@ -437,7 +445,7 @@ export const GlitchFinalBattle: React.FC<Props> = ({
       {/* Fixed Bottom Action Bar */}
       {(phase === 'solve' || phase === 'shattered') && (
         <div className="fixed bottom-0 left-0 right-0 z-30 backdrop-blur-xl bg-[#070d1d]/95 border-t border-slate-800 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-          <div className="max-w-2xl mx-auto flex justify-end">
+          <div className="max-w-4xl mx-auto flex justify-end">
             {phase === 'solve' ? (
               <button
                 type="button"

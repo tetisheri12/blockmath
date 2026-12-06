@@ -743,7 +743,7 @@ export const EquationMine: React.FC<Props> = ({
     const isLastScreen = lessonIdx + 1 >= screens.length;
 
     return (
-      <div className="max-w-2xl mx-auto flex flex-col gap-5 pb-28">
+      <div className="max-w-4xl mx-auto flex flex-col gap-4 pb-28">
         <div className="flex items-center justify-between gap-2">
           <button
             type="button"
@@ -763,60 +763,66 @@ export const EquationMine: React.FC<Props> = ({
           </span>
         </div>
 
-        <div className="p-5 sm:p-7 rounded-3xl workbench-surface border border-slate-700/80 flex flex-col gap-5">
-          <div className="text-center">
-            <h2 className="font-pixel text-xl sm:text-2xl font-extrabold text-white">
-              {screen.title[lang]}
-            </h2>
-            <p className="text-base text-slate-200 mt-1.5 leading-relaxed">
-              {screen.prompt[lang]}
-            </p>
+        <div className="p-5 sm:p-7 rounded-3xl workbench-surface border border-slate-700/80 grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+          {/* Left: Prompt, Equation & Interactive Visual */}
+          <div className="md:col-span-7 flex flex-col gap-4">
+            <div className="text-center md:text-left">
+              <h2 className="font-pixel text-xl sm:text-2xl font-extrabold text-white">
+                {screen.title[lang]}
+              </h2>
+              <p className="text-base text-slate-200 mt-1.5 leading-relaxed">
+                {screen.prompt[lang]}
+              </p>
+            </div>
+
+            <div className="text-center font-pixel text-2xl sm:text-3xl font-extrabold text-amber-300">
+              {lessonSolved ? screen.afterEquationDisplay : screen.equationDisplay}
+            </div>
+
+            <LessonVisualCard screen={screen} solved={lessonSolved} lang={lang} />
           </div>
 
-          <div className="text-center font-pixel text-2xl sm:text-3xl font-extrabold text-amber-300">
-            {lessonSolved ? screen.afterEquationDisplay : screen.equationDisplay}
+          {/* Right: Interactive Step Choices & Feedback (side-by-side on iPad!) */}
+          <div className="md:col-span-5 flex flex-col gap-3">
+            {!lessonSolved ? (
+              <div className="flex flex-col gap-2.5">
+                {screen.choices.map((ch) => (
+                  <button
+                    key={ch.id}
+                    type="button"
+                    onClick={() => {
+                      if (ch.isCorrect) {
+                        playSuccess();
+                        setLessonSolved(true);
+                        setLessonWrongMsg(null);
+                      } else {
+                        playTryAgain();
+                        setLessonWrongMsg(ch.wrongHint[lang]);
+                      }
+                    }}
+                    className="voxel-btn min-h-[54px] w-full px-4 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-left text-base font-bold text-white"
+                  >
+                    {ch.label[lang]}
+                  </button>
+                ))}
+
+                {lessonWrongMsg && (
+                  <div className="p-3.5 rounded-2xl bg-amber-500/15 border border-amber-400/50 text-amber-100 text-sm sm:text-base font-medium">
+                    {lessonWrongMsg}
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="p-5 rounded-2xl bg-emerald-500/15 border border-emerald-400/50 text-emerald-100 text-base font-bold text-center">
+                ✓ {screen.afterNote[lang]}
+              </div>
+            )}
           </div>
-
-          <LessonVisualCard screen={screen} solved={lessonSolved} lang={lang} />
-
-          {!lessonSolved ? (
-            <div className="flex flex-col gap-2.5">
-              {screen.choices.map((ch) => (
-                <button
-                  key={ch.id}
-                  type="button"
-                  onClick={() => {
-                    if (ch.isCorrect) {
-                      playSuccess();
-                      setLessonSolved(true);
-                      setLessonWrongMsg(null);
-                    } else {
-                      playTryAgain();
-                      setLessonWrongMsg(ch.wrongHint[lang]);
-                    }
-                  }}
-                  className="voxel-btn min-h-[52px] w-full px-4 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-left text-base font-bold text-white"
-                >
-                  {ch.label[lang]}
-                </button>
-              ))}
-
-              {lessonWrongMsg && (
-                <div className="p-3.5 rounded-2xl bg-amber-500/15 border border-amber-400/50 text-amber-100 text-sm sm:text-base font-medium">
-                  {lessonWrongMsg}
-                </div>
-              )}
-            </div>
-          ) : (
-            <div className="p-4 rounded-2xl bg-emerald-500/15 border border-emerald-400/50 text-emerald-100 text-base font-bold text-center">
-              ✓ {screen.afterNote[lang]}
-            </div>
-          )}
         </div>
 
         {/* Fixed bottom action bar so iPad users never have to scroll for Next */}
         <div className="fixed bottom-0 left-0 right-0 z-30 backdrop-blur-xl bg-[#070d1d]/95 border-t border-slate-800 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-          <div className="max-w-2xl mx-auto flex items-center justify-between gap-3">
+          <div className="max-w-4xl mx-auto flex items-center justify-between gap-3">
             <button
               type="button"
               onClick={() => openCheckpoint(activeUnitId)}
@@ -997,7 +1003,7 @@ export const EquationMine: React.FC<Props> = ({
     val === '' ? '?' : val.replace('-', '−');
 
   return (
-    <div className="max-w-2xl mx-auto flex flex-col gap-4 pb-28">
+    <div className="max-w-4xl mx-auto flex flex-col gap-4 pb-28">
       {/* Top Bar */}
       <div className="flex items-center justify-between gap-2">
         <button
@@ -1034,133 +1040,137 @@ export const EquationMine: React.FC<Props> = ({
         </div>
       )}
 
-      {/* Problem & Answer Card (works cleanly on iPad upright & landscape!) */}
-      <div className="p-5 sm:p-6 rounded-3xl workbench-surface border border-slate-700/80 flex flex-col gap-5">
-        {problem.story && (
-          <p className="text-base sm:text-lg text-amber-100 bg-amber-500/10 border border-amber-400/35 rounded-2xl p-4 leading-relaxed text-center">
-            {problem.story[lang]}
-          </p>
-        )}
+      {/* iPad Split Layout: Problem + Answer + Feedback (Left 7) & In-App Keypad (Right 5) */}
+      <div className="p-5 sm:p-6 rounded-3xl workbench-surface border border-slate-700/80 grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+        <div className="md:col-span-7 flex flex-col gap-4">
+          {problem.story && (
+            <p className="text-base sm:text-lg text-amber-100 bg-amber-500/10 border border-amber-400/35 rounded-2xl p-4 leading-relaxed text-center">
+              {problem.story[lang]}
+            </p>
+          )}
 
-        {/* Equation display */}
-        <div className="flex flex-col items-center gap-1 py-1">
-          {problem.equationLines.map((line, i) => (
-            <div
-              key={i}
-              className="font-pixel text-2xl sm:text-4xl font-extrabold text-white tracking-wide text-center"
-            >
-              {line}
-            </div>
-          ))}
-        </div>
+          {/* Equation display */}
+          <div className="flex flex-col items-center gap-1 py-1">
+            {problem.equationLines.map((line, i) => (
+              <div
+                key={i}
+                className="font-pixel text-2xl sm:text-4xl font-extrabold text-white tracking-wide text-center"
+              >
+                {line}
+              </div>
+            ))}
+          </div>
 
-        {/* Typed Answer Box(es) — neutral before Check, NO pre-Check green! */}
-        <div className="flex items-center justify-center gap-4">
-          <button
-            type="button"
-            disabled={stepStatus !== 'idle'}
-            onClick={() => setActiveField('x')}
-            className={`min-w-[130px] min-h-[56px] px-4 py-2 rounded-2xl border-2 font-pixel text-2xl font-extrabold flex items-center justify-center gap-2 transition-colors ${
-              stepStatus === 'correct'
-                ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200'
-                : activeField === 'x'
-                ? 'bg-slate-900 border-sky-400 text-white'
-                : 'bg-slate-900/70 border-slate-700 text-slate-300'
-            }`}
-          >
-            <span className="text-amber-300">x =</span>
-            <span>{fmtDisplay(inputX)}</span>
-          </button>
-
-          {problem.twoUnknowns && (
+          {/* Typed Answer Box(es) — neutral before Check, NO pre-Check green! */}
+          <div className="flex items-center justify-center gap-4">
             <button
               type="button"
               disabled={stepStatus !== 'idle'}
-              onClick={() => setActiveField('y')}
+              onClick={() => setActiveField('x')}
               className={`min-w-[130px] min-h-[56px] px-4 py-2 rounded-2xl border-2 font-pixel text-2xl font-extrabold flex items-center justify-center gap-2 transition-colors ${
                 stepStatus === 'correct'
                   ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200'
-                  : activeField === 'y'
+                  : activeField === 'x'
                   ? 'bg-slate-900 border-sky-400 text-white'
                   : 'bg-slate-900/70 border-slate-700 text-slate-300'
               }`}
             >
-              <span className="text-cyan-300">y =</span>
-              <span>{fmtDisplay(inputY)}</span>
+              <span className="text-amber-300">x =</span>
+              <span>{fmtDisplay(inputX)}</span>
             </button>
+
+            {problem.twoUnknowns && (
+              <button
+                type="button"
+                disabled={stepStatus !== 'idle'}
+                onClick={() => setActiveField('y')}
+                className={`min-w-[130px] min-h-[56px] px-4 py-2 rounded-2xl border-2 font-pixel text-2xl font-extrabold flex items-center justify-center gap-2 transition-colors ${
+                  stepStatus === 'correct'
+                    ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200'
+                    : activeField === 'y'
+                    ? 'bg-slate-900 border-sky-400 text-white'
+                    : 'bg-slate-900/70 border-slate-700 text-slate-300'
+                }`}
+              >
+                <span className="text-cyan-300">y =</span>
+                <span>{fmtDisplay(inputY)}</span>
+              </button>
+            )}
+          </div>
+
+          {/* Feedback Ladder (Only after Check!) */}
+          {stepStatus === 'correct' && (
+            <div className="p-3.5 rounded-2xl bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 text-base font-bold text-center flex items-center justify-center gap-2">
+              <CheckCircle2 className="w-5 h-5" />
+              {lang === 'sv' ? 'Rätt!' : 'Correct!'}
+            </div>
+          )}
+
+          {stepStatus === 'cp-wrong' && (
+            <div className="p-3.5 rounded-2xl bg-rose-500/15 border border-rose-400/50 text-rose-100 text-sm sm:text-base font-medium text-center flex flex-col gap-1">
+              <div className="font-bold flex items-center justify-center gap-1.5 text-rose-200">
+                <XCircle className="w-5 h-5" />
+                {lang === 'sv' ? 'Inte rätt på denna fråga.' : 'Not quite on this one.'}
+              </div>
+              {sideFeedback && <div className="font-mono text-sm">{sideFeedback}</div>}
+            </div>
+          )}
+
+          {stepStatus === 'idle' && (sideFeedback || wrongCount >= 2) && (
+            <div className="p-4 rounded-2xl bg-amber-500/15 border border-amber-400/50 text-amber-100 text-sm sm:text-base flex flex-col gap-2">
+              {sideFeedback && (
+                <div className="font-mono font-bold text-amber-200">
+                  {sideFeedback}
+                </div>
+              )}
+              {wrongCount >= 2 && (
+                <div
+                  className={`${
+                    sideFeedback ? 'pt-2 border-t border-amber-400/30 ' : ''
+                  }text-sky-200 font-medium`}
+                >
+                  {problem.firstStepHint[lang]}
+                </div>
+              )}
+            </div>
+          )}
+
+          {stepStatus === 'shown-solution' && (
+            <div className="p-4 rounded-2xl bg-sky-500/15 border border-sky-400/50 text-sky-100 text-sm sm:text-base flex flex-col gap-2">
+              <div className="font-bold text-sky-200">
+                {lang === 'sv'
+                  ? 'Lösning (denna räknas inte — du får ett nytt tal!):'
+                  : 'Solution (this one doesn’t count — you’ll get a new question!):'}
+              </div>
+              <div className="font-mono font-bold text-white">
+                {problem.fullSolution[lang]}
+              </div>
+              <div className="text-xs text-slate-300">
+                {lang === 'sv' ? 'Svar:' : 'Answer:'} x ={' '}
+                {formatMineNumber(problem.answerX)}
+                {problem.twoUnknowns && problem.answerY !== undefined
+                  ? `, y = ${formatMineNumber(problem.answerY)}`
+                  : ''}
+              </div>
+            </div>
           )}
         </div>
 
-        {/* Feedback Ladder (Only after Check!) */}
-        {stepStatus === 'correct' && (
-          <div className="p-3.5 rounded-2xl bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 text-base font-bold text-center flex items-center justify-center gap-2">
-            <CheckCircle2 className="w-5 h-5" />
-            {lang === 'sv' ? 'Rätt!' : 'Correct!'}
-          </div>
-        )}
-
-        {stepStatus === 'cp-wrong' && (
-          <div className="p-3.5 rounded-2xl bg-rose-500/15 border border-rose-400/50 text-rose-100 text-sm sm:text-base font-medium text-center flex flex-col gap-1">
-            <div className="font-bold flex items-center justify-center gap-1.5 text-rose-200">
-              <XCircle className="w-5 h-5" />
-              {lang === 'sv' ? 'Inte rätt på denna fråga.' : 'Not quite on this one.'}
-            </div>
-            {sideFeedback && <div className="font-mono text-sm">{sideFeedback}</div>}
-          </div>
-        )}
-
-        {stepStatus === 'idle' && (sideFeedback || wrongCount >= 2) && (
-          <div className="p-4 rounded-2xl bg-amber-500/15 border border-amber-400/50 text-amber-100 text-sm sm:text-base flex flex-col gap-2">
-            {sideFeedback && (
-              <div className="font-mono font-bold text-amber-200">
-                {sideFeedback}
-              </div>
-            )}
-            {wrongCount >= 2 && (
-              <div
-                className={`${
-                  sideFeedback ? 'pt-2 border-t border-amber-400/30 ' : ''
-                }text-sky-200 font-medium`}
-              >
-                {problem.firstStepHint[lang]}
-              </div>
-            )}
-          </div>
-        )}
-
-        {stepStatus === 'shown-solution' && (
-          <div className="p-4 rounded-2xl bg-sky-500/15 border border-sky-400/50 text-sky-100 text-sm sm:text-base flex flex-col gap-2">
-            <div className="font-bold text-sky-200">
-              {lang === 'sv'
-                ? 'Lösning (denna räknas inte — du får ett nytt tal!):'
-                : 'Solution (this one doesn’t count — you’ll get a new question!):'}
-            </div>
-            <div className="font-mono font-bold text-white">
-              {problem.fullSolution[lang]}
-            </div>
-            <div className="text-xs text-slate-300">
-              {lang === 'sv' ? 'Svar:' : 'Answer:'} x ={' '}
-              {formatMineNumber(problem.answerX)}
-              {problem.twoUnknowns && problem.answerY !== undefined
-                ? `, y = ${formatMineNumber(problem.answerY)}`
-                : ''}
-            </div>
-          </div>
-        )}
-
-        {/* In-App Number Pad */}
-        <MineNumberPad
-          onDigit={handleDigit}
-          onToggleMinus={handleToggleMinus}
-          onBackspace={handleBackspace}
-          disabled={stepStatus !== 'idle'}
-          lang={lang}
-        />
+        {/* Right: In-App Number Pad (side-by-side on iPad so zero scrolling!) */}
+        <div className="md:col-span-5 flex items-center justify-center">
+          <MineNumberPad
+            onDigit={handleDigit}
+            onToggleMinus={handleToggleMinus}
+            onBackspace={handleBackspace}
+            disabled={stepStatus !== 'idle'}
+            lang={lang}
+          />
+        </div>
       </div>
 
       {/* Fixed Bottom Check / Next Bar */}
       <div className="fixed bottom-0 left-0 right-0 z-30 backdrop-blur-xl bg-[#070d1d]/95 border-t border-slate-800 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-        <div className="max-w-2xl mx-auto flex items-center justify-end gap-3">
+        <div className="max-w-4xl mx-auto flex items-center justify-end gap-3">
           {stepStatus === 'idle' ? (
             <button
               type="button"

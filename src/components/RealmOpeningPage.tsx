@@ -550,8 +550,8 @@ export const RealmOpeningPage: React.FC<Props> = ({
         'hidden lg:block absolute inset-0 w-full h-full pointer-events-none'
       )}
 
-      {/* Foreground Responsive Content Layer */}
-      <div className="relative z-10 lg:min-h-[660px] p-4 sm:p-7 flex flex-col justify-between gap-5">
+      {/* Foreground Responsive Content Layer — sized to fit 1 full iPad landscape screen */}
+      <div className="relative z-10 lg:min-h-[560px] xl:min-h-[620px] p-4 sm:p-6 lg:p-7 flex flex-col justify-between gap-4">
         {/* Top Bar: D1 Tactile White Pills (Path Map + Gems + Daily Charge) */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 sm:gap-3">
