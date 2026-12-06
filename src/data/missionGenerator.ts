@@ -490,10 +490,10 @@ function genSpeed(): GeneratedQuestion {
 
 // --- DECIMAL ARITHMETIC & ESTIMATION (Överslagsräkning) ---
 function fmtDecSv(n: number): string {
-  return String(Number(n.toFixed(2))).replace('.', ',');
+  return String(Number(n.toFixed(4))).replace('.', ',');
 }
 function fmtDecEn(n: number): string {
-  return String(Number(n.toFixed(2)));
+  return String(Number(n.toFixed(4)));
 }
 
 function makeDecimalChoices(
@@ -503,7 +503,7 @@ function makeDecimalChoices(
   const used = new Set<string>([fmtDecEn(correct)]);
   const vals: number[] = [correct];
   for (const w of wrongCandidates) {
-    const rounded = Number(w.toFixed(2));
+    const rounded = Number(w.toFixed(4));
     if (rounded >= 0 && !used.has(fmtDecEn(rounded))) {
       used.add(fmtDecEn(rounded));
       vals.push(rounded);
@@ -511,7 +511,7 @@ function makeDecimalChoices(
     if (vals.length >= 4) break;
   }
   while (vals.length < 4) {
-    const alt = Number((correct + vals.length * 0.5).toFixed(2));
+    const alt = Number((correct + vals.length * 0.5).toFixed(4));
     if (!used.has(fmtDecEn(alt))) {
       used.add(fmtDecEn(alt));
       vals.push(alt);

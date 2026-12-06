@@ -82,15 +82,18 @@ export const CodeLogicWidget: React.FC<Props> = ({
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full">
         {shuffledChoices.map((c) => {
           const active = selectedId === c.id;
+          const isSolvedCorrect = Boolean(disabled) && active && c.id === step.correctChoiceId;
           return (
             <button
               key={c.id}
               type="button"
               disabled={disabled}
               onClick={() => onSelect(c.id)}
-              className={`voxel-btn px-4 py-3.5 rounded-2xl border-2 text-left font-bold text-sm transition-all ${
-                active
+              className={`voxel-btn min-h-[48px] px-4 py-3.5 rounded-2xl border-2 text-left font-bold text-sm sm:text-base transition-all ${
+                isSolvedCorrect
                   ? 'bg-emerald-600/25 border-emerald-400 text-emerald-200 shadow-[0_0_16px_rgba(16,185,129,0.2)]'
+                  : active
+                  ? 'bg-sky-500/20 border-sky-400 text-white shadow-[0_0_14px_rgba(56,189,248,0.22)]'
                   : 'bg-slate-900/80 hover:bg-slate-800 border-slate-700 text-slate-200'
               }`}
             >

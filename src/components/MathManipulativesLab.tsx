@@ -270,12 +270,12 @@ export const NumberPiecesTool: React.FC<{ lang: Lang }> = ({ lang }) => {
                 </button>
               </div>
 
-              {/* Merge 10->1 or Break 1->10 */}
+              {/* Merge 10->1 or Break 1->10 (44px+ iPad tap targets) */}
               {canMerge ? (
                 <button
                   type="button"
                   onClick={() => mergeUp(key)}
-                  className="voxel-btn min-h-[40px] w-full px-2 py-1 rounded-xl bg-amber-400 text-slate-950 font-extrabold text-xs"
+                  className="voxel-btn min-h-[44px] w-full px-2 py-1.5 rounded-xl bg-amber-400 text-slate-950 font-extrabold text-xs"
                 >
                   {lang === 'sv' ? 'Slå ihop 10→1' : 'Merge 10→1'}
                 </button>
@@ -283,12 +283,12 @@ export const NumberPiecesTool: React.FC<{ lang: Lang }> = ({ lang }) => {
                 <button
                   type="button"
                   onClick={() => breakDown(key)}
-                  className="min-h-[40px] w-full px-2 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-bold text-xs"
+                  className="min-h-[44px] w-full px-2 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-bold text-xs"
                 >
                   {lang === 'sv' ? 'Växla 1→10' : 'Break 1→10'}
                 </button>
               ) : (
-                <div className="min-h-[40px]" />
+                <div className="min-h-[44px]" />
               )}
             </div>
           );
@@ -565,7 +565,7 @@ export const FractionBarTool: React.FC<{ lang: Lang }> = ({ lang }) => {
               setDenom(p);
               setNumer((n) => Math.min(n, p));
             }}
-            className={`min-h-[40px] px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold border ${
+            className={`min-h-[44px] px-4 py-2 rounded-full text-sm font-bold border ${
               denom === p
                 ? 'bg-emerald-400 text-slate-950 border-emerald-200'
                 : 'bg-slate-900 text-slate-200 border-slate-700 hover:border-slate-500'
